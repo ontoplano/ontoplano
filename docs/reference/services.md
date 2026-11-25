@@ -501,7 +501,7 @@ Whether this account should be an administrator by virtue of being first.
 Called at registration: an instance with nobody in it hands the first account
 the keys, because otherwise there is nobody who can hand them to anyone.
 
-#### `searchAccounts(query, limit)`
+#### `searchAccounts(query, order, direction, limit)`
 
 #### `accountById(id)`
 
