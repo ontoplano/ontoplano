@@ -4,6 +4,14 @@ import { adminActions, requireAdminOr404 } from './guard';
 import { dismissFailure, openFailures, retryFailure } from '$lib/server/services/mail-log';
 import { dismissClientError, recentClientErrors } from '$lib/server/services/client-errors';
 import { ValidationError } from '$lib/services/errors';
+import {
+	ACCOUNT_DIRECTION_PARAM,
+	ACCOUNT_ORDER_PARAM,
+	DEFAULT_ACCOUNT_DIRECTION,
+	DEFAULT_ACCOUNT_ORDER,
+	isAccountDirection,
+	isAccountOrder
+} from '$lib/account-order';
 import { toActionFailure } from '$lib/http-errors';
 import { billingStatus, whyItCannotSell } from '$lib/server/services/billing';
 import { isDemo } from '$lib/server/settings';
@@ -31,14 +39,20 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	requireAdminOr404(locals.user?.id);
 	const demo = isDemo();
 	const query = url.searchParams.get('q') ?? '';
+	const orderParam = url.searchParams.get(ACCOUNT_ORDER_PARAM);
+	const order = isAccountOrder(orderParam) ? orderParam : DEFAULT_ACCOUNT_ORDER;
+	const directionParam = url.searchParams.get(ACCOUNT_DIRECTION_PARAM);
+	const direction = isAccountDirection(directionParam) ? directionParam : DEFAULT_ACCOUNT_DIRECTION;
 	// How far back the history goes. Bounded: this is a page, and "all of it"
 	// on an instance in use is a query nobody meant to run.
 	const eventLimit = Math.min(Math.max(Number(url.searchParams.get('events')) || 25, 25), 500);
 
 	return {
 		query,
+		order,
+		direction,
 		eventLimit,
-		accounts: searchAccounts(query),
+		accounts: searchAccounts(query, order, direction),
 		events: recentEvents(eventLimit),
 		// What broke in somebody's browser, when they let us hear about it. It
 		// used to go only to the log, which on this box is journald — so a

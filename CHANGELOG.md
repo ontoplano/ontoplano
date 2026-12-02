@@ -18,6 +18,12 @@ the shape of the data changing. Bumping the minor per batch is what ran this
 file to 0.161 in a few months, which tells a reader nothing about which
 releases mattered.
 
+## 0.186.12 — 2026-11-25
+
+- Administration: ordering accounts by last active now orders every account,
+  not only the newest twenty-five — somebody who joined long ago and used the
+  app a minute ago is at the top. The chosen order is kept in the address.
+
 ## 0.186.11 — 2026-11-15
 
 - The menu list in Preferences saves as you change it: a tick, an arrow or a colour is saved there and then, with no Save button to find at the top of the card.

@@ -75,6 +75,34 @@ describe('searchAccounts', () => {
 		expect(accounts[0].id).not.toBe('newcomer');
 	});
 
+	test('orders by last activity before the limit, not after it', () => {
+		// The oldest account, active a moment ago, must head the list even when
+		// the list is too short to hold the newest accounts and it as well.
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		const Database = require('better-sqlite3');
+		const raw = new Database(database.path);
+		const now = Date.now();
+		const insert = raw.prepare(
+			`insert into user (id, name, email, email_verified, created_at, updated_at, last_active_at)
+			 values (?, ?, ?, 0, ?, ?, ?)`
+		);
+		// After the fixture's owner, who must stay the first account.
+		insert.run('veteran', 'Veteran', 'veteran@test.invalid', '2026-02-01', '2026-02-01', now);
+		for (let i = 0; i < 3; i++) {
+			const joined = `2026-07-0${i + 1}`;
+			insert.run(`recent${i}`, 'Recent', `recent${i}@test.invalid`, joined, joined, now - 60_000);
+		}
+		raw.close();
+
+		const listed = admin.searchAccounts('', 'active', 'desc', 2).map((a) => a.id);
+		expect(listed[0]).toBe('veteran');
+
+		// And the other way round, it is the never-active accounts that lead.
+		const oldest = admin.searchAccounts('', 'active', 'asc');
+		expect(oldest[0].lastActiveAt).toBeNull();
+		expect(oldest.at(-1)?.id).toBe('veteran');
+	});
+
 	test('marks whoever owns the instance', () => {
 		const owner = admin.searchAccounts('').find((a) => a.id === OWNER);
 		expect(owner?.isOwner).toBe(true);
