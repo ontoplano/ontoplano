@@ -232,6 +232,17 @@ export function launchAddress(
 }
 
 const KEPT_AT = 'ontoplano:instance';
+/** The native alarm clock was confirmed for this instance on this phone. */
+const RINGER_READY_AT = 'ontoplano:ringer-ready';
+
+export function rememberRingerReady(instance: string | null): void {
+	try {
+		if (instance) localStorage.setItem(RINGER_READY_AT, instance);
+		else localStorage.removeItem(RINGER_READY_AT);
+	} catch {
+		/* a browser without storage still takes the ordinary launch path */
+	}
+}
 
 /**
  * What is written down when the answer is "this phone".
@@ -269,6 +280,7 @@ export function rememberInstance(url: string | null): void {
 	if (typeof localStorage === 'undefined') return;
 	try {
 		localStorage.setItem(KEPT_AT, url || PHONE);
+		if (url !== localStorage.getItem(RINGER_READY_AT)) rememberRingerReady(null);
 		if (!url) rememberPhoneInstance();
 	} catch {
 		/* a browser that refuses storage still gets the app it is looking at */

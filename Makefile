@@ -576,7 +576,7 @@ isolated:
 	@# NODE_OPTIONS already says rather than replacing it, and skipped only when
 	@# a size is already named there, so a shell that exports a small one is not
 	@# quietly obeyed.
-	@opts="$(NODE_OPTIONS)"; \
+	@set -e; opts="$(NODE_OPTIONS)"; \
 	case "$$opts" in \
 		*max-old-space-size*) echo "node heap: as NODE_OPTIONS says ($$opts)" ;; \
 		*) opts="$$opts --max-old-space-size=$(ISOLATED_HEAP_MB)"; \
@@ -584,6 +584,7 @@ isolated:
 	esac; \
 	start=$$(date +%s); \
 	NODE_OPTIONS="$$opts" ONTOPLANO_ISOLATED_BUILD=1 PUBLIC_ONTOPLANO_ISOLATED=true yarn build; \
+	node scripts/android-launch.mjs; \
 	printf '  \033[2m%s — %ss\033[0m\n' "the web build" "$$(( $$(date +%s) - start ))"
 
 ## serve the isolated build, the way its shell would

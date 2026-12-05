@@ -22,7 +22,7 @@
  */
 import type { Translate } from './i18n/core.js';
 import { REMINDER_CHANNEL, RETIRED_CHANNELS } from './reminder-channel.js';
-import { inPhoneApp } from './instance-choice';
+import { inPhoneApp, rememberRingerReady } from './instance-choice';
 import { isIsolated } from './isolated/mode';
 import { NOTIFICATION_ACCENT, NOTIFICATION_ACCENT_ISOLATED } from './logo/brand';
 
@@ -410,6 +410,7 @@ export async function ringFor(origin: string, token: string): Promise<boolean> {
 	if (!settings) return false;
 	try {
 		await settings.ringFor({ origin, token });
+		rememberRingerReady(origin);
 		return true;
 	} catch {
 		return false;
@@ -422,6 +423,7 @@ export async function stopRinging(): Promise<boolean> {
 	if (!settings) return false;
 	try {
 		await settings.stopRinging();
+		rememberRingerReady(null);
 		return true;
 	} catch {
 		return false;
