@@ -21,6 +21,7 @@ releases mattered.
 ## 0.186.13 — 2026-12-05
 
 - The Android app opens a connected instance sooner after you tap its icon, without briefly showing the phone's own front page first.
+- The `.rpm` can be uninstalled and upgraded on Fedora again; removing it used to fail with "fg: no job control". On first install it now says what to do next, since there is no app icon: Ontoplano is a server you open in a browser.
 
 ## 0.186.12 — 2026-11-25
 
