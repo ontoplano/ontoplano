@@ -4212,6 +4212,10 @@
 	"tasks.activities.ratherArchive": "Um alles so zu lassen, wie es ist, archiviere sie stattdessen: Sie verschwindet aus Listen und Auswahlen, und ihr Verlauf bleibt unberührt. Oder ändere diese Blöcke vorher einzeln im Kalender.",
 	"tasks.activities.ratherKeepArchived": "Sie ist bereits archiviert, ihr Verlauf bleibt also unberührt. Oder ändere diese Blöcke vorher einzeln im Kalender.",
 	"tasks.activities.searchActivities": "Aktivitäten durchsuchen",
+	"tasks.activities.orderAdded": "Hinzugefügt",
+	"tasks.activities.orderEdited": "Bearbeitet",
+	"tasks.activities.orderName": "Name",
+	"tasks.activities.orderBy": "Aktivitäten sortieren nach",
 	"tasks.activities.showingCount": {
 		"one": "{count} Aktivität angezeigt",
 		"other": "{count} Aktivitäten angezeigt"

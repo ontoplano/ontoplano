@@ -4420,6 +4420,10 @@ export const messages: Catalogue = {
 	'tasks.activities.noActivitiesYet': 'No activities yet',
 	'tasks.activities.nothingPutAway': 'Nothing is put away',
 	'tasks.activities.nothingUsesIt': 'Nothing uses it, so nothing else changes.',
+	'tasks.activities.orderAdded': 'Added',
+	'tasks.activities.orderBy': 'Order activities by',
+	'tasks.activities.orderEdited': 'Edited',
+	'tasks.activities.orderName': 'Name',
 	'tasks.activities.pastOccurrences': {
 		one: '{count} past occurrence, {span}',
 		other: '{count} past occurrences, {span}'

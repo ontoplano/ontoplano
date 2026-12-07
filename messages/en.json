@@ -4212,6 +4212,10 @@
 	"tasks.activities.ratherArchive": "To keep everything as it is, archive it instead: it leaves the lists and pickers and its history is untouched. Or change those blocks one by one in the calendar first.",
 	"tasks.activities.ratherKeepArchived": "It is already archived, which keeps its history untouched. Or change those blocks one by one in the calendar first.",
 	"tasks.activities.searchActivities": "Search activities",
+	"tasks.activities.orderAdded": "Added",
+	"tasks.activities.orderEdited": "Edited",
+	"tasks.activities.orderName": "Name",
+	"tasks.activities.orderBy": "Order activities by",
 	"tasks.activities.showingCount": {
 		"one": "{count} activity showing",
 		"other": "{count} activities showing"

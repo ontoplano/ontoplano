@@ -4522,6 +4522,10 @@ export const messages: Catalogue = {
 	'tasks.activities.noActivitiesYet': 'Ainda não há atividades',
 	'tasks.activities.nothingPutAway': 'Nada guardado',
 	'tasks.activities.nothingUsesIt': 'Nada a usa, então nada mais muda.',
+	'tasks.activities.orderAdded': 'Adição',
+	'tasks.activities.orderBy': 'Ordenar atividades por',
+	'tasks.activities.orderEdited': 'Edição',
+	'tasks.activities.orderName': 'Nome',
 	'tasks.activities.pastOccurrences': {
 		one: '{count} ocorrência passada, {span}',
 		other: '{count} ocorrências passadas, {span}'

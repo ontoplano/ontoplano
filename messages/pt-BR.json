@@ -4212,6 +4212,10 @@
 	"tasks.activities.ratherArchive": "Para manter tudo como está, arquive-a: ela sai das listas e seletores e o histórico fica intacto. Ou altere esses blocos um a um no calendário antes.",
 	"tasks.activities.ratherKeepArchived": "Ela já está arquivada, o que mantém o histórico intacto. Ou altere esses blocos um a um no calendário antes.",
 	"tasks.activities.searchActivities": "Buscar atividades",
+	"tasks.activities.orderAdded": "Adição",
+	"tasks.activities.orderEdited": "Edição",
+	"tasks.activities.orderName": "Nome",
+	"tasks.activities.orderBy": "Ordenar atividades por",
 	"tasks.activities.showingCount": {
 		"one": "{count} atividade exibida",
 		"other": "{count} atividades exibidas"

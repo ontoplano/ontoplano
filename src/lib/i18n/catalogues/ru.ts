@@ -5022,6 +5022,10 @@ export const messages: Catalogue = {
 	'tasks.activities.noActivitiesYet': 'Активностей пока нет',
 	'tasks.activities.nothingPutAway': 'Ничего не убрано в архив',
 	'tasks.activities.nothingUsesIt': 'Оно нигде не используется, больше ничего не изменится.',
+	'tasks.activities.orderAdded': 'Дата добавления',
+	'tasks.activities.orderBy': 'Порядок активностей по',
+	'tasks.activities.orderEdited': 'Дата изменения',
+	'tasks.activities.orderName': 'Название',
 	'tasks.activities.pastOccurrences': {
 		one: '{count} прошлое повторение, {span}',
 		few: '{count} прошлых повторения, {span}',

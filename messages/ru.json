@@ -4472,6 +4472,10 @@
 	"tasks.activities.ratherArchive": "Чтобы всё осталось как есть, лучше архивируйте его: оно пропадёт из списков и выбора, а история не изменится. Или сначала измените эти блоки по одному в календаре.",
 	"tasks.activities.ratherKeepArchived": "Оно уже в архиве, история не изменится. Или сначала измените эти блоки по одному в календаре.",
 	"tasks.activities.searchActivities": "Поиск активностей",
+	"tasks.activities.orderAdded": "Дата добавления",
+	"tasks.activities.orderEdited": "Дата изменения",
+	"tasks.activities.orderName": "Название",
+	"tasks.activities.orderBy": "Порядок активностей по",
 	"tasks.activities.showingCount": {
 		"one": "Показана {count} активность",
 		"few": "Показано {count} активности",

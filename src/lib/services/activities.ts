@@ -53,7 +53,8 @@ export function listActivitiesWithUsage(ctx: Ctx) {
 			description: activities.description,
 			color: activities.color,
 			active: activities.active,
-			createdAt: activities.createdAt
+			createdAt: activities.createdAt,
+			updatedAt: activities.updatedAt
 		})
 		.from(activities)
 		.leftJoin(categories, eq(activities.categoryId, categories.id))
