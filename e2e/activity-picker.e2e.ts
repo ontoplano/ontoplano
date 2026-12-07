@@ -55,9 +55,13 @@ test('a name no activity has is a new one, and only that asks for a category', a
 	await openNewBlock(page, 'picker-new');
 
 	const category = page.locator('select[name="newActivityCategoryId"]');
-	// Measured against the field, so the dialog scrolling a pixel cannot fail it.
-	const offset = async () =>
-		(await category.boundingBox())!.y - (await field(page).boundingBox())!.y;
+	// Measured against the field, and both in one frame: two boundingBox()
+	// calls straddle the dialog's scroll and read it as the select moving.
+	const offset = () =>
+		page.evaluate(() => {
+			const top = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().y;
+			return top('select[name="newActivityCategoryId"]') - top('#activity-text');
+		});
 	const before = await offset();
 
 	await field(page).fill('Juggling practice');
