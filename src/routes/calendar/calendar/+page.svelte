@@ -662,6 +662,71 @@
 		if (editingKind !== null) tick().then(() => timeInput?.focus());
 	}
 
+	/*
+	 * A new block half written, kept across an accidental close.
+	 *
+	 * Escape, the backdrop or the back arrow used to throw it away, so the
+	 * next press on the grid opened a blank form over the one that had been
+	 * filled in. What was written comes back on the next new block; the day
+	 * and the hour come from that press, which is the one thing it says.
+	 * Cancel and a save are somebody finishing with it, and those let it go —
+	 * the same bargain `$lib/kept-form` makes for the capture dialog, kept as
+	 * state here because most of this form is pickers, not fields.
+	 */
+	type BlockDraft = {
+		slotMode: 'category' | 'activity' | 'workout' | 'task';
+		activityText: string;
+		newActivityCategoryId: number | null;
+		formLabel: string;
+		formCategoryId: number | null;
+		formWorkoutId: number | null;
+		formNotebookId: number | null;
+		formAttributes: [string, string][];
+		formRatings: Record<string, number | null>;
+		remindLead: number | string;
+		formDuration: number;
+	};
+	let blockDraft: BlockDraft | null = null;
+	/** A save in flight: the dialog steps away for it, and that is not an accident. */
+	let savingBlock = false;
+
+	function keepBlockDraft() {
+		if (savingBlock || editingKind !== null || !showForm || slotMode === 'task') return;
+		if (!formLabel.trim() && !activityText.trim()) return;
+		blockDraft = {
+			slotMode,
+			activityText,
+			newActivityCategoryId,
+			formLabel,
+			formCategoryId,
+			formWorkoutId,
+			formNotebookId,
+			formAttributes: formAttributes.map(([k, v]) => [k, v]),
+			formRatings: { ...formRatings },
+			remindLead,
+			formDuration
+		};
+		say(t('captureDialog.savedAsDraft'));
+	}
+
+	function restoreBlockDraft() {
+		if (!blockDraft) return;
+		({
+			slotMode,
+			activityText,
+			newActivityCategoryId,
+			formLabel,
+			formCategoryId,
+			formWorkoutId,
+			formNotebookId,
+			formAttributes,
+			formRatings,
+			remindLead,
+			formDuration
+		} = blockDraft);
+		blockDraft = null;
+	}
+
 	function closeForm() {
 		showForm = false;
 		editingKind = null;
@@ -777,6 +842,7 @@
 		formWorkoutId = data.workouts[0]?.id ?? null;
 		formNotebookId = null;
 		formAttributes = [];
+		restoreBlockDraft();
 		openForm();
 	}
 
@@ -4036,7 +4102,10 @@
 			: undefined}
 		error={form?.message}
 		saved={editingKind === null ? t('tasks.plan.blockAdded') : undefined}
-		onclose={closeForm}
+		onclose={() => {
+			keepBlockDraft();
+			closeForm();
+		}}
 		size="md"
 		dock="side"
 		title={editingBlockId !== null ? t('tasks.plan.editBlock') : t('tasks.plan.newBlock')}
@@ -4088,9 +4157,14 @@
 				method="post"
 				action={formAction}
 				use:enhance={() => {
+					savingBlock = true;
 					return async ({ result, update }) => {
 						await update({ reset: false });
-						if (result.type === 'success') closeForm();
+						savingBlock = false;
+						if (result.type === 'success') {
+							blockDraft = null;
+							closeForm();
+						}
 					};
 				}}
 				class="space-y-3"
@@ -4754,7 +4828,14 @@
 		</div>
 
 		{#snippet footer()}
-			<button type="button" class="btn" onclick={closeForm}>{t('ui.cancel')}</button>
+			<button
+				type="button"
+				class="btn"
+				onclick={() => {
+					blockDraft = null;
+					closeForm();
+				}}>{t('ui.cancel')}</button
+			>
 			<button type="submit" form="block-form" class="btn btn-primary">
 				{editingKind ? t('tasks.plan.saveBlock') : t('ui.add')}
 			</button>
