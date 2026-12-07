@@ -68,6 +68,10 @@ test('a name no activity has is a new one, and only that asks for a category', a
 	// Drawn all along, so it appearing moved nothing.
 	expect(Math.abs((await offset()) - before)).toBeLessThan(1);
 
+	// The grid's preview of the block wears the name typed, not the notes.
+	await page.locator('textarea[name="label"]').fill('some notes');
+	await expect(page.locator('.og-event--preview').first()).toContainText('Juggling practice');
+
 	// Typed again as an existing name, in any case, it is that one.
 	await field(page).fill('');
 	await field(page).click();

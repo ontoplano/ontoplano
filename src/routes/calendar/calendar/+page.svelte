@@ -2137,8 +2137,12 @@
 			mode: slotMode === 'task' ? ('category' as const) : slotMode,
 			categoryId: todo ? todo.categoryId : slotMode === 'category' ? formCategoryId : null,
 			activityId,
-			activityCategoryId: activity?.categoryId ?? null,
-			activityName: activity?.name ?? null,
+			activityCategoryId:
+				activity?.categoryId ?? (activityChoice === NEW_ACTIVITY ? newActivityCategoryId : null),
+			// A name typed for an activity that does not exist yet is drawn too:
+			// the block will wear it once saved, not the notes under it.
+			activityName:
+				activity?.name ?? (activityChoice === NEW_ACTIVITY ? newActivityName || null : null),
 			workoutId: formWorkoutId,
 			workoutName: workout?.title ?? null,
 			label: todo ? todo.title : formLabel,

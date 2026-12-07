@@ -18,6 +18,10 @@ the shape of the data changing. Bumping the minor per batch is what ran this
 file to 0.161 in a few months, which tells a reader nothing about which
 releases mattered.
 
+## 0.186.15 — 2026-12-07
+
+- A new block's preview on the calendar shows the name of an activity being made in the same form, in its category's colour, rather than the block's notes.
+
 ## 0.186.14 — 2026-12-07
 
 - Reminders has a colour of its own in Preferences → The menu, which you can change like any other room's. It used to borrow the calendar's and showed a swatch you could not press.
