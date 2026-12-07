@@ -18,6 +18,10 @@ the shape of the data changing. Bumping the minor per batch is what ran this
 file to 0.161 in a few months, which tells a reader nothing about which
 releases mattered.
 
+## 0.186.14 — 2026-12-07
+
+- Reminders has a colour of its own in Preferences → The menu, which you can change like any other room's. It used to borrow the calendar's and showed a swatch you could not press.
+
 ## 0.186.13 — 2026-12-05
 
 - The Android app opens a connected instance sooner after you tap its icon, without briefly showing the phone's own front page first.

@@ -167,14 +167,13 @@ const PLACES: (Omit<NavPlace, 'icon'> & { glyph?: IconName })[] = [
 		href: '/media/audios',
 		hide: 'media'
 	},
-	// Everything with a time on it, in one place. It has no colour of its own:
-	// a reminder belongs to whatever it is about, so the room borrows the
-	// planner's, which is where most of them come from.
+	// Everything with a time on it, in one place. Its colour starts as the
+	// planner's, where most reminders come from, and can be changed like any.
 	{
 		key: 'reminders',
 		glyph: 'clock',
 		name: 'sections.reminders.label',
-		section: 'planner',
+		section: 'reminders',
 		href: '/reminders'
 	}
 ];

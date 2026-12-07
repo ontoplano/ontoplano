@@ -28,7 +28,8 @@ export type SectionKey =
 	| 'health'
 	| 'finance'
 	| 'inventory'
-	| 'media';
+	| 'media'
+	| 'reminders';
 
 /** The writing room's accent, shared by every shelf in it. */
 const SECTIONS_DIARY_ACCENT = '#b45309';
@@ -50,7 +51,14 @@ export const SECTIONS: Record<SectionKey, { accent: string; name: PlainKey }> = 
 	health: { accent: '#0f766e', name: 'sections.health.label' },
 	finance: { accent: '#155e63', name: 'sections.finance.label' },
 	inventory: { accent: '#9d174d', name: 'sections.inventory.label' },
-	media: { accent: '#86198f', name: 'sections.media.label' }
+	media: { accent: '#86198f', name: 'sections.media.label' },
+	/*
+	 * A section of its own so its colour can be changed. It borrowed the
+	 * planner's once, which left its row in Preferences with a swatch nobody
+	 * could press. It still starts as the planner's blue: most reminders come
+	 * from there.
+	 */
+	reminders: { accent: '#1d4ed8', name: 'sections.reminders.label' }
 };
 
 /** Which section a pathname belongs to. */
@@ -69,6 +77,7 @@ export function sectionFor(pathname: string): SectionKey {
 	if (pathname.startsWith('/notebooks')) return 'diary';
 	if (pathname.startsWith('/inventory')) return 'inventory';
 	if (pathname.startsWith('/media')) return 'media';
+	if (pathname.startsWith('/reminders')) return 'reminders';
 	return 'home';
 }
 
@@ -82,7 +91,8 @@ export const SECTION_COLORS = {
 	ideas: SECTIONS.ideas.accent,
 	home: SECTIONS.home.accent,
 	goals: SECTIONS.goals.accent,
-	media: SECTIONS.media.accent
+	media: SECTIONS.media.accent,
+	reminders: SECTIONS.reminders.accent
 } as const;
 
 // -- Habits -------------------------------------------------------------------
