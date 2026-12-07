@@ -684,6 +684,7 @@
 	"errors.registration.registeringHereTakesAnInvitation": "Criar conta aqui exige um código de convite",
 	"errors.registration.thatInvitationCode": "Esse código de convite não vale, ou já foi usado",
 	"errors.registration.thisInstanceIsNotAccepting": "Essa instância não está aceitando novas contas",
+	"errors.reminderRules.whatItIsFor": "Diga para o que é o lembrete: uma atividade, uma categoria ou uma etiqueta",
 	"errors.reminders.noSuchReminder": "Esse lembrete não existe",
 	"errors.reminders.thatBlockHasNoTime": "Esse bloco de tarefa não tem horário",
 	"errors.reminders.thatIsNotADay": "Isso não é um dia, nem um dia com hora.",

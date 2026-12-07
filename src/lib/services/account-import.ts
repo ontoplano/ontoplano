@@ -62,6 +62,15 @@ import { sniffAudio } from '$lib/services/audio.js';
 import { RINGTONE_TYPES } from '$lib/services/ringtones.js';
 import { splitLegacyTitle } from '$lib/notebook-path.js';
 
+/** Which table a reminder rule's `target_id` is a row of, by its kind. */
+const RULE_TARGET_TABLES: Record<string, string> = {
+	activity: 'activities',
+	category: 'categories',
+	tag: 'tags',
+	slot: 'recurring_tasks',
+	oneoff: 'exceptional_tasks'
+};
+
 /**
  * Base64 back into bytes, in either world.
  *
@@ -582,6 +591,21 @@ export async function importAccount(
 				if (unattached) {
 					unattachedHere++;
 					continue;
+				}
+				/*
+				 * A reminder rule points at a different table per kind, so the
+				 * schema cannot say which and nothing above mapped it. Mapped here,
+				 * or dropped: a rule left on the old number would fire for
+				 * somebody else's category.
+				 */
+				if (table.name === 'reminderRules') {
+					const target = RULE_TARGET_TABLES[String(row.targetKind)];
+					const mapped = target ? remap.get(target)?.get(Number(row.targetId)) : undefined;
+					if (mapped === undefined) {
+						unattachedHere++;
+						continue;
+					}
+					row.targetId = mapped;
 				}
 				if (table.name === 'financeTransactions') {
 					// The self-link has no schema FK; resolve it after every movement has an id.

@@ -675,6 +675,7 @@ export type MessageKey =
 	| 'errors.registration.registeringHereTakesAnInvitation'
 	| 'errors.registration.thatInvitationCode'
 	| 'errors.registration.thisInstanceIsNotAccepting'
+	| 'errors.reminderRules.whatItIsFor'
 	| 'errors.reminders.noSuchReminder'
 	| 'errors.reminders.thatBlockHasNoTime'
 	| 'errors.reminders.thatIsNotADay'

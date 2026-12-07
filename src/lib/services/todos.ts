@@ -7,6 +7,7 @@
  * dragging a card onto Today does — the same row acquires a day rather than
  * being copied into a second table, so nothing has to be kept in sync.
  */
+import { MAX_LEAD_MINUTES } from '$lib/reminder-lead';
 import { joinNotes, labelOf, splitLabel } from '$lib/block-label';
 import {
 	and,
@@ -1108,7 +1109,7 @@ export function delegateTodo(
 		raw.remindLeadMinutes === '' ||
 		Number(raw.remindLeadMinutes) === 0
 			? null
-			: num(raw.remindLeadMinutes, 'reminder', { int: true, min: 0, max: 24 * 60 });
+			: num(raw.remindLeadMinutes, 'reminder', { int: true, min: 0, max: MAX_LEAD_MINUTES });
 	const categoryId = ownedCategory(ctx, raw.categoryId);
 	const activityId = ownedActivity(ctx, raw.activityId);
 

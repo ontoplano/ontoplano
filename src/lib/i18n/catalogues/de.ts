@@ -806,6 +806,8 @@ export const messages: Catalogue = {
 	'errors.registration.thatInvitationCode':
 		'Dieser Einladungscode gilt nicht oder wurde schon benutzt',
 	'errors.registration.thisInstanceIsNotAccepting': 'Diese Instanz nimmt keine neuen Konten an',
+	'errors.reminderRules.whatItIsFor':
+		'Sag, wofür die Erinnerung ist: eine Aktivität, eine Kategorie oder ein Schlagwort',
 	'errors.reminders.noSuchReminder': 'Diese Erinnerung gibt es nicht',
 	'errors.reminders.thatBlockHasNoTime': 'Dieser Aufgabenblock hat keine Uhrzeit',
 	'errors.reminders.thatIsNotADay': 'Das ist kein Tag und auch kein Tag mit Uhrzeit.',

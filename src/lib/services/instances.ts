@@ -15,6 +15,7 @@ import { db } from '$lib/db/index.js';
 import { isStatus } from '../task-status.js';
 import type { Ctx } from './ctx.js';
 import { createReminder } from './reminders.js';
+import { ruleLeads, type RuledBlock } from './reminder-rules.js';
 import { ensureSession } from './workouts.js';
 import {
 	deleteExceptional,
@@ -24,7 +25,14 @@ import {
 } from './slots.js';
 import { NotFoundError, ValidationError } from './errors.js';
 // `created` is also a local counter in this file, hence the alias.
-import { created as createdStamp, stamp, addDays, localDay, toLocalISOString } from './time.js';
+import {
+	created as createdStamp,
+	stamp,
+	addDays,
+	localDay,
+	localOfInstant,
+	toLocalISOString
+} from './time.js';
 import { TIME_PATTERN, num, optionalStr, str } from './validate.js';
 import {
 	activities,
@@ -115,16 +123,62 @@ function remindFor(
 	ctx: Ctx,
 	recordId: number,
 	scheduledAt: string,
-	lead: number | null | undefined
+	lead: number | null | undefined,
+	/** What the rules add — the activity's, the category's, the tags', the block's others. */
+	more: number[] = []
 ): void {
-	if (lead === null || lead === undefined || !Number.isFinite(lead) || lead < 0) return;
+	const own =
+		lead === null || lead === undefined || !Number.isFinite(lead) || lead < 0 ? [] : [lead];
+	/*
+	 * A rule's lead that has already gone by is not written.
+	 *
+	 * "Three days before" on a block generated for today lands three days ago,
+	 * and a row in the past is delivered at once as a late reminder — so
+	 * opening this week would have rung for every block in it. The block's
+	 * own lead keeps its old behaviour: it was at most a day, and a late
+	 * nudge for something about to start is still worth having.
+	 */
+	const now = localOfInstant(ctx.now, ctx.tz);
+	const ahead = more.filter((one) => {
+		const when = new Date(`${scheduledAt.slice(0, 19)}`);
+		when.setMinutes(when.getMinutes() - one);
+		return toLocalISOString(when) > now;
+	});
+	for (const one of new Set([...own, ...ahead]))
+		try {
+			createReminder(ctx, { subjectId: recordId, at: one });
+		} catch {
+			// A malformed time, or a block whose start could not be parsed. The
+			// occurrence stands.
+		}
+}
 
-	try {
-		createReminder(ctx, { subjectId: recordId, at: lead });
-	} catch {
-		// A malformed time, or a block whose start could not be parsed. The
-		// occurrence stands.
-	}
+/** Which category an activity is filed under, for the rules that hang off categories. */
+function activityCategories(ctx: Ctx): Map<number, number | null> {
+	return new Map(
+		db
+			.select({ id: activities.id, categoryId: activities.categoryId })
+			.from(activities)
+			.where(eq(activities.userId, ctx.userId))
+			.all()
+			.map((one) => [one.id, one.categoryId])
+	);
+}
+
+/** A block as the rules see it: which block, and what it is of. */
+function ruled(
+	kind: RuledBlock['kind'],
+	block: { id: number; mode: string; activityId: number | null; categoryId: number | null },
+	categoryOf: Map<number, number | null>
+): RuledBlock {
+	const activityId = block.mode === 'activity' ? block.activityId : null;
+	return {
+		kind,
+		id: block.id,
+		activityId,
+		categoryId:
+			block.categoryId ?? (activityId !== null ? (categoryOf.get(activityId) ?? null) : null)
+	};
 }
 
 /**
@@ -149,7 +203,13 @@ function repairDriftedDays(ctx: Ctx, fromStr: string): void {
 			id: taskRecords.id,
 			scheduledAt: taskRecords.scheduledAt,
 			startTime: recurringTasks.startTime,
-			lead: recurringTasks.remindLeadMinutes
+			lead: recurringTasks.remindLeadMinutes,
+			block: {
+				id: recurringTasks.id,
+				mode: recurringTasks.mode,
+				activityId: recurringTasks.activityId,
+				categoryId: recurringTasks.categoryId
+			}
 		})
 		.from(taskRecords)
 		.innerJoin(recurringTasks, eq(taskRecords.slotId, recurringTasks.id))
@@ -162,28 +222,30 @@ function repairDriftedDays(ctx: Ctx, fromStr: string): void {
 			)
 		)
 		.all();
+	if (drifted.length === 0) return;
+	const leadsOf = ruleLeads(ctx);
+	const categoryOf = activityCategories(ctx);
 
 	for (const row of drifted) {
 		const moved = `${row.scheduledAt.slice(0, 10)}T${row.startTime}:00`;
 		db.update(taskRecords).set({ scheduledAt: moved }).where(eq(taskRecords.id, row.id)).run();
 
-		// The reminder that was armed off the old hour moves with it. Recomputed
-		// from the block's lead rather than shifted, so a reminder that was
-		// already wrong twice over comes out right rather than differently wrong.
-		if (row.lead !== null && row.lead !== undefined) {
-			const at = new Date(Date.parse(`${moved}Z`) - row.lead * 60000).toISOString().slice(0, 19);
-			db.update(reminders)
-				.set({ remindAt: at })
-				.where(
-					and(
-						eq(reminders.userId, ctx.userId),
-						eq(reminders.subjectKind, 'instance'),
-						eq(reminders.subjectId, row.id),
-						isNull(reminders.deliveredAt)
-					)
+		// The reminders that were armed off the old hour move with it.
+		// Rewritten from the leads rather than shifted — there may be several
+		// now (the block's own and the rules'), and a reminder that was
+		// already wrong twice over comes out right rather than differently
+		// wrong. Only ones that have not rung.
+		db.delete(reminders)
+			.where(
+				and(
+					eq(reminders.userId, ctx.userId),
+					eq(reminders.subjectKind, 'instance'),
+					eq(reminders.subjectId, row.id),
+					isNull(reminders.deliveredAt)
 				)
-				.run();
-		}
+			)
+			.run();
+		remindFor(ctx, row.id, moved, row.lead, leadsOf(ruled('slot', row.block, categoryOf)));
 	}
 }
 
@@ -234,6 +296,9 @@ export function generateInstances(ctx: Ctx, from: Date, to: Date): number {
 			.map((r) => `${r.slotId}:${r.scheduledAt.slice(0, 10)}`)
 	);
 
+	const leadsOf = ruleLeads(ctx);
+	const categoryOf = activityCategories(ctx);
+
 	for (let day = new Date(from); day < to; day = addDays(day, 1)) {
 		const dateStr = localDay(day);
 
@@ -257,7 +322,13 @@ export function generateInstances(ctx: Ctx, from: Date, to: Date): number {
 				.returning({ id: taskRecords.id })
 				.get();
 
-			remindFor(ctx, record.id, atLocal(dateStr, slot.startTime), slot.remindLeadMinutes);
+			remindFor(
+				ctx,
+				record.id,
+				atLocal(dateStr, slot.startTime),
+				slot.remindLeadMinutes,
+				leadsOf(ruled('slot', slot, categoryOf))
+			);
 			created++;
 		}
 	}
@@ -308,6 +379,9 @@ export function generateOneOffs(ctx: Ctx, from: Date, to: Date): number {
 		)
 		.all();
 
+	const leadsOf = ruleLeads(ctx);
+	const categoryOf = activityCategories(ctx);
+
 	for (const one of oneOffs) {
 		const record = db
 			.insert(taskRecords)
@@ -322,7 +396,13 @@ export function generateOneOffs(ctx: Ctx, from: Date, to: Date): number {
 			.returning({ id: taskRecords.id })
 			.get();
 
-		remindFor(ctx, record.id, atLocal(one.date, one.startTime), one.remindLeadMinutes);
+		remindFor(
+			ctx,
+			record.id,
+			atLocal(one.date, one.startTime),
+			one.remindLeadMinutes,
+			leadsOf(ruled('oneoff', one, categoryOf))
+		);
 		created++;
 	}
 

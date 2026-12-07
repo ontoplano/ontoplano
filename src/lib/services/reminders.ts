@@ -1,3 +1,4 @@
+import { MAX_LEAD_MINUTES } from '$lib/reminder-lead';
 import { and, asc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 
 import { db } from '$lib/db/index.js';
@@ -486,7 +487,7 @@ export function createReminder(
 ): number {
 	const subjectId = num(raw.subjectId, 'block', { int: true, min: 1 });
 	const block = ownedInstance(ctx, subjectId);
-	const lead = num(raw.at, 'minutes', { int: true, min: 0, max: 24 * 60 });
+	const lead = num(raw.at, 'minutes', { int: true, min: 0, max: MAX_LEAD_MINUTES });
 	const when = minutesBefore(block.scheduledAt, lead);
 	// A block five minutes away with no lead lands inside the window just as a
 	// free reminder set for five minutes' time does.

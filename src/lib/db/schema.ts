@@ -2480,6 +2480,46 @@ export const ringtones = sqliteTable(
 );
 
 /**
+ * "Remind me this long before", said once for many blocks.
+ *
+ * A rule hangs off an activity, a category or a tag — every block of it gets
+ * the reminder — or off one block, as that block's second, third, … lead (its
+ * first is still `remind_lead_minutes`). Every rule that applies to an
+ * occurrence writes its own reminder row; two that land on the same minute are
+ * one row, since a reminder is keyed by what it is about and when.
+ *
+ * `target_id` points at a different table per kind, so it is not a foreign key:
+ * a rule whose target is deleted is left matching nothing and is removed with
+ * it by the service (`services/reminder-rules.ts`).
+ */
+export const reminderRules = sqliteTable(
+	'reminder_rules',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id),
+		targetKind: text('target_kind', {
+			enum: ['activity', 'category', 'tag', 'slot', 'oneoff']
+		}).notNull(),
+		targetId: integer('target_id').notNull(),
+		/** Minutes before the start. Up to ten years; see `MAX_LEAD_MINUTES`. */
+		leadMinutes: integer('lead_minutes').notNull(),
+		createdAt: text('created_at').notNull()
+	},
+	(table) => [
+		index('reminder_rules_user_idx').on(table.userId),
+		uniqueIndex('reminder_rules_unique').on(
+			table.userId,
+			table.targetKind,
+			table.targetId,
+			table.leadMinutes
+		),
+		check('reminder_rules_lead_check', sql`${table.leadMinutes} >= 0`)
+	]
+);
+
+/**
  * What each kind of reminder sounds like.
  *
  * No row means silent, which is what every account starts as: a notification

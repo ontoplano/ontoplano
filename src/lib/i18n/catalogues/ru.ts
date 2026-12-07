@@ -802,6 +802,7 @@ export const messages: Catalogue = {
 	'errors.registration.thatInvitationCode':
 		'Этот код приглашения недействителен или уже использован',
 	'errors.registration.thisInstanceIsNotAccepting': 'Эта инстанция не принимает новые аккаунты',
+	'errors.reminderRules.whatItIsFor': 'Укажите, к чему напоминание: занятие, категория или метка',
 	'errors.reminders.noSuchReminder': 'Такого напоминания нет',
 	'errors.reminders.thatBlockHasNoTime': 'У этого блока задачи нет времени',
 	'errors.reminders.thatIsNotADay': 'Это не день, и не день с временем.',

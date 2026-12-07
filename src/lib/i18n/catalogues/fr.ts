@@ -825,6 +825,8 @@ export const messages: Catalogue = {
 		"Ce code d'invitation n'est pas valide, ou a déjà été utilisé",
 	'errors.registration.thisInstanceIsNotAccepting':
 		"Cette instance n'accepte pas de nouveaux comptes",
+	'errors.reminderRules.whatItIsFor':
+		'Dites à quoi sert le rappel : une activité, une catégorie ou une étiquette',
 	'errors.reminders.noSuchReminder': "Ce rappel n'existe pas",
 	'errors.reminders.thatBlockHasNoTime': "Ce bloc de tâche n'a pas d'heure",
 	'errors.reminders.thatIsNotADay': "Ce n'est pas un jour, ni un jour et une heure.",

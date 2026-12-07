@@ -791,6 +791,8 @@ export const messages: Catalogue = {
 		'Registrarse aquí requiere un código de invitación',
 	'errors.registration.thatInvitationCode': 'Ese código de invitación no vale, o ya se usó',
 	'errors.registration.thisInstanceIsNotAccepting': 'Esta instancia no acepta cuentas nuevas',
+	'errors.reminderRules.whatItIsFor':
+		'Di para qué es el recordatorio: una actividad, una categoría o una etiqueta',
 	'errors.reminders.noSuchReminder': 'Ese recordatorio no existe',
 	'errors.reminders.thatBlockHasNoTime': 'Ese bloque de tarea no tiene hora',
 	'errors.reminders.thatIsNotADay': 'Eso no es un día, ni un día con hora.',
