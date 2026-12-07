@@ -925,6 +925,7 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Sepáralas con comas o espacios. Un # al inicio está bien.',
 	'fields.note.tagsExample': 'trabajo, salud',
+	'fields.todo.aBlockIs': 'Un bloque es una tarea con día, hora y duración: va al calendario.',
 	'fields.todo.categoryNotebookTagsNotesRatings':
 		'Categoría, cuaderno, etiquetas, notas, valoraciones',
 	'fields.todo.day': 'Día',

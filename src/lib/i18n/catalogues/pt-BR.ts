@@ -923,6 +923,8 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Separe com vírgulas ou espaços. Um # na frente também serve.',
 	'fields.note.tagsExample': 'trabalho, saúde',
+	'fields.todo.aBlockIs':
+		'Um bloco é uma tarefa com dia, horário e duração: ele vai para o calendário.',
 	'fields.todo.categoryNotebookTagsNotesRatings':
 		'Categoria, caderno, etiquetas, notas, avaliações',
 	'fields.todo.day': 'Dia',

@@ -940,6 +940,8 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Mit Kommas oder Leerzeichen trennen. Ein vorangestelltes # ist erlaubt.',
 	'fields.note.tagsExample': 'Arbeit, Gesundheit',
+	'fields.todo.aBlockIs':
+		'Ein Block ist eine Aufgabe mit Tag, Uhrzeit und Dauer: Er kommt in den Kalender.',
 	'fields.todo.categoryNotebookTagsNotesRatings':
 		'Kategorie, Notizbuch, Schlagwörter, Notizen, Bewertungen',
 	'fields.todo.day': 'Tag',

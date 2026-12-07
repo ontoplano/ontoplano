@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import Field from '$lib/components/Field.svelte';
 	import OneLine from '$lib/components/OneLine.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import MoreOptions from '$lib/components/MoreOptions.svelte';
 	import NotebookField from '$lib/components/NotebookField.svelte';
 	import RatingPicker from '$lib/components/RatingPicker.svelte';
@@ -145,7 +146,7 @@
 	const ratingsSet = $derived(RATINGS.filter((r) => ratings[r] !== null).length);
 	const filled = $derived(
 		ratingsSet +
-			(chosenDate ? 1 : 0) +
+			(chosenDate && !asBlock ? 1 : 0) +
 			(chosenCategory ? 1 : 0) +
 			(notebookId ? 1 : 0) +
 			(notes ? 1 : 0) +
@@ -179,7 +180,17 @@
 	is a form the browser refuses to submit without saying where to look.
 -->
 {#if allowBlock}
-	<label class="col-span-12 flex items-center gap-2 text-sm text-gray-700">
+	<!--
+		What the box changes is what appears under it: a day, a time and a
+		duration — the three things that make a task a block. It used to open
+		the whole fold instead, so ticking it to see what it did showed a form
+		rearranging itself, and the three fields it was about somewhere in the
+		middle of it.
+	-->
+	<label
+		class="col-span-12 flex items-center gap-2 text-sm text-gray-700"
+		title={t('fields.todo.aBlockIs')}
+	>
 		<input
 			type="checkbox"
 			name="asBlock"
@@ -189,7 +200,34 @@
 			class="size-4"
 		/>
 		{t('tasks.plan.newBlock')}
+		<span class="text-gray-500" aria-hidden="true"><Icon name="info" size={14} /></span>
+		<span class="sr-only">{t('fields.todo.aBlockIs')}</span>
 	</label>
+	{#if asBlock}
+		<Field label={t('fields.todo.day')} span={6} required>
+			<input
+				autocomplete="off"
+				name="scheduledDate"
+				type="date"
+				required
+				bind:value={chosenDate}
+				class="input"
+			/>
+		</Field>
+		<Field label={t('tasks.plan.time')} span={3} required>
+			<input
+				autocomplete="off"
+				name="startTime"
+				type="time"
+				required
+				bind:value={chosenTime}
+				class="input"
+			/>
+		</Field>
+		<Field label={t('tasks.plan.duration')} span={3} hint={t('tasks.plan.minutes')}>
+			<NumberBox name="durationMinutes" min="15" step="15" value="60" />
+		</Field>
+	{/if}
 {/if}
 
 {#snippet details()}
@@ -258,40 +296,23 @@
 		task and not say when, so "ring the plumber tomorrow" became a task
 		with the word tomorrow in its title and a day that still looked empty.
 	-->
-	<Field
-		label={t('fields.todo.day')}
-		span={6}
-		hint={asBlock ? '' : t('fields.todo.leaveItForNoDay')}
-		required={asBlock}
-	>
-		<input
-			autocomplete="off"
-			name="scheduledDate"
-			type="date"
-			required={asBlock}
-			bind:value={chosenDate}
-			class="input"
-		/>
-	</Field>
-
-	{#if asBlock}
-		<Field label={t('tasks.plan.time')} span={3} required>
+	<!-- A block's day is asked beside its time, under the box that made it one. -->
+	{#if !asBlock}
+		<Field label={t('fields.todo.day')} span={6} hint={t('fields.todo.leaveItForNoDay')}>
 			<input
 				autocomplete="off"
-				name="startTime"
-				type="time"
-				required
-				bind:value={chosenTime}
+				name="scheduledDate"
+				type="date"
+				bind:value={chosenDate}
 				class="input"
 			/>
 		</Field>
-		<Field label={t('tasks.plan.duration')} span={3} hint={t('tasks.plan.minutes')}>
-			<NumberBox name="durationMinutes" min="15" step="15" value="60" />
-		</Field>
 	{/if}
 
-	<Field label={t('ui.category')} span={6} required={asBlock}>
-		<select name="categoryId" class="select" bind:value={chosenCategory} required={asBlock}>
+	<!-- Not required for a block: one with none takes the first category, as a
+	     task dragged onto the calendar does (`promoteTodo`). -->
+	<Field label={t('ui.category')} span={6}>
+		<select name="categoryId" class="select" bind:value={chosenCategory}>
 			<option value="">{t('fields.todo.none')}</option>
 			{#each categories as cat (cat.id)}
 				<option value={String(cat.id)}>{cat.name}</option>
@@ -314,7 +335,7 @@
 	</div>
 {/snippet}
 
-{#if compact && !asBlock}
+{#if compact}
 	<MoreOptions label={t('fields.todo.categoryNotebookTagsNotesRatings')} count={filled}>
 		{@render details()}
 		{@render scales()}

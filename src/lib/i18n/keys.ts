@@ -784,6 +784,7 @@ export type MessageKey =
 	| 'fields.note.notebookTags'
 	| 'fields.note.separateWithCommasOrSpaces'
 	| 'fields.note.tagsExample'
+	| 'fields.todo.aBlockIs'
 	| 'fields.todo.categoryNotebookTagsNotesRatings'
 	| 'fields.todo.day'
 	| 'fields.todo.leaveItForNoDay'

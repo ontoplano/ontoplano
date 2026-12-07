@@ -959,6 +959,8 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Séparez avec des virgules ou des espaces. Un # devant ne pose pas de problème.',
 	'fields.note.tagsExample': 'travail, santé',
+	'fields.todo.aBlockIs':
+		'Un bloc est une tâche avec un jour, une heure et une durée : il va dans le calendrier.',
 	'fields.todo.categoryNotebookTagsNotesRatings':
 		'Catégorie, carnet, étiquettes, notes, évaluations',
 	'fields.todo.day': 'Jour',
