@@ -1556,27 +1556,31 @@
 		event: { id: string | number; start: Date; end: Date };
 	}) {
 		info.el.dataset.ogEventId = String(info.event.id);
-		/*
-		 * A block too short for a word is drawn differently, and the class says so.
-		 *
-		 * A fifteen-minute block at the default zoom is fifteen pixels tall. As a
-		 * pale tinted pill with a three-pixel spine it read as a rendering
-		 * artefact — a smudge on the seven o'clock line rather than the thing
-		 * somebody put there. The treatment inverts below this size: no room for
-		 * text means no contrast to protect, so the block goes solid and reads as
-		 * a mark. See `.og-event--tiny` in `layout.css`.
-		 *
-		 * Decided here rather than in CSS because it depends on the zoom, which
-		 * is this page's state, and computed from the duration rather than
-		 * measured because at mount the element has not been laid out yet.
-		 */
-		const fits = eventFitsText(info.event, slotHeight);
-		const fitsSmall = eventFitsSmallText(info.event, slotHeight);
-		info.el.classList.toggle('og-event--tiny', !fitsSmall);
-		info.el.classList.toggle('og-event--small', fitsSmall && !fits);
 		// Re-applied here as well as in the effect below, because a block that
 		// mounts after a selection was made would otherwise miss it.
 		info.el.classList.toggle('og-selected', selectedEventIds.has(String(info.event.id)));
+	}
+
+	/*
+	 * A block too short for a word is drawn differently, and the class says so.
+	 *
+	 * A fifteen-minute block at the default zoom is fifteen pixels tall. As a
+	 * pale tinted pill with a three-pixel spine it read as a rendering
+	 * artefact — a smudge on the seven o'clock line rather than the thing
+	 * somebody put there. The treatment inverts below this size: no room for
+	 * text means no contrast to protect, so the block goes solid and reads as
+	 * a mark (`.og-event--tiny` in `layout.css`). Between the two, a block keeps
+	 * its name in smaller type (`.og-event--small`).
+	 *
+	 * Decided here rather than in CSS because it depends on the zoom, which is
+	 * this page's state, and computed from the duration rather than measured
+	 * because at mount the element has not been laid out yet. Handed to the
+	 * calendar as `eventClassNames`, so a zoom recomputes it; written onto the
+	 * element at mount, it stayed whatever the zoom had been then.
+	 */
+	function sizeClasses(info: { event: { start: Date; end: Date } }): string[] {
+		if (eventFitsText(info.event, slotHeight)) return [];
+		return [eventFitsSmallText(info.event, slotHeight) ? 'og-event--small' : 'og-event--tiny'];
 	}
 
 	// The calendar owns these elements and re-renders them, so the selected
@@ -2491,6 +2495,7 @@
 		eventResize: handleEventResize,
 		select: handleGridSelect,
 		eventDidMount: stampEventId,
+		eventClassNames: sizeClasses,
 		eventMouseEnter: showHover,
 		eventMouseLeave: () => (hovered = null),
 		eventDragStart: () => (hovered = null),
