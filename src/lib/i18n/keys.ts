@@ -1929,6 +1929,9 @@ export type MessageKey =
 	| 'keys.reach.justOne'
 	| 'keys.reach.summary'
 	| 'keys.reach.which'
+	| 'leadBox.days'
+	| 'leadBox.hours'
+	| 'leadBox.minutes'
 	| 'ledgers.card'
 	| 'ledgers.cash'
 	| 'legal.privacy.aHashOfYourPassword'
@@ -2723,6 +2726,10 @@ export type MessageKey =
 	| 'refPicker.pointAtATask'
 	| 'refPicker.pointAtAnIdea'
 	| 'refPicker.search'
+	| 'remindLead.addLead'
+	| 'remindLead.also'
+	| 'remindLead.anotherLead'
+	| 'remindLead.removeLead'
 	| 'reminders.aDayAndSomethingTo'
 	| 'reminders.aDayAndWhatTo'
 	| 'reminders.aSoundFile'
@@ -3932,6 +3939,7 @@ export type MessageKey =
 	| 'tasks.plan.keepOnlyThisOccurrenceAnd'
 	| 'tasks.plan.label'
 	| 'tasks.plan.lastFetchFailed'
+	| 'tasks.plan.leadDays'
 	| 'tasks.plan.leadHours'
 	| 'tasks.plan.leadHoursMinutes'
 	| 'tasks.plan.leadMinutes'
@@ -5127,6 +5135,7 @@ export interface MessageValuesFor {
 	'recurrence.monthly': { day: string | number };
 	'recurrence.weekdays': { days: string | number };
 	'recurrence.weekly': { weekday: string | number };
+	'remindLead.removeLead': { lead: string | number };
 	'reminders.alarmsOnThisPhone': { count: number };
 	'reminders.atLeastMinutesFromNow': { count: number };
 	'reminders.billDue': { day: string | number; money: string | number; name: string | number };
@@ -5284,6 +5293,7 @@ export interface MessageValuesFor {
 	'tasks.plan.forwardOneUnitPlain': { unit: string | number };
 	'tasks.plan.label': { label: string | number };
 	'tasks.plan.lastFetchFailed': { lastError: string | number };
+	'tasks.plan.leadDays': { count: number };
 	'tasks.plan.leadHours': { count: number };
 	'tasks.plan.leadHoursMinutes': { hours: string | number; minutes: string | number };
 	'tasks.plan.leadMinutes': { count: number };

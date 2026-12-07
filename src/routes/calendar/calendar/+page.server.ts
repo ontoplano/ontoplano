@@ -5,7 +5,8 @@ import { oneOf } from '$lib/services/validate';
 import { ratingsFromForm } from '$lib/ratings';
 import { listActivities, listCategories } from '$lib/services/activities';
 import { buildCtx, type Ctx } from '$lib/services/ctx';
-import { ServiceError } from '$lib/services/errors';
+import { NotFoundError, ServiceError } from '$lib/services/errors';
+import { listRules, setBlockLeads } from '$lib/services/reminder-rules';
 import { toActionFailure } from '$lib/http-errors';
 import { attributesFromFormData, attributesPatchFromFormData } from '$lib/services/task-attributes';
 import { listManifests } from '$lib/services/plugins';
@@ -308,6 +309,10 @@ export const load = async ({ locals, url, cookies }: IsolatedEvent) => {
 	};
 
 	return {
+		// Each block's reminders past its first, for the block form to show.
+		blockLeads: listRules(ctx)
+			.filter((rule) => rule.kind === 'slot' || rule.kind === 'oneoff')
+			.map((rule) => ({ kind: rule.kind, id: rule.targetId, lead: rule.leadMinutes })),
 		// So the attributes editor can say which plugin reads which key.
 		plugins: listManifests(ctx.userId).map((m) => ({
 			name: m.name,
@@ -399,6 +404,23 @@ export const load = async ({ locals, url, cookies }: IsolatedEvent) => {
 	};
 };
 
+/**
+ * A block's extra reminders, when the form carried the list.
+ *
+ * A drag or a resize posts placement alone, and must not take a block's
+ * reminders away on the way past — so the list is only written when its
+ * marker came with it. A block that changed kind under the same save (one-off
+ * to weekly) is not there under that id any more, and has nothing to keep.
+ */
+function keepLeads(ctx: Ctx, formData: FormData, kind: 'slot' | 'oneoff', id: number) {
+	if (!formData.has('moreLeadsPresent')) return;
+	try {
+		setBlockLeads(ctx, kind, id, formData.getAll('moreLeads'));
+	} catch (e) {
+		if (!(e instanceof NotFoundError)) throw e;
+	}
+}
+
 export const actions = {
 	create: async ({ request, locals }: IsolatedEvent) => {
 		const ctx: Ctx = buildCtx(locals.user!.id);
@@ -414,6 +436,7 @@ export const actions = {
 				recurrence: readRecurrence(formData, ctx.now),
 				attributes: attributes.attributes
 			});
+			keepLeads(ctx, formData, 'slot', id);
 			return { success: true, id };
 		} catch (e) {
 			return toActionFailure(e);
@@ -427,16 +450,16 @@ export const actions = {
 		if ('message' in patch) return fail(400, { message: patch.message });
 
 		try {
-			updateSlot(buildCtx(locals.user!.id), Number(formData.get('id')), {
+			const ctx = buildCtx(locals.user!.id);
+			updateSlot(ctx, Number(formData.get('id')), {
 				...blockFields(formData),
 				weekday: formData.get('weekday'),
 				// Only when the form carried it: a drag posts placement alone and
 				// must not reset a block's rhythm to weekly on the way past.
-				recurrence: formData.has('recurrenceKind')
-					? readRecurrence(formData, buildCtx(locals.user!.id).now)
-					: undefined,
+				recurrence: formData.has('recurrenceKind') ? readRecurrence(formData, ctx.now) : undefined,
 				attributesPatch: patch.attributes
 			});
+			keepLeads(ctx, formData, 'slot', Number(formData.get('id')));
 			return { success: true };
 		} catch (e) {
 			return toActionFailure(e);
@@ -639,11 +662,13 @@ export const actions = {
 		if ('message' in attributes) return fail(400, { message: attributes.message });
 
 		try {
-			const id = createExceptional(buildCtx(locals.user!.id), {
+			const ctx = buildCtx(locals.user!.id);
+			const id = createExceptional(ctx, {
 				...blockFields(formData),
 				date: formData.get('date'),
 				attributes: attributes.attributes
 			});
+			keepLeads(ctx, formData, 'oneoff', id);
 			return { success: true, id };
 		} catch (e) {
 			return toActionFailure(e);
@@ -666,6 +691,7 @@ export const actions = {
 				recurrence: formData.has('recurrenceKind') ? readRecurrence(formData, ctx.now) : undefined,
 				attributesPatch: patch.attributes
 			});
+			keepLeads(ctx, formData, 'oneoff', Number(formData.get('id')));
 			return { success: true };
 		} catch (e) {
 			return toActionFailure(e);

@@ -684,6 +684,7 @@
 		formAttributes: [string, string][];
 		formRatings: Record<string, number | null>;
 		remindLead: number | string;
+		moreLeads: number[];
 		formDuration: number;
 	};
 	let blockDraft: BlockDraft | null = null;
@@ -704,6 +705,7 @@
 			formAttributes: formAttributes.map(([k, v]) => [k, v]),
 			formRatings: { ...formRatings },
 			remindLead,
+			moreLeads: [...moreLeads],
 			formDuration
 		};
 		say(t('captureDialog.savedAsDraft'));
@@ -722,6 +724,7 @@
 			formAttributes,
 			formRatings,
 			remindLead,
+			moreLeads,
 			formDuration
 		} = blockDraft);
 		blockDraft = null;
@@ -773,6 +776,7 @@
 		slotMode = slot.mode as 'category' | 'activity' | 'workout';
 		activityText = defaultActivityText(slot.activityId);
 		remindLead = slot.remindLeadMinutes ?? 0;
+		moreLeads = leadsOfBlock('slot', slot.id);
 		formStartTime = slot.startTime;
 		formDuration = slot.durationMinutes;
 		formLabel = slot.label ?? '';
@@ -797,6 +801,7 @@
 		slotMode = exc.mode as 'category' | 'activity' | 'workout';
 		activityText = defaultActivityText(exc.activityId);
 		remindLead = exc.remindLeadMinutes ?? 0;
+		moreLeads = leadsOfBlock('oneoff', exc.id);
 		formStartTime = exc.startTime;
 		formDuration = exc.durationMinutes;
 		formLabel = exc.label ?? '';
@@ -835,6 +840,7 @@
 		activityText = '';
 		newActivityCategoryId = data.categories[0]?.id ?? null;
 		remindLead = 0;
+		moreLeads = [];
 		formStartTime = prefillTime;
 		formDuration = durationMinutes;
 		formLabel = '';
@@ -2016,6 +2022,12 @@
 	 * different one.
 	 */
 	let remindLead: number | string = $state(0);
+	/** The block's reminders past the first; see `RemindLead`. */
+	let moreLeads = $state<number[]>([]);
+	const leadsOfBlock = (kind: 'slot' | 'oneoff', id: number) =>
+		(data.blockLeads ?? [])
+			.filter((one: { kind: string; id: number }) => one.kind === kind && one.id === id)
+			.map((one: { lead: number }) => one.lead);
 
 	/** "30 min", "1 h", "Not at all" — the chips, in the fewest words. */
 
@@ -4579,7 +4591,11 @@
 							gym" — said once, applying to every occurrence of it. Each
 							occurrence gets its own nudge as it appears.
 						-->
-						<RemindLead bind:value={remindLead} hint="tasks.plan.minutesBeforeItStartsEvery" />
+						<RemindLead
+							bind:value={remindLead}
+							bind:more={moreLeads}
+							hint="tasks.plan.minutesBeforeItStartsEvery"
+						/>
 					</FormGrid>
 
 					<MoreOptions label={t('tasks.plan.urgencyEaseInterest')} count={ratingsSet}>
