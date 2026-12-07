@@ -201,6 +201,8 @@ const endpointTwins = import.meta.glob('/src/routes/**/server.isolated.ts', {
 const endpoints = import.meta.glob(
 	[
 		'/src/routes/api/capture-options/+server.ts',
+		/* The colours picked and named, which every colour well offers. */
+		'/src/routes/api/colour-palette/+server.ts',
 		'/src/routes/api/reminders/+server.ts',
 		'/src/routes/api/search/+server.ts',
 		'/src/routes/api/tutorial/+server.ts',

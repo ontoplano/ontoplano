@@ -124,6 +124,9 @@ export const USER_TABLES: OwnedTable[] = [
 	// ringtone, and the shared list also drives the delete order, so the
 	// pointers go before the thing pointed at.
 	owned('reminders', schema.reminders as never),
+	// After everything a rule can point at — activities, categories, tags,
+	// blocks — so an import can map its `target_id` (see account-import).
+	owned('reminderRules', schema.reminderRules as never),
 	owned('reminderSounds', schema.reminderSounds as never),
 	owned('ringtones', schema.ringtones as never),
 	owned('pushSubscriptions', schema.pushSubscriptions as never),

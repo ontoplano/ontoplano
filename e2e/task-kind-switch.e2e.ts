@@ -95,7 +95,7 @@ for (const width of [
 			await visit(page, dayView(day));
 			await openBlock(page, `${label}-saved`);
 			await switchAndWait(page, 'Make it once only', 'Make it recurrent');
-			await page.getByRole('dialog').getByRole('button', { name: 'Back to tasks' }).click();
+			await page.getByRole('dialog').getByRole('button', { name: 'Make it a plain task' }).click();
 			await expect(page.getByRole('dialog')).toBeHidden({ timeout: 20_000 });
 			await expect(page.locator('.ec-event').filter({ hasText: `${label}-saved` })).toHaveCount(0);
 

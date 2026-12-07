@@ -372,7 +372,12 @@ export const messages: Catalogue = {
 	'capture.addedTo': 'Added to {into}.',
 	'capture.addedToWithContent': 'Added to {into}: {content}',
 	'capture.diaryNote': 'Diary note',
-	'capture.newThing': 'New {thing}',
+	'capture.filedIn': 'Goes into {notebook}',
+	'capture.new.buy': 'Something to buy',
+	'capture.new.idea': 'New idea',
+	'capture.new.note': 'New note',
+	'capture.new.reminder': 'New reminder',
+	'capture.new.todo': 'New task',
 	'capture.planDestination': 'your calendar',
 	'captureDialog.notWrittenDown': 'That was not written down.',
 	'captureDialog.savedAsDraft': 'Saved as draft',
@@ -416,6 +421,14 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Send, now and next time',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'Something went wrong on this page. Send the technical details here, so it can be fixed?\n\t\t\t\t\tOnly what broke is sent — never what you wrote. Changeable any time in Preferences.',
+	'colourWell.custom': 'Custom',
+	'colourWell.forget': 'Remove {name}',
+	'colourWell.keep': 'Keep this colour',
+	'colourWell.kept': 'Saved',
+	'colourWell.nameIt': 'Name it to keep it',
+	'colourWell.nothingYet': 'Colours you pick show up here.',
+	'colourWell.recent': 'Recent',
+	'colourWell.remove': 'Remove',
 	'commandPalette.close': 'close',
 	'commandPalette.commandPalette': 'Command palette',
 	'commandPalette.esc': 'esc',
@@ -725,6 +738,8 @@ export const messages: Catalogue = {
 	'errors.oauth.redirectUrisIsRequired': 'redirect_uris is required',
 	'errors.oauth.tooManyRedirectUris': 'Too many redirect_uris',
 	'errors.onboarding.unknownTemplate': 'Unknown template',
+	'errors.palette.aNameIsNeeded': 'A kept colour needs a name',
+	'errors.palette.notAColour': 'That is not a colour',
 	'errors.password.theTwoPasswords': 'The two passwords are not the same',
 	'errors.people.aBirthdayLooksLike1990':
 		'A birthday looks like 1990-03-14, or --03-14 without the year',
@@ -756,6 +771,8 @@ export const messages: Catalogue = {
 		'Registering here takes an invitation code',
 	'errors.registration.thatInvitationCode': 'That invitation code is not valid, or has been used',
 	'errors.registration.thisInstanceIsNotAccepting': 'This instance is not accepting new accounts',
+	'errors.reminderRules.whatItIsFor':
+		'Say what the reminder is for: an activity, a category or a tag',
 	'errors.reminders.noSuchReminder': 'No such reminder',
 	'errors.reminders.thatBlockHasNoTime': 'That task block has no time on it',
 	'errors.reminders.thatIsNotADay': 'That is not a day, or a day and a time.',
@@ -880,6 +897,8 @@ export const messages: Catalogue = {
 	'fields.note.notebookTags': 'Notebook, tags',
 	'fields.note.separateWithCommasOrSpaces': 'Separate with commas or spaces. A leading # is fine.',
 	'fields.note.tagsExample': 'work, health',
+	'fields.todo.aBlockIs':
+		'A block is a task with a day, a time and a duration: it goes on the calendar.',
 	'fields.todo.categoryNotebookTagsNotesRatings': 'Category, notebook, tags, notes, ratings',
 	'fields.todo.day': 'Day',
 	'fields.todo.leaveItForNoDay': 'Leave it empty for a task with no day yet.',
@@ -2145,6 +2164,9 @@ export const messages: Catalogue = {
 	'keys.reach.justOne': 'Just one {noun}',
 	'keys.reach.summary': 'It reaches {what}.',
 	'keys.reach.which': 'Which {noun}',
+	'leadBox.days': 'days',
+	'leadBox.hours': 'hours',
+	'leadBox.minutes': 'minutes',
 	'ledgers.card': 'Card',
 	'ledgers.cash': 'Cash',
 	'legal.privacy.aHashOfYourPassword': 'A hash of your password. Not the password.',
@@ -2916,6 +2938,10 @@ export const messages: Catalogue = {
 	'notify.noun.recipe': { one: '{count} recipe', other: '{count} recipes' },
 	'notify.noun.recording': { one: '{count} recording', other: '{count} recordings' },
 	'notify.noun.reminder': { one: '{count} reminder', other: '{count} reminders' },
+	'notify.noun.reminderRule': {
+		one: '{count} standing reminder',
+		other: '{count} standing reminders'
+	},
 	'notify.noun.repeatingBlock': {
 		one: '{count} repeating task block',
 		other: '{count} repeating task blocks'
@@ -3079,6 +3105,26 @@ export const messages: Catalogue = {
 	'refPicker.pointAtATask': 'Point at a task',
 	'refPicker.pointAtAnIdea': 'Point at an idea',
 	'refPicker.search': 'Any word of its title, or its number',
+	'remindLead.addLead': 'Add this reminder',
+	'remindLead.also': 'Also:',
+	'remindLead.anotherLead': 'Another reminder, this long before',
+	'remindLead.removeLead': 'Remove {lead}',
+	'reminderRules.activities': 'Reminders for activities',
+	'reminderRules.activitiesHint': 'Every block of the activity rings this long before it starts.',
+	'reminderRules.add': 'Add this reminder',
+	'reminderRules.before': 'before',
+	'reminderRules.categories': 'Reminders for categories',
+	'reminderRules.categoriesHint':
+		'Every block in the category rings this long before it starts, whatever its activity.',
+	'reminderRules.chooseActivity': 'Choose an activity',
+	'reminderRules.chooseCategory': 'Choose a category',
+	'reminderRules.chooseTag': 'Choose a tag',
+	'reminderRules.howLongBefore': 'How long before',
+	'reminderRules.noneYet': 'None yet.',
+	'reminderRules.remove': 'Remove the {lead} reminder for {name}',
+	'reminderRules.tags': 'Reminders for tags',
+	'reminderRules.tagsHint':
+		'Every block carrying the tag rings this long before it starts. Each reminder that applies rings on its own.',
 	'reminders.aDayAndSomethingTo': 'A day and something to say first',
 	'reminders.aDayAndWhatTo': 'A day and what to say. It is about nothing else.',
 	'reminders.aSoundFile': 'A sound file',
@@ -4040,10 +4086,12 @@ export const messages: Catalogue = {
 	'settings.menu.colourFor': 'The colour for {room}',
 	'settings.menu.follows': 'Follows {room}',
 	'settings.menu.followsShort': "· {room}'s colour",
+	'settings.menu.moreInTheDocs': 'More in the docs',
 	'settings.menu.moveDown': 'Move {what} down',
 	'settings.menu.moveUp': 'Move {what} up',
-	'settings.preferences.aRoomYouPut':
-		'. A room you put away leaves every menu and keeps everything in it — its pages still open from a link.',
+	'settings.menu.wheelPicture':
+		'The wheel: the first room at the bottom right, the rest anti-clockwise',
+	'settings.menu.wheelShort': "This order is the bar's and the wheel's.",
 	'settings.preferences.androidSaidNoAndWill': 'Android said no, and will not ask again.',
 	'settings.preferences.another': 'Another…',
 	'settings.preferences.appearance': 'Appearance',
@@ -4064,7 +4112,6 @@ export const messages: Catalogue = {
 	'settings.preferences.firstDayOfWeek': 'First day of week',
 	'settings.preferences.generateTasksOn': 'Generate tasks on',
 	'settings.preferences.hide': 'Hide',
-	'settings.preferences.howTheWheelIsLaid': 'How the wheel is laid out',
 	'settings.preferences.import': 'Import',
 	'settings.preferences.isNotACurrency': '{toUpperCase} is not a currency code this browser knows.',
 	'settings.preferences.itsCode': 'Its code',
@@ -4094,8 +4141,6 @@ export const messages: Catalogue = {
 		'Booked — it arrives in a few seconds, lock the phone if you want to see it land outside.',
 	'settings.preferences.phoneTestRefused':
 		'Android would not take it. Check the app is allowed notifications in the phone settings.',
-	'settings.preferences.pickDarkColoursTheLabels':
-		'Pick dark colours: the labels on the wheel are white. The planner is always on.',
 	'settings.preferences.plannerHours': 'Planner hours',
 	'settings.preferences.plannerHoursSaved': 'Planner hours saved.',
 	'settings.preferences.plansAreWorthlessButPlanning':
@@ -4127,8 +4172,6 @@ export const messages: Catalogue = {
 		other: 'Sent to {count} devices. If nothing appeared, the browser is holding it back.'
 	},
 	'settings.preferences.theMenu': 'The menu',
-	'settings.preferences.theRoomsInTheOrder':
-		'The rooms, in the order they appear — along the bar, and round the wheel. First in the list is first along the bar and first under your thumb: the wheel starts at the bottom right and goes anti-clockwise.',
 	'settings.preferences.theShapeOfThingsApart': 'The shape of things, apart from light and dark.',
 	'settings.preferences.theStretchOfTheDay':
 		'The stretch of the day the day and week grids show. Anything outside it is still there — it just is not drawn.',
@@ -4345,6 +4388,7 @@ export const messages: Catalogue = {
 	'tags.whatItMeans': 'What it means',
 	'tags.whatItMeansHint':
 		'One line, for whoever reads it in a year — and for an assistant asked to tag something the same way.',
+	'taskPeek.open': 'Open',
 	'taskStatus.doing': 'Doing',
 	'taskStatus.pending': 'Pending',
 	'tasks.activities.anActivityIsANamed':
@@ -4462,7 +4506,7 @@ export const messages: Catalogue = {
 	'tasks.plan.backOneUnit': 'Back one {unit} ({key})',
 	'tasks.plan.backOneUnitPlain': 'Back one {unit}',
 	'tasks.plan.backToLabel': 'Back to {label}',
-	'tasks.plan.backToToDo': 'Back to tasks',
+	'tasks.plan.backToToDo': 'Make it a plain task',
 	'tasks.plan.blockAdded': 'Task block added',
 	'tasks.plan.borderBorderGray300BgWhiteTextGray700Sha':
 		'border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50',
@@ -4529,6 +4573,7 @@ export const messages: Catalogue = {
 	'tasks.plan.keepOnlyThisOccurrenceAnd': 'Keep only this occurrence and stop repeating',
 	'tasks.plan.label': 'Label: {label}',
 	'tasks.plan.lastFetchFailed': 'Last fetch failed: {lastError}',
+	'tasks.plan.leadDays': '{count} days',
 	'tasks.plan.leadHours': '{count} h',
 	'tasks.plan.leadHoursMinutes': '{hours}h {minutes}',
 	'tasks.plan.leadMinutes': '{count} min',
@@ -4548,9 +4593,9 @@ export const messages: Catalogue = {
 	'tasks.plan.moveHere': 'Move here',
 	'tasks.plan.moveOrCopyBlock': 'Move this block or leave the original and make a copy here?',
 	'tasks.plan.newActivity': 'New activity',
-	'tasks.plan.newActivity2': '+ New activity...',
 	'tasks.plan.newBlock': 'New task block',
 	'tasks.plan.newBlockOn': 'New task block on {day}',
+	'tasks.plan.newPill': 'new',
 	'tasks.plan.next7Days': '· next 7 days',
 	'tasks.plan.noCalendarsSubscribedYet': 'No calendars subscribed yet',
 	'tasks.plan.noSchemesSavedYet': 'No schemes saved yet',
@@ -4913,6 +4958,8 @@ export const messages: Catalogue = {
 		'Entries, goals, people, recipes, ideas. One box over all of it.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		'Entries, notes, ideas, goals, people, recipes, todos. Grouped by what they are.',
+	'tour.everyBlockOfAnActivity':
+		'Every block of an activity, a category or a tag can ring ahead — thirty minutes, a day, three days. Each one that applies rings on its own.',
 	'tour.everyDeviceThatIsSigned': 'Every device that is signed in',
 	'tour.everyMentionInOnePlace': 'Every mention, in one place',
 	'tour.everyNotebookIsACover':
@@ -5037,6 +5084,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'The count opens the lines',
 	'tour.rulesTheCountOpensTheLinesBody':
 		'Press the number beside a rule to see which lines it claims. Uncategorized, at the top, shows the ones nothing claims yet.',
+	'tour.saidOnceForMany': 'Said once, for many blocks',
 	'tour.saveTheShapeYouAre':
 		'Save the shape you are looking at as a scheme — a term-time week, a holiday week — and apply it to any week later.',
 	'tour.sayItInYourOwn': 'Say it in your own words',

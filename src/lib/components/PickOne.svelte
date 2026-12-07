@@ -51,7 +51,13 @@
 		id,
 		ariaLabel,
 		free = false,
-		maxlength
+		maxlength,
+		/**
+		 * Open the list when the field takes focus. A form that focuses this
+		 * field as it opens says no: a list that opens unasked covers the
+		 * fields under it before anybody has looked at them.
+		 */
+		openOnFocus = true
 	}: {
 		name: string;
 		value?: string;
@@ -66,6 +72,7 @@
 		 */
 		free?: boolean;
 		maxlength?: number;
+		openOnFocus?: boolean;
 	} = $props();
 
 	let open = $state(false);
@@ -187,7 +194,9 @@
 			if (free) value = query;
 			active = 0;
 		}}
-		onfocus={show}
+		onfocus={() => {
+			if (openOnFocus) show();
+		}}
 		onpointerdown={show}
 		onblur={() => {
 			// After the click on a row has had its chance to land.

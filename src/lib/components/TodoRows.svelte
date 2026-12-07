@@ -862,13 +862,33 @@
 	/**
 	 * The tasks a note on a task may point at, by their number in this notebook.
 	 *
-	 * Only inside a notebook: `TASK:#4` means the fourth task *of that
-	 * notebook*, and in the room — where every notebook's tasks sit together —
-	 * four different tasks answer to it. A room row draws the reference as the
-	 * characters somebody typed, which is the honest answer to an ambiguous
-	 * number.
+	 * Inside a notebook: `TASK:#4` means the fourth task *of that notebook*.
+	 * In the room, where every notebook's tasks sit together, four different
+	 * tasks answer to it — see `refsFor` below for how a row settles that.
 	 */
 	const todoRefs = $derived(notebookId === null ? undefined : taskRefs(todos));
+
+	/**
+	 * And in the room, each row's own notebook.
+	 *
+	 * The number is ambiguous on the room's list, but not in one task's notes:
+	 * a task's `TASK:#4` can only mean the fourth task of the notebook that
+	 * task is filed in. So a row resolves against its own notebook's tasks, and
+	 * the reference reads as the task's name with its card on hover, as it
+	 * does inside the notebook.
+	 */
+	const refsByNotebook = $derived.by(() => {
+		if (notebookId !== null) return new Map<number, ReturnType<typeof taskRefs>>();
+		// A plain record rather than `Map.groupBy`, which an older phone's
+		// webview does not have.
+		const byNotebook: Record<number, Todo[]> = {};
+		for (const one of todos)
+			if (one.notebookId !== null) (byNotebook[one.notebookId] ??= []).push(one);
+		return new Map(Object.entries(byNotebook).map(([id, list]) => [Number(id), taskRefs(list)]));
+	});
+
+	const refsFor = (todo: Todo) =>
+		todoRefs ?? (todo.notebookId === null ? undefined : refsByNotebook.get(todo.notebookId));
 
 	/**
 	 * What the form's notes point at: the notebook the task is being filed in.
@@ -2176,7 +2196,7 @@
 									so nothing moves when the row is pressed.
 								-->
 							{#if todo.notes}
-								<FoldingNotes content={todo.notes} label={todo.title} todos={todoRefs} />
+								<FoldingNotes content={todo.notes} label={todo.title} todos={refsFor(todo)} />
 							{/if}
 							<!-- Pressing one narrows the list to it, the way an idea's do:
 								     a label is only useful if reading back one of them is a

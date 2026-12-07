@@ -15,8 +15,10 @@
 	 * the list writes into the box rather than replacing it, and the box is
 	 * what is submitted.
 	 */
-	import NumberBox from '$lib/components/NumberBox.svelte';
 	import Field from '$lib/components/Field.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import LeadBox from '$lib/components/LeadBox.svelte';
+	import { leadLabel as leadOf } from '$lib/reminder-lead';
 	import { useT } from '$lib/i18n';
 	import type { PlainKey } from '$lib/i18n/keys';
 
@@ -27,49 +29,49 @@
 		name = 'remindLeadMinutes',
 		span = 12,
 		/** What the field is called; the planner says it applies to every occurrence. */
-		hint = 'tasks.plan.minutesBeforeItStarts'
+		hint = 'tasks.plan.minutesBeforeItStarts',
+		/**
+		 * More leads beside the first, when the form can keep them — a block can
+		 * ring a day before *and* ten minutes before. Left out, there is one.
+		 */
+		more = $bindable(undefined),
+		moreName = 'moreLeads'
 	}: {
 		value?: number | string;
 		name?: string;
 		span?: 3 | 4 | 6 | 8 | 12;
 		hint?: PlainKey;
+		more?: number[];
+		moreName?: string;
 	} = $props();
 
-	/** The few worth a chip: nothing, a few minutes, half an hour, an hour, a day. */
-	const OFFERED = [0, 5, 10, 30, 60, 1440];
+	/** The few worth a chip: nothing, minutes, half an hour, an hour, a day, three days. */
+	const OFFERED = [0, 10, 30, 60, 1440, 4320];
+	const leadLabel = (minutes: number) => leadOf(t, minutes);
 
-	function leadLabel(minutes: number): string {
-		if (minutes === 0) return t('tasks.plan.notAtAll');
-		if (minutes < 60) return t('tasks.plan.leadMinutes', { count: minutes });
-		if (minutes === 1440) return t('tasks.plan.aDay');
-		return minutes % 60 === 0
-			? t('tasks.plan.leadHours', { count: minutes / 60 })
-			: t('tasks.plan.leadHoursMinutes', {
-					hours: Math.floor(minutes / 60),
-					minutes: minutes % 60
-				});
+	const first = $derived(Number(value) || 0);
+	/** The next one being typed, before it joins the list. */
+	let adding = $state(60);
+
+	function add() {
+		if (!more || adding <= 0 || adding === first || more.includes(adding)) return;
+		more = [...more, adding].sort((a, b) => a - b);
 	}
 </script>
 
 <Field label={t('tasks.plan.remindMe')} {span} hint={t(hint)}>
 	<div class="flex flex-wrap items-center gap-2">
-		<NumberBox
-			autocomplete="off"
+		<LeadBox
 			{name}
-			min="0"
-			max="1440"
-			step="5"
-			bind:value
-			placeholder="0"
-			class="w-28"
-			aria-label={t('tasks.plan.minutesBeforeItStarts')}
+			bind:value={() => first, (next) => (value = next)}
+			label={t('tasks.plan.minutesBeforeItStarts')}
 		/>
 		<div class="flex flex-wrap gap-1">
 			{#each OFFERED as minutes (minutes)}
 				<button
 					type="button"
 					class="chip"
-					aria-pressed={Number(value) === minutes}
+					aria-pressed={first === minutes}
 					onclick={() => (value = minutes)}
 				>
 					{leadLabel(minutes)}
@@ -77,4 +79,34 @@
 			{/each}
 		</div>
 	</div>
+	{#if more}
+		<!-- Each lead rings on its own; a day before and ten minutes before are two. -->
+		<!-- Says the list came with the form, so an empty one clears it. -->
+		<input type="hidden" name="{moreName}Present" value="1" />
+		<div class="mt-2 flex flex-wrap items-center gap-2" data-testid="more-leads">
+			<span class="text-xs text-gray-600">{t('remindLead.also')}</span>
+			{#each more as lead (lead)}
+				<input type="hidden" name={moreName} value={lead} />
+				<span class="chip">
+					{leadLabel(lead)}
+					<button
+						type="button"
+						class="-mr-1 ml-1"
+						title={t('remindLead.removeLead', { lead: leadLabel(lead) })}
+						aria-label={t('remindLead.removeLead', { lead: leadLabel(lead) })}
+						onclick={() => (more = more!.filter((one) => one !== lead))}
+						><Icon name="close" size={12} /></button
+					>
+				</span>
+			{/each}
+			<LeadBox bind:value={adding} label={t('remindLead.anotherLead')} />
+			<button
+				type="button"
+				class="icon-btn"
+				title={t('remindLead.addLead')}
+				aria-label={t('remindLead.addLead')}
+				onclick={add}><Icon name="plus" /></button
+			>
+		</div>
+	{/if}
 </Field>

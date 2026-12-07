@@ -352,7 +352,12 @@ export type MessageKey =
 	| 'capture.addedTo'
 	| 'capture.addedToWithContent'
 	| 'capture.diaryNote'
-	| 'capture.newThing'
+	| 'capture.filedIn'
+	| 'capture.new.buy'
+	| 'capture.new.idea'
+	| 'capture.new.note'
+	| 'capture.new.reminder'
+	| 'capture.new.todo'
 	| 'capture.planDestination'
 	| 'captureDialog.notWrittenDown'
 	| 'captureDialog.savedAsDraft'
@@ -391,6 +396,14 @@ export type MessageKey =
 	| 'clientErrorPrompt.sendErrorDetails'
 	| 'clientErrorPrompt.sendNowAndNextTime'
 	| 'clientErrorPrompt.somethingWentWrongOnThis'
+	| 'colourWell.custom'
+	| 'colourWell.forget'
+	| 'colourWell.keep'
+	| 'colourWell.kept'
+	| 'colourWell.nameIt'
+	| 'colourWell.nothingYet'
+	| 'colourWell.recent'
+	| 'colourWell.remove'
 	| 'commandPalette.close'
 	| 'commandPalette.commandPalette'
 	| 'commandPalette.esc'
@@ -633,6 +646,8 @@ export type MessageKey =
 	| 'errors.oauth.redirectUrisIsRequired'
 	| 'errors.oauth.tooManyRedirectUris'
 	| 'errors.onboarding.unknownTemplate'
+	| 'errors.palette.aNameIsNeeded'
+	| 'errors.palette.notAColour'
 	| 'errors.password.theTwoPasswords'
 	| 'errors.people.aBirthdayLooksLike1990'
 	| 'errors.people.somebodyByThatNameAlready'
@@ -660,6 +675,7 @@ export type MessageKey =
 	| 'errors.registration.registeringHereTakesAnInvitation'
 	| 'errors.registration.thatInvitationCode'
 	| 'errors.registration.thisInstanceIsNotAccepting'
+	| 'errors.reminderRules.whatItIsFor'
 	| 'errors.reminders.noSuchReminder'
 	| 'errors.reminders.thatBlockHasNoTime'
 	| 'errors.reminders.thatIsNotADay'
@@ -769,6 +785,7 @@ export type MessageKey =
 	| 'fields.note.notebookTags'
 	| 'fields.note.separateWithCommasOrSpaces'
 	| 'fields.note.tagsExample'
+	| 'fields.todo.aBlockIs'
 	| 'fields.todo.categoryNotebookTagsNotesRatings'
 	| 'fields.todo.day'
 	| 'fields.todo.leaveItForNoDay'
@@ -1912,6 +1929,9 @@ export type MessageKey =
 	| 'keys.reach.justOne'
 	| 'keys.reach.summary'
 	| 'keys.reach.which'
+	| 'leadBox.days'
+	| 'leadBox.hours'
+	| 'leadBox.minutes'
 	| 'ledgers.card'
 	| 'ledgers.cash'
 	| 'legal.privacy.aHashOfYourPassword'
@@ -2563,6 +2583,7 @@ export type MessageKey =
 	| 'notify.noun.recipe'
 	| 'notify.noun.recording'
 	| 'notify.noun.reminder'
+	| 'notify.noun.reminderRule'
 	| 'notify.noun.repeatingBlock'
 	| 'notify.noun.reviewNote'
 	| 'notify.noun.sortRule'
@@ -2706,6 +2727,24 @@ export type MessageKey =
 	| 'refPicker.pointAtATask'
 	| 'refPicker.pointAtAnIdea'
 	| 'refPicker.search'
+	| 'remindLead.addLead'
+	| 'remindLead.also'
+	| 'remindLead.anotherLead'
+	| 'remindLead.removeLead'
+	| 'reminderRules.activities'
+	| 'reminderRules.activitiesHint'
+	| 'reminderRules.add'
+	| 'reminderRules.before'
+	| 'reminderRules.categories'
+	| 'reminderRules.categoriesHint'
+	| 'reminderRules.chooseActivity'
+	| 'reminderRules.chooseCategory'
+	| 'reminderRules.chooseTag'
+	| 'reminderRules.howLongBefore'
+	| 'reminderRules.noneYet'
+	| 'reminderRules.remove'
+	| 'reminderRules.tags'
+	| 'reminderRules.tagsHint'
 	| 'reminders.aDayAndSomethingTo'
 	| 'reminders.aDayAndWhatTo'
 	| 'reminders.aSoundFile'
@@ -3475,9 +3514,11 @@ export type MessageKey =
 	| 'settings.menu.colourFor'
 	| 'settings.menu.follows'
 	| 'settings.menu.followsShort'
+	| 'settings.menu.moreInTheDocs'
 	| 'settings.menu.moveDown'
 	| 'settings.menu.moveUp'
-	| 'settings.preferences.aRoomYouPut'
+	| 'settings.menu.wheelPicture'
+	| 'settings.menu.wheelShort'
 	| 'settings.preferences.androidSaidNoAndWill'
 	| 'settings.preferences.another'
 	| 'settings.preferences.appearance'
@@ -3497,7 +3538,6 @@ export type MessageKey =
 	| 'settings.preferences.firstDayOfWeek'
 	| 'settings.preferences.generateTasksOn'
 	| 'settings.preferences.hide'
-	| 'settings.preferences.howTheWheelIsLaid'
 	| 'settings.preferences.import'
 	| 'settings.preferences.isNotACurrency'
 	| 'settings.preferences.itsCode'
@@ -3523,7 +3563,6 @@ export type MessageKey =
 	| 'settings.preferences.pasteAList'
 	| 'settings.preferences.phoneTestBooked'
 	| 'settings.preferences.phoneTestRefused'
-	| 'settings.preferences.pickDarkColoursTheLabels'
 	| 'settings.preferences.plannerHours'
 	| 'settings.preferences.plannerHoursSaved'
 	| 'settings.preferences.plansAreWorthlessButPlanning'
@@ -3549,7 +3588,6 @@ export type MessageKey =
 	| 'settings.preferences.testDidNotReach'
 	| 'settings.preferences.testSentTo'
 	| 'settings.preferences.theMenu'
-	| 'settings.preferences.theRoomsInTheOrder'
 	| 'settings.preferences.theShapeOfThingsApart'
 	| 'settings.preferences.theStretchOfTheDay'
 	| 'settings.preferences.thisBrowserCannotDoIt'
@@ -3754,6 +3792,7 @@ export type MessageKey =
 	| 'tags.uses.tasks'
 	| 'tags.whatItMeans'
 	| 'tags.whatItMeansHint'
+	| 'taskPeek.open'
 	| 'taskStatus.doing'
 	| 'taskStatus.pending'
 	| 'tasks.activities.anActivityIsANamed'
@@ -3915,6 +3954,7 @@ export type MessageKey =
 	| 'tasks.plan.keepOnlyThisOccurrenceAnd'
 	| 'tasks.plan.label'
 	| 'tasks.plan.lastFetchFailed'
+	| 'tasks.plan.leadDays'
 	| 'tasks.plan.leadHours'
 	| 'tasks.plan.leadHoursMinutes'
 	| 'tasks.plan.leadMinutes'
@@ -3933,9 +3973,9 @@ export type MessageKey =
 	| 'tasks.plan.moveHere'
 	| 'tasks.plan.moveOrCopyBlock'
 	| 'tasks.plan.newActivity'
-	| 'tasks.plan.newActivity2'
 	| 'tasks.plan.newBlock'
 	| 'tasks.plan.newBlockOn'
+	| 'tasks.plan.newPill'
 	| 'tasks.plan.next7Days'
 	| 'tasks.plan.noCalendarsSubscribedYet'
 	| 'tasks.plan.noSchemesSavedYet'
@@ -4254,6 +4294,7 @@ export type MessageKey =
 	| 'tour.emailPasswordTheDevicesYou'
 	| 'tour.entriesGoalsPeopleRecipesIdeas'
 	| 'tour.entriesNotesIdeasGoalsPeople'
+	| 'tour.everyBlockOfAnActivity'
 	| 'tour.everyDeviceThatIsSigned'
 	| 'tour.everyMentionInOnePlace'
 	| 'tour.everyNotebookIsACover'
@@ -4344,6 +4385,7 @@ export type MessageKey =
 	| 'tour.rulesTagsPileUpBody'
 	| 'tour.rulesTheCountOpensTheLines'
 	| 'tour.rulesTheCountOpensTheLinesBody'
+	| 'tour.saidOnceForMany'
 	| 'tour.saveTheShapeYouAre'
 	| 'tour.sayItInYourOwn'
 	| 'tour.sayItInsteadOfTyping'
@@ -4606,7 +4648,8 @@ export interface MessageValuesFor {
 	'buy.playCouldNotStart': { code: string | number };
 	'capture.addedTo': { into: string | number };
 	'capture.addedToWithContent': { content: string | number; into: string | number };
-	'capture.newThing': { thing: string | number };
+	'capture.filedIn': { notebook: string | number };
+	'colourWell.forget': { name: string | number };
 	'data.slug.fromPoints': { length: string | number; source: string | number };
 	'demo.theDemoHandsOutAn': {
 		demoAccountsPerAddress: string | number;
@@ -5072,6 +5115,7 @@ export interface MessageValuesFor {
 	'notify.noun.recipe': { count: number };
 	'notify.noun.recording': { count: number };
 	'notify.noun.reminder': { count: number };
+	'notify.noun.reminderRule': { count: number };
 	'notify.noun.repeatingBlock': { count: number };
 	'notify.noun.reviewNote': { count: number };
 	'notify.noun.sortRule': { count: number };
@@ -5109,6 +5153,8 @@ export interface MessageValuesFor {
 	'recurrence.monthly': { day: string | number };
 	'recurrence.weekdays': { days: string | number };
 	'recurrence.weekly': { weekday: string | number };
+	'remindLead.removeLead': { lead: string | number };
+	'reminderRules.remove': { lead: string | number; name: string | number };
 	'reminders.alarmsOnThisPhone': { count: number };
 	'reminders.atLeastMinutesFromNow': { count: number };
 	'reminders.billDue': { day: string | number; money: string | number; name: string | number };
@@ -5266,6 +5312,7 @@ export interface MessageValuesFor {
 	'tasks.plan.forwardOneUnitPlain': { unit: string | number };
 	'tasks.plan.label': { label: string | number };
 	'tasks.plan.lastFetchFailed': { lastError: string | number };
+	'tasks.plan.leadDays': { count: number };
 	'tasks.plan.leadHours': { count: number };
 	'tasks.plan.leadHoursMinutes': { hours: string | number; minutes: string | number };
 	'tasks.plan.leadMinutes': { count: number };

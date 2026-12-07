@@ -18,6 +18,21 @@ the shape of the data changing. Bumping the minor per batch is what ran this
 file to 0.161 in a few months, which tells a reader nothing about which
 releases mattered.
 
+## 0.186.14 — 2026-12-07
+
+- Reminders has a colour of its own in Preferences → The menu, which you can change like any other room's. It used to borrow the calendar's and showed a swatch you could not press.
+
+## 0.186.13 — 2026-12-05
+
+- The Android app opens a connected instance sooner after you tap its icon, without briefly showing the phone's own front page first.
+- The `.rpm` can be uninstalled and upgraded on Fedora again; removing it used to fail with "fg: no job control". On first install it now says what to do next, since there is no app icon: Ontoplano is a server you open in a browser.
+
+## 0.186.12 — 2026-11-25
+
+- Administration: ordering accounts by last active now orders every account,
+  not only the newest twenty-five — somebody who joined long ago and used the
+  app a minute ago is at the top. The chosen order is kept in the address.
+
 ## 0.186.11 — 2026-11-15
 
 - The menu list in Preferences saves as you change it: a tick, an arrow or a colour is saved there and then, with no Save button to find at the top of the card.

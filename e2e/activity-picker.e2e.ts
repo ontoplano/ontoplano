@@ -1,24 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { register, testEmail } from './helpers/account';
 import { visit } from './helpers/visit';
 
 /**
- * The activity picker, typed at rather than scrolled through.
+ * The activity field: one input, typed at.
  *
- * A `<select>` with forty activities in it is a list you hunt through, and the
- * way anybody finds "learn guitar" is by typing two letters of it. The two
- * things that had to be true: it shows everything the moment it opens — no
- * typing required to see anything — and typing narrows it loosely, so `lr`
- * finds a name whose letters are three words apart.
+ * It was a list with "+ New activity…" at the bottom, which opened a second
+ * field to type the name into. Now the typing is the answer: a name an
+ * activity already has is that activity, found loosely — `lr` finds "learn
+ * guitar" — and any other name is a new one, said by a pill in the field and
+ * asked its category beside it.
  */
-
-/** The activity field: the `Picker` with a search box at the top of its list. */
-const field = (page: import('@playwright/test').Page) => page.locator('[data-picker="activityId"]');
-const face = (page: import('@playwright/test').Page) => field(page).getByRole('button').first();
-const search = (page: import('@playwright/test').Page) =>
-	field(page).getByRole('searchbox', { name: 'Activity' });
-const optionsIn = (page: import('@playwright/test').Page) =>
-	field(page).locator('[role="listbox"] [role="option"]');
+const field = (page: Page) => page.locator('#activity-text');
+const optionsIn = (page: Page) => page.locator('#activityText-list [role="option"]');
+const posted = (page: Page) => page.locator('input[type=hidden][name=activityId]');
 
 /** The initials of a multi-word name: the query no substring match would find. */
 const initials = (name: string) =>
@@ -27,93 +22,85 @@ const initials = (name: string) =>
 		.map((word) => word[0])
 		.join('');
 
-test('the picker shows everything first, then narrows as you type', async ({ page }) => {
-	test.setTimeout(150_000);
-	await register(page, testEmail('picker'));
+async function openNewBlock(page: Page, who: string) {
+	await register(page, testEmail(who));
 	await visit(page, '/calendar/calendar?view=week');
 	await page.getByRole('button', { name: 'New task block' }).click();
+}
 
-	// Nothing typed, and the whole list is already there. This is the half a
-	// `<datalist>` gets wrong.
-	await face(page).click();
+test('it shows everything first, then narrows loosely as you type', async ({ page }) => {
+	test.setTimeout(150_000);
+	await openNewBlock(page, 'picker');
+
+	await field(page).click();
 	const options = optionsIn(page);
 	await expect(options.first()).toBeVisible();
-	const all = await options.allInnerTexts();
+	const all = (await options.allInnerTexts()).map((t) => t.trim());
 	expect(all.length).toBeGreaterThan(2);
 
-	// Something whose letters are words apart, so a substring match cannot
-	// stand in for a fuzzy one.
-	const spread = all.map((t) => t.trim()).find((t) => /\s/.test(t) && t.length > 4);
+	const spread = all.find((t) => /\s/.test(t) && t.length > 4);
 	expect(spread, `no multi-word activity among ${all.join(', ')}`).toBeTruthy();
 
-	// The search box has the typing already, on a pointer that aims.
-	await expect(search(page)).toBeFocused();
 	await page.keyboard.type(initials(spread!));
 	await expect(options.filter({ hasText: spread! })).toHaveCount(1);
-
-	// Enter takes the one under the cursor, and the form posts an id.
 	await page.keyboard.press('Enter');
-	await expect(face(page)).toHaveText(spread!);
-	await expect(page.locator('input[type=hidden][name=activityId]')).not.toHaveValue('');
-	await expect(options).toHaveCount(0);
+
+	await expect(field(page)).toHaveValue(spread!);
+	await expect(posted(page)).not.toHaveValue('__new__');
+	await expect(page.getByTestId('new-activity')).toHaveCount(0);
 });
 
-test('a press on the field shuts it as well as opens it', async ({ page }) => {
+test('a name no activity has is a new one, and only that asks for a category', async ({ page }) => {
 	test.setTimeout(150_000);
-	await register(page, testEmail('picker-toggle'));
-	await visit(page, '/calendar/calendar?view=week');
-	await page.getByRole('button', { name: 'New task block' }).click();
+	await openNewBlock(page, 'picker-new');
 
-	await face(page).click();
-	await expect(optionsIn(page).first()).toBeVisible();
-	await face(page).click();
+	const category = page.locator('select[name="newActivityCategoryId"]');
+	// Measured against the field, so the dialog scrolling a pixel cannot fail it.
+	const offset = async () =>
+		(await category.boundingBox())!.y - (await field(page).boundingBox())!.y;
+	const before = await offset();
+
+	await field(page).fill('Juggling practice');
+	await expect(page.getByTestId('new-activity')).toBeVisible();
+	await expect(posted(page)).toHaveValue('__new__');
+	await expect(category).toBeEnabled();
+	await expect(category).toBeVisible();
+	// Drawn all along, so it appearing moved nothing.
+	expect(Math.abs((await offset()) - before)).toBeLessThan(1);
+
+	// Typed again as an existing name, in any case, it is that one.
+	await field(page).fill('');
+	await field(page).click();
+	const existing = (await optionsIn(page).first().innerText()).trim();
+	await field(page).fill(existing.toUpperCase());
+	await expect(page.getByTestId('new-activity')).toHaveCount(0);
+	await expect(posted(page)).not.toHaveValue('__new__');
+	await expect(category).toBeDisabled();
+});
+
+test('it works from the keyboard alone, and Escape lets go of the list only', async ({ page }) => {
+	test.setTimeout(150_000);
+	await openNewBlock(page, 'picker-keys');
+
+	// Focus alone leaves the list shut — the form focuses this field as it
+	// opens, and a list nobody asked for covers the fields under it. Down opens it.
+	await field(page).focus();
 	await expect(optionsIn(page)).toHaveCount(0);
-	await expect(
-		page
-			.getByRole('dialog', { name: 'New task block' })
-			.getByRole('button', { name: 'Add', exact: true })
-	).toBeVisible();
-});
-
-test('it works from the keyboard alone, and Escape lets go', async ({ page }) => {
-	test.setTimeout(150_000);
-	await register(page, testEmail('picker-keys'));
-	await visit(page, '/calendar/calendar?view=week');
-	await page.getByRole('button', { name: 'New task block' }).click();
-
-	await face(page).focus();
 	await page.keyboard.press('ArrowDown');
 	await expect(optionsIn(page).first()).toBeVisible();
-
-	// Down moves the cursor; Enter takes it.
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');
-	const taken = (await face(page).innerText()).trim();
+	const taken = await field(page).inputValue();
 	expect(taken).not.toBe('');
 
-	// Reopened and abandoned: the list closes and what was chosen is still there.
-	await face(page).click();
+	await field(page).click();
 	await expect(optionsIn(page).first()).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(optionsIn(page)).toHaveCount(0);
-	await expect(face(page)).toHaveText(taken);
-
-	// And Escape on the picker did not also close the form under it.
+	await expect(field(page)).toHaveValue(taken);
 	await expect(
 		page
 			.getByRole('dialog', { name: 'New task block' })
 			.getByRole('button', { name: 'Add', exact: true })
 	).toBeVisible();
-});
-
-test('a query that matches nothing says so rather than showing an empty box', async ({ page }) => {
-	test.setTimeout(150_000);
-	await register(page, testEmail('picker-empty'));
-	await visit(page, '/calendar/calendar?view=week');
-	await page.getByRole('button', { name: 'New task block' }).click();
-
-	await face(page).click();
-	await search(page).fill('zzzzzz');
-	await expect(optionsIn(page)).toHaveCount(0);
-	await expect(page.getByText('Nothing matches')).toBeVisible();
 });

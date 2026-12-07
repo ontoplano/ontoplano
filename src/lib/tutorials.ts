@@ -676,6 +676,11 @@ export const TUTORIALS: Record<string, Tutorial> = {
 				body: 'tour.aDayAndASentence'
 			},
 			{
+				target: '[data-tour="reminder-rules"]',
+				title: 'tour.saidOnceForMany',
+				body: 'tour.everyBlockOfAnActivity'
+			},
+			{
 				target: '[data-tour="reminder-sounds"]',
 				title: 'tour.whatIsWorthHearing',
 				body: 'tour.everythingShowsNothingMakesA'

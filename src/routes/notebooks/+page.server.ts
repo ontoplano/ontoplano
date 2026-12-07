@@ -1,7 +1,12 @@
 import type { IsolatedEvent } from '$lib/isolated/routes';
 import { buildCtx } from '$lib/services/ctx';
 import { contentsOf, listNotebooks, listOrphanedNotes } from '$lib/services/notebooks';
-import { getPanelWidth, getUserSetting, NOTEBOOK_PANEL_WIDTH_KEY } from '$lib/services/settings';
+import {
+	getFoldedShelves,
+	getPanelWidth,
+	getUserSetting,
+	NOTEBOOK_PANEL_WIDTH_KEY
+} from '$lib/services/settings';
 import { tagsInNotebook } from '$lib/services/tags';
 import { notebookActions } from './actions';
 import { notebookPanelData } from './panel-data';
@@ -40,7 +45,9 @@ export const load = async ({ locals, url }: IsolatedEvent) => {
 		// Where this reader dragged the divider between the list and the panel.
 		listPanelRem: getPanelWidth(ctx.userId, NOTEBOOK_PANEL_WIDTH_KEY),
 		// Whether they ever did: until then the shelf grows with a wide screen.
-		listPanelSet: getUserSetting(ctx.userId, NOTEBOOK_PANEL_WIDTH_KEY) !== null
+		listPanelSet: getUserSetting(ctx.userId, NOTEBOOK_PANEL_WIDTH_KEY) !== null,
+		// The parts of the shelf this reader has folded away.
+		foldedShelves: getFoldedShelves(ctx.userId)
 	};
 };
 

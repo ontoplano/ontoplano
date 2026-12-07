@@ -1,9 +1,15 @@
-import { and, count, desc, eq, like, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, like, or, sql } from 'drizzle-orm';
 
 import { db } from '$lib/db/index.js';
 import { session, user } from '$lib/db/auth.schema.js';
 import { auditEvents, subscriptions } from '$lib/db/schema.js';
 import { ROLES, type Role } from '../../roles.js';
+import {
+	DEFAULT_ACCOUNT_DIRECTION,
+	DEFAULT_ACCOUNT_ORDER,
+	type AccountDirection,
+	type AccountOrder
+} from '../../account-order.js';
 import { isInstanceOwner, isSelfHosted } from '../settings.js';
 import { record } from '$lib/services/audit.js';
 import { membersOf, resolvePlan, seatOwnerAccount, seatsFor, startTrial } from './subscriptions.js';
@@ -95,7 +101,15 @@ export function claimFirstAccount(userId: string): void {
 	record(userId, 'role_changed', { detail: { to: 'admin', reason: 'first account' } });
 }
 
-export function searchAccounts(query: string, limit = 25): Account[] {
+/** How many accounts the admin page lists at once. */
+export const ACCOUNT_LIST_LIMIT = 25;
+
+export function searchAccounts(
+	query: string,
+	order: AccountOrder = DEFAULT_ACCOUNT_ORDER,
+	direction: AccountDirection = DEFAULT_ACCOUNT_DIRECTION,
+	limit = ACCOUNT_LIST_LIMIT
+): Account[] {
 	const trimmed = query.trim();
 	const pattern = `%${trimmed.toLowerCase()}%`;
 
@@ -117,13 +131,28 @@ export function searchAccounts(query: string, limit = 25): Account[] {
 					// page usually wants to see.
 					undefined
 		)
-		// Administrators first. They are the handful of accounts that can do
-		// anything to the others, so "who has the keys" should be answerable by
-		// looking at the top of the list rather than by reading all of it.
-		.orderBy(sql`case when ${user.role} = 'admin' then 0 else 1 end`, desc(user.createdAt))
+		// Sorted here, before the limit, so the order decides which accounts are
+		// listed and not only where the listed ones stand.
+		.orderBy(...accountOrder(order, direction))
 		.limit(limit)
 		.all();
 	return rows.map(asAccount);
+}
+
+function accountOrder(order: AccountOrder, direction: AccountDirection) {
+	const by = direction === 'asc' ? asc : desc;
+	switch (order) {
+		case 'active':
+			// SQLite sorts null lowest, so never active is the oldest of all.
+			return [by(user.lastActiveAt), desc(user.createdAt)];
+		case 'email':
+			return [by(sql`${user.email} collate nocase`)];
+		case 'joined':
+			// Administrators first. They are the handful of accounts that can do
+			// anything to the others, so "who has the keys" should be answerable
+			// by looking at the top of the list rather than by reading all of it.
+			return [sql`case when ${user.role} = 'admin' then 0 else 1 end`, by(user.createdAt)];
+	}
 }
 
 /** A user row as the admin page reads it: what the list and the one share. */

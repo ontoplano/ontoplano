@@ -196,3 +196,43 @@ test('a task reference in a task’s own notes resolves and peeks in its dialog'
 	await expect(card).toBeVisible();
 	await expect(card).toContainText('both sides, floor to ceiling');
 });
+
+/*
+ * In the task room, a task's notes resolve against its own notebook, and a
+ * press pins the card: it stays as the pointer leaves, offers the way into the
+ * task, and goes on a press elsewhere.
+ */
+test('a task reference in the task room peeks, and a press pins the card', async ({ page }) => {
+	test.setTimeout(120_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await register(page, testEmail('room-ref-pin'));
+	await makeNotebook(page, 'Kitchen');
+	await visit(page, '/notebooks');
+
+	await page.getByRole('button', { name: /^Tasks \d/ }).click();
+	await page.getByRole('button', { name: 'New task', exact: true }).click();
+	await page.locator('#todo-form [name="heading"]').fill('measure the wall');
+	await page.locator('#todo-form textarea[name="notes"]').fill('both sides, floor to ceiling');
+	await page.getByRole('button', { name: 'Create task' }).click();
+	await expect(page.getByText('measure the wall').first()).toBeVisible();
+	await page.getByRole('button', { name: 'New task', exact: true }).click();
+	await page.locator('#todo-form [name="heading"]').fill('buy the shelf');
+	await page.locator('#todo-form textarea[name="notes"]').fill('after TASK:#1');
+	await page.getByRole('button', { name: 'Create task' }).click();
+	await expect(page.getByText('buy the shelf').first()).toBeVisible();
+
+	await visit(page, '/calendar/todo');
+	const ref = page.locator('a.todo-ref', { hasText: 'measure the wall' }).first();
+	await expect(ref).toBeVisible();
+
+	await ref.click();
+	const card = page.getByTestId('task-peek');
+	await expect(card).toBeVisible();
+	await expect(card).toContainText('both sides, floor to ceiling');
+	await page.mouse.move(5, 5);
+	await expect(card).toBeVisible();
+	await expect(card.getByRole('link', { name: 'Open' })).toBeVisible();
+
+	await page.mouse.click(640, 880);
+	await expect(card).toBeHidden();
+});

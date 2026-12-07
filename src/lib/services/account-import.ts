@@ -52,7 +52,14 @@ import { getTableConfig } from 'drizzle-orm/sqlite-core';
 import { and, eq } from 'drizzle-orm';
 
 import { db } from '$lib/db/index.js';
-import { financeTransactions } from '$lib/db/schema.js';
+import {
+	activities,
+	categories,
+	exceptionalTasks,
+	financeTransactions,
+	recurringTasks,
+	tags
+} from '$lib/db/schema.js';
 import { record as audit } from '$lib/services/audit.js';
 import { ValidationError } from '$lib/services/errors.js';
 import { sha256Hex } from '$lib/services/digest.js';
@@ -61,6 +68,17 @@ import { sniff, tidyFilename } from '$lib/services/media.js';
 import { sniffAudio } from '$lib/services/audio.js';
 import { RINGTONE_TYPES } from '$lib/services/ringtones.js';
 import { splitLegacyTitle } from '$lib/notebook-path.js';
+
+/** Which table a reminder rule's `target_id` is a row of, by its kind — by its SQL name, as `remap` keys them. */
+const RULE_TARGET_TABLES: Record<string, string> = Object.fromEntries(
+	Object.entries({
+		activity: activities,
+		category: categories,
+		tag: tags,
+		slot: recurringTasks,
+		oneoff: exceptionalTasks
+	}).map(([kind, table]) => [kind, getTableConfig(table).name])
+);
 
 /**
  * Base64 back into bytes, in either world.
@@ -582,6 +600,21 @@ export async function importAccount(
 				if (unattached) {
 					unattachedHere++;
 					continue;
+				}
+				/*
+				 * A reminder rule points at a different table per kind, so the
+				 * schema cannot say which and nothing above mapped it. Mapped here,
+				 * or dropped: a rule left on the old number would fire for
+				 * somebody else's category.
+				 */
+				if (table.name === 'reminderRules') {
+					const target = RULE_TARGET_TABLES[String(row.targetKind)];
+					const mapped = target ? remap.get(target)?.get(Number(row.targetId)) : undefined;
+					if (mapped === undefined) {
+						unattachedHere++;
+						continue;
+					}
+					row.targetId = mapped;
 				}
 				if (table.name === 'financeTransactions') {
 					// The self-link has no schema FK; resolve it after every movement has an id.

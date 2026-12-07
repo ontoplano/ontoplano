@@ -32,6 +32,7 @@ import {
 	openingOn,
 	RING_PATH,
 	rememberInstance,
+	rememberRingerReady,
 	storedInstance,
 	keptInstanceNow
 } from '$lib/instance-choice';
@@ -143,9 +144,10 @@ async function openInstance(
 	try {
 		const already = await Promise.race([
 			ringingFor(),
-			new Promise<string>((resolve) => setTimeout(() => resolve(instance), RINGER_ASK_MS))
+			new Promise<null>((resolve) => setTimeout(() => resolve(null), RINGER_ASK_MS))
 		]);
-		ring = already !== instance;
+		if (already === instance) rememberRingerReady(instance);
+		ring = already !== null && already !== instance;
 	} catch {
 		// No shell, or it refused: open the instance and say nothing.
 	}

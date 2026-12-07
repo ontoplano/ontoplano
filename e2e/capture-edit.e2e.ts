@@ -88,15 +88,21 @@ test('quick capture can put a task block on the plan', async ({ page }) => {
 
 	/*
 	 * Whether this is a block is the one decision the sheet has, so it stands
-	 * outside the fold, and switching it on opens the rest of the form: a
-	 * block's day, time and category are all required, and a required field
-	 * behind a disclosure is a form the browser refuses to submit without
-	 * saying where to look.
+	 * outside the fold — and ticking it shows what it means and nothing else:
+	 * a day, a time and a duration appear under it, and the fold stays as it
+	 * was, so a person ticking it to see what it does sees exactly that.
 	 */
 	const fold = dialog.getByText(/Category, notebook/);
 	await expect(fold).toHaveCount(1);
-	await dialog.getByRole('checkbox', { name: 'New task block' }).check();
-	await expect(fold).toHaveCount(0);
+	const box = dialog.getByRole('checkbox', { name: /New task block/ });
+	await box.check();
+	await expect(fold).toHaveCount(1);
+	await expect(dialog.locator('[name="startTime"]')).toBeVisible();
+	// The time is above the fold, not inside it.
+	const startTop = (await dialog.locator('[name="startTime"]').boundingBox())!.y;
+	expect(startTop).toBeLessThan((await fold.boundingBox())!.y);
+	// Its category is in the fold, which the rest of this test opens to choose one.
+	await fold.click();
 
 	/*
 	 * And it opens on a day and a round hour rather than on two empty required

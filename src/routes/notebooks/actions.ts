@@ -6,7 +6,12 @@ import { archiveEntry, createEntry, deleteEntry, pinEntry, updateEntry } from '$
 import { makeTodosFromEntry } from '$lib/services/note-todos';
 import { removeNotebookPicture, setNotebookPicture } from '$lib/services/media';
 import { setEntryPeople } from '$lib/services/people';
-import { NOTEBOOK_PANEL_WIDTH_KEY, setNoteView, setPanelWidth } from '$lib/services/settings';
+import {
+	NOTEBOOK_PANEL_WIDTH_KEY,
+	setNoteView,
+	setPanelWidth,
+	setShelfFolded
+} from '$lib/services/settings';
 import { toActionFailure } from '$lib/http-errors';
 import { describeTag, recolorTag, renameTag, untagNotebook } from '$lib/services/tags';
 import { importVaultAction } from '$lib/import-vault-action';
@@ -310,6 +315,12 @@ export const notebookActions = {
 	setPanelWidth: formAction((ctx, formData) => {
 		setPanelWidth(ctx.userId, NOTEBOOK_PANEL_WIDTH_KEY, Number(formData.get('rem')));
 		return { success: true, action: 'setPanelWidth' };
+	}),
+
+	/** Fold a part of the shelf away, or open it again — see `SHELF_SECTIONS`. */
+	foldShelf: formAction((ctx, formData) => {
+		setShelfFolded(ctx.userId, formData.get('section'), formData.get('folded') === '1');
+		return { success: true, action: 'foldShelf' };
 	}),
 
 	/** Move, label, put away or delete several notes in one press. */

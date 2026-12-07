@@ -861,6 +861,20 @@ setting(
 	'dashboard.layout',
 	'todayTasks,goals,habits,weekPlan,threeWins,diary,shopping,quickLinks,quote'
 );
+// A few colours picked lately and two kept by name, so a colour well opens on a
+// used palette — see `$lib/colour-palette`. Only when there is none yet: this
+// shelf is the dev's own to change.
+if (!one("select id from user_settings where user_id = ? and key = 'ui.colour-palette'", uid))
+	setting(
+		'ui.colour-palette',
+		JSON.stringify({
+			recent: ['#0f766e', '#b45309', '#7c3aed'],
+			named: [
+				{ name: 'Brand teal', color: '#155e63' },
+				{ name: 'Brick', color: '#9a3412' }
+			]
+		})
+	);
 
 // --- the week -------------------------------------------------------------------
 
@@ -888,6 +902,22 @@ const guitar = activity('learn guitar', learning);
 const reading = activity('reading', learning);
 const piano = activity('piano practice', personal);
 const cooking = activity('cooking', home);
+
+// Reminders said once for many blocks: half an hour before every gym, and a
+// day before anything in health — so /reminders shows its rule sections in use.
+// `insert or ignore` against the unique index makes this re-runnable.
+for (const [kind, target, lead] of [
+	['activity', gym, 30],
+	['category', health, 1440]
+])
+	run(
+		'insert or ignore into reminder_rules (user_id, target_kind, target_id, lead_minutes, created_at) values (?, ?, ?, ?, ?)',
+		uid,
+		kind,
+		target,
+		lead,
+		now.toISOString()
+	);
 
 for (let weekday = 0; weekday < 5; weekday++) slot(weekday, '09:00', 180, deepWork);
 slot(0, '14:00', 60, meetings);

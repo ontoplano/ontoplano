@@ -72,13 +72,36 @@ if ! grep -q '^ONTOPLANO_HEALTH_TOKEN=' /etc/ontoplano/secret.env 2>/dev/null; t
 	printf 'ONTOPLANO_HEALTH_TOKEN=%s\n' "$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')" >> /etc/ontoplano/secret.env
 fi
 
-%systemd_post ontoplano.service ontoplano-reminders.timer
+# The systemd steps are written out rather than taken from systemd-rpm-macros:
+# a release built anywhere but Fedora does not have that package, rpmbuild
+# leaves an unknown macro in the script as it stands, and the shell reads a line
+# starting with a percent sign as a job to bring to the foreground. That made
+# the removal step fail, and rpm then refused to uninstall the package.
+# $1 is how many copies will be installed once this transaction is through.
+if [ $1 -eq 1 ]; then
+	systemctl preset ontoplano.service ontoplano-reminders.timer >/dev/null 2>&1 || :
+	cat <<'EOF'
+
+Ontoplano is installed but not started. It is a server, opened in a browser.
+
+  1. sudo ontoplano config      set ORIGIN to the address people will type
+  2. sudo systemctl enable --now ontoplano
+  3. open it, register — the first account owns the instance
+
+It listens on 127.0.0.1:1493. Put a reverse proxy in front of it for TLS.
+EOF
+fi
 
 %preun
-%systemd_preun ontoplano.service ontoplano-reminders.timer
+if [ $1 -eq 0 ]; then
+	systemctl --no-reload disable --now ontoplano.service ontoplano-reminders.timer >/dev/null 2>&1 || :
+fi
 
 %postun
-%systemd_postun_with_restart ontoplano.service ontoplano-reminders.timer
+systemctl daemon-reload >/dev/null 2>&1 || :
+if [ $1 -ge 1 ]; then
+	systemctl try-restart ontoplano.service >/dev/null 2>&1 || :
+fi
 # The database and the secret stay: they are the person's, not the package's.
 # Removing them is `rm -rf /var/lib/ontoplano`, typed on purpose.
 

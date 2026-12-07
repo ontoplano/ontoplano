@@ -450,10 +450,10 @@
 		{
 			"name": "Reminders",
 			"mcp": {
-				"create": ["set_alarm", "remind_before_block", "remind_task"],
-				"read": ["reminders"],
+				"create": ["set_alarm", "remind_before_block", "remind_task", "add_reminder_rule"],
+				"read": ["reminders", "reminder_rules"],
 				"change": ["change_reminder", "dismiss_reminder"],
-				"delete": ["cancel_alarm"]
+				"delete": ["cancel_alarm", "remove_reminder_rule"]
 			},
 			"app": {
 				"create": ["src/routes/reminders/+page.server.ts#create"],

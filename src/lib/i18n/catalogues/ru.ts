@@ -393,7 +393,12 @@ export const messages: Catalogue = {
 	'capture.addedTo': 'Добавлено в {into}.',
 	'capture.addedToWithContent': 'Добавлено в {into}: {content}',
 	'capture.diaryNote': 'Запись в дневнике',
-	'capture.newThing': 'Новое: {thing}',
+	'capture.filedIn': 'Попадёт в {notebook}',
+	'capture.new.buy': 'Что купить',
+	'capture.new.idea': 'Новая идея',
+	'capture.new.note': 'Новая заметка',
+	'capture.new.reminder': 'Новое напоминание',
+	'capture.new.todo': 'Новая задача',
 	'capture.planDestination': 'ваш календарь',
 	'captureDialog.notWrittenDown': 'Это не было записано.',
 	'captureDialog.savedAsDraft': 'Сохранено как черновик',
@@ -437,6 +442,14 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Отправить сейчас и в следующий раз',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'На этой странице что-то пошло не так. Отправить сюда технические подробности, чтобы это можно исправить?\n\t\t\t\t\tОтправляется только то, что сломалось — никогда то, что вы написали. Это можно изменить в любой момент в настройках.',
+	'colourWell.custom': 'Свой цвет',
+	'colourWell.forget': 'Убрать {name}',
+	'colourWell.keep': 'Сохранить цвет',
+	'colourWell.kept': 'Сохранённые',
+	'colourWell.nameIt': 'Назовите, чтобы сохранить',
+	'colourWell.nothingYet': 'Выбранные цвета появятся здесь.',
+	'colourWell.recent': 'Недавние',
+	'colourWell.remove': 'Убрать',
 	'commandPalette.close': 'закрыть',
 	'commandPalette.commandPalette': 'Палитра команд',
 	'commandPalette.esc': 'esc',
@@ -755,6 +768,8 @@ export const messages: Catalogue = {
 	'errors.oauth.redirectUrisIsRequired': 'redirect_uris обязателен',
 	'errors.oauth.tooManyRedirectUris': 'Слишком много redirect_uris',
 	'errors.onboarding.unknownTemplate': 'Неизвестный шаблон',
+	'errors.palette.aNameIsNeeded': 'Сохранённому цвету нужно имя',
+	'errors.palette.notAColour': 'Это не цвет',
 	'errors.password.theTwoPasswords': 'Пароли не совпадают',
 	'errors.people.aBirthdayLooksLike1990':
 		'День рождения выглядит так: 1990-03-14, или --03-14 без указания года',
@@ -787,6 +802,7 @@ export const messages: Catalogue = {
 	'errors.registration.thatInvitationCode':
 		'Этот код приглашения недействителен или уже использован',
 	'errors.registration.thisInstanceIsNotAccepting': 'Эта инстанция не принимает новые аккаунты',
+	'errors.reminderRules.whatItIsFor': 'Укажите, к чему напоминание: занятие, категория или метка',
 	'errors.reminders.noSuchReminder': 'Такого напоминания нет',
 	'errors.reminders.thatBlockHasNoTime': 'У этого блока задачи нет времени',
 	'errors.reminders.thatIsNotADay': 'Это не день, и не день с временем.',
@@ -916,6 +932,8 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Разделяйте запятыми или пробелами. Начальный # допускается.',
 	'fields.note.tagsExample': 'работа, здоровье',
+	'fields.todo.aBlockIs':
+		'Блок — это задача с днём, временем и длительностью: она попадает в календарь.',
 	'fields.todo.categoryNotebookTagsNotesRatings': 'Категория, блокнот, теги, заметки, оценки',
 	'fields.todo.day': 'День',
 	'fields.todo.leaveItForNoDay': 'Оставьте пустым для задачи, у которой пока нет дня.',
@@ -2287,6 +2305,9 @@ export const messages: Catalogue = {
 	'keys.reach.justOne': 'Только один {noun}',
 	'keys.reach.summary': 'Это распространяется на {what}.',
 	'keys.reach.which': 'Какой {noun}',
+	'leadBox.days': 'дней',
+	'leadBox.hours': 'часов',
+	'leadBox.minutes': 'минут',
 	'ledgers.card': 'Карта',
 	'ledgers.cash': 'Наличные',
 	'legal.privacy.aHashOfYourPassword': 'Хеш вашего пароля. Не сам пароль.',
@@ -3368,6 +3389,12 @@ export const messages: Catalogue = {
 		many: '{count} напоминаний',
 		other: '{count} напоминания'
 	},
+	'notify.noun.reminderRule': {
+		one: '{count} постоянное напоминание',
+		few: '{count} постоянных напоминания',
+		many: '{count} постоянных напоминаний',
+		other: '{count} постоянного напоминания'
+	},
 	'notify.noun.repeatingBlock': {
 		one: '{count} повторяющийся блок задачи',
 		few: '{count} повторяющихся блока задачи',
@@ -3598,6 +3625,26 @@ export const messages: Catalogue = {
 	'refPicker.pointAtATask': 'Указать на задачу',
 	'refPicker.pointAtAnIdea': 'Указать на идею',
 	'refPicker.search': 'Любое слово из названия или номер',
+	'remindLead.addLead': 'Добавить напоминание',
+	'remindLead.also': 'Ещё:',
+	'remindLead.anotherLead': 'Ещё одно напоминание, за это время',
+	'remindLead.removeLead': 'Убрать {lead}',
+	'reminderRules.activities': 'Напоминания по занятиям',
+	'reminderRules.activitiesHint': 'Каждый блок занятия напомнит за это время до начала.',
+	'reminderRules.add': 'Добавить напоминание',
+	'reminderRules.before': 'до',
+	'reminderRules.categories': 'Напоминания по категориям',
+	'reminderRules.categoriesHint':
+		'Каждый блок категории напомнит за это время, какое бы ни было занятие.',
+	'reminderRules.chooseActivity': 'Выберите занятие',
+	'reminderRules.chooseCategory': 'Выберите категорию',
+	'reminderRules.chooseTag': 'Выберите метку',
+	'reminderRules.howLongBefore': 'За сколько',
+	'reminderRules.noneYet': 'Пока нет.',
+	'reminderRules.remove': 'Убрать напоминание за {lead} для {name}',
+	'reminderRules.tags': 'Напоминания по меткам',
+	'reminderRules.tagsHint':
+		'Каждый блок с меткой напомнит за это время. Каждое подходящее напоминание звучит само по себе.',
 	'reminders.aDayAndSomethingTo': 'День и что сказать сначала',
 	'reminders.aDayAndWhatTo': 'День и что сказать. Больше ничего.',
 	'reminders.aSoundFile': 'Звуковой файл',
@@ -4607,10 +4654,12 @@ export const messages: Catalogue = {
 	'settings.menu.colourFor': 'Цвет для «{room}»',
 	'settings.menu.follows': 'Как у «{room}»',
 	'settings.menu.followsShort': '· цвет «{room}»',
+	'settings.menu.moreInTheDocs': 'Подробнее в документации',
 	'settings.menu.moveDown': 'Переместить «{what}» вниз',
 	'settings.menu.moveUp': 'Переместить «{what}» вверх',
-	'settings.preferences.aRoomYouPut':
-		'. Убранная комната исчезает из всех меню, но всё в ней остаётся — её страницы всё равно открываются по ссылке.',
+	'settings.menu.wheelPicture':
+		'Колесо: первый раздел внизу справа, остальные против часовой стрелки',
+	'settings.menu.wheelShort': 'Этот порядок — и для панели, и для колеса.',
 	'settings.preferences.androidSaidNoAndWill': 'Android отказал и больше не спросит.',
 	'settings.preferences.another': 'Другое…',
 	'settings.preferences.appearance': 'Внешний вид',
@@ -4632,7 +4681,6 @@ export const messages: Catalogue = {
 	'settings.preferences.firstDayOfWeek': 'Первый день недели',
 	'settings.preferences.generateTasksOn': 'Создавать задачи по',
 	'settings.preferences.hide': 'Скрыть',
-	'settings.preferences.howTheWheelIsLaid': 'Как устроено колесо',
 	'settings.preferences.import': 'Импорт',
 	'settings.preferences.isNotACurrency': '{toUpperCase} — не код валюты, известный этому браузеру.',
 	'settings.preferences.itsCode': 'Его код',
@@ -4662,8 +4710,6 @@ export const messages: Catalogue = {
 		'Запланировано — придёт через несколько секунд, заблокируйте телефон, если хотите увидеть, как оно придёт снаружи.',
 	'settings.preferences.phoneTestRefused':
 		'Android не принял это. Проверьте, разрешены ли приложению уведомления в настройках телефона.',
-	'settings.preferences.pickDarkColoursTheLabels':
-		'Выбирайте тёмные цвета: подписи на колесе белые. Планировщик всегда включён.',
 	'settings.preferences.plannerHours': 'Часы планировщика',
 	'settings.preferences.plannerHoursSaved': 'Часы планировщика сохранены.',
 	'settings.preferences.plansAreWorthlessButPlanning':
@@ -4697,8 +4743,6 @@ export const messages: Catalogue = {
 		other: 'Отправлено на {count} устройства. Если ничего не появилось, браузер его задерживает.'
 	},
 	'settings.preferences.theMenu': 'Меню',
-	'settings.preferences.theRoomsInTheOrder':
-		'Разделы в том порядке, в котором они показываются — на панели и на колесе. Первый в списке — первый на панели и первый под большим пальцем: колесо начинается справа внизу и идёт против часовой стрелки.',
 	'settings.preferences.theShapeOfThingsApart': 'Форма вещей, помимо светлой и тёмной темы.',
 	'settings.preferences.theStretchOfTheDay':
 		'Промежуток дня, который показывают сетки дня и недели. Всё, что вне него, всё равно есть — просто не отображается.',
@@ -4946,6 +4990,7 @@ export const messages: Catalogue = {
 	'tags.whatItMeans': 'Что это значит',
 	'tags.whatItMeansHint':
 		'Одна строка — для того, кто прочитает её через год, и для ассистента, которого попросят помечать так же.',
+	'taskPeek.open': 'Открыть',
 	'taskStatus.doing': 'В работе',
 	'taskStatus.pending': 'Ожидает',
 	'tasks.activities.anActivityIsANamed':
@@ -5077,7 +5122,7 @@ export const messages: Catalogue = {
 	'tasks.plan.backOneUnit': 'Назад на один {unit} ({key})',
 	'tasks.plan.backOneUnitPlain': 'Назад на один {unit}',
 	'tasks.plan.backToLabel': 'Назад к «{label}»',
-	'tasks.plan.backToToDo': 'Назад к задачам',
+	'tasks.plan.backToToDo': 'Сделать обычной задачей',
 	'tasks.plan.blockAdded': 'Блок задачи добавлен',
 	'tasks.plan.borderBorderGray300BgWhiteTextGray700Sha':
 		'border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50',
@@ -5146,6 +5191,7 @@ export const messages: Catalogue = {
 	'tasks.plan.keepOnlyThisOccurrenceAnd': 'Оставить только этот случай и перестать повторять',
 	'tasks.plan.label': 'Название: {label}',
 	'tasks.plan.lastFetchFailed': 'Последняя загрузка не удалась: {lastError}',
+	'tasks.plan.leadDays': '{count} дн.',
 	'tasks.plan.leadHours': '{count} ч',
 	'tasks.plan.leadHoursMinutes': '{hours} ч {minutes}',
 	'tasks.plan.leadMinutes': '{count} мин',
@@ -5166,9 +5212,9 @@ export const messages: Catalogue = {
 	'tasks.plan.moveOrCopyBlock':
 		'Переместить этот блок или оставить оригинал и сделать здесь копию?',
 	'tasks.plan.newActivity': 'Новая активность',
-	'tasks.plan.newActivity2': '+ Новая активность...',
 	'tasks.plan.newBlock': 'Новый блок задачи',
 	'tasks.plan.newBlockOn': 'Новый блок задачи на {day}',
+	'tasks.plan.newPill': 'новая',
 	'tasks.plan.next7Days': '· следующие 7 дней',
 	'tasks.plan.noCalendarsSubscribedYet': 'Подписок на календари пока нет',
 	'tasks.plan.noSchemesSavedYet': 'Схем пока не сохранено',
@@ -5553,6 +5599,8 @@ export const messages: Catalogue = {
 		'Записи, цели, люди, рецепты, идеи. Одно окно для всего этого.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		'Записи, заметки, идеи, цели, люди, рецепты, задачи. Сгруппированы по тому, что они есть.',
+	'tour.everyBlockOfAnActivity':
+		'Каждый блок занятия, категории или метки может напомнить заранее — за полчаса, за день, за три дня. Каждое подходящее напоминание звучит само по себе.',
 	'tour.everyDeviceThatIsSigned': 'Каждое устройство, на котором вы вошли',
 	'tour.everyMentionInOnePlace': 'Каждое упоминание — в одном месте',
 	'tour.everyNotebookIsACover':
@@ -5680,6 +5728,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'Число открывает строки',
 	'tour.rulesTheCountOpensTheLinesBody':
 		'Нажмите на число рядом с правилом, чтобы увидеть, какие строки оно забирает. «Без категории» наверху показывает те, что пока никто не забрал.',
+	'tour.saidOnceForMany': 'Один раз — для многих блоков',
 	'tour.saveTheShapeYouAre':
 		'Сохраните форму, на которую смотрите, как схему — учебная неделя, неделя отпуска — и примените её позже к любой другой.',
 	'tour.sayItInYourOwn': 'Скажите это своими словами',

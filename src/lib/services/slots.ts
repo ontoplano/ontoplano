@@ -1,3 +1,4 @@
+import { MAX_LEAD_MINUTES } from '$lib/reminder-lead';
 import { optionalTagInput, parseTags, replaceBlockTags, tagsForBlock } from './tags.js';
 import { and, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 
@@ -1075,7 +1076,7 @@ export { ratingsFromForm };
 function parseRemindLead(raw: unknown): number | null | undefined {
 	if (raw === undefined) return undefined;
 	if (raw === null || raw === '') return null;
-	const minutes = num(raw, 'reminder', { int: true, min: 0, max: 24 * 60 });
+	const minutes = num(raw, 'reminder', { int: true, min: 0, max: MAX_LEAD_MINUTES });
 	return minutes > 0 ? minutes : null;
 }
 

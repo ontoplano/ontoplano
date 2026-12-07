@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ColorWell from '$lib/components/ColorWell.svelte';
 	import { enhance } from '$lib/enhance';
 	import { sliding } from '$lib/actions/sliding';
 	import { invalidateAll } from '$app/navigation';
@@ -11,6 +12,8 @@
 	import ToggleRow from '$lib/components/ToggleRow.svelte';
 	import RoomSurface from '$lib/components/RoomSurface.svelte';
 	import SettingGroup from '$lib/components/SettingGroup.svelte';
+	import WheelOrder from '$lib/components/WheelOrder.svelte';
+	import { DEFAULT_DOCS_URL } from '$lib/links';
 	import SettingRow from '$lib/components/SettingRow.svelte';
 	import { tick } from 'svelte';
 	import CaptureSettingsForm from '$lib/components/CaptureSettingsForm.svelte';
@@ -1014,21 +1017,32 @@
 						class:invisible={data.menuIsDefault}
 						disabled={data.menuIsDefault}
 						onclick={cancelMenuSave}
-						><Icon name="undo" />{t('settings.preferences.backToTheDefaults')}</button
+						title={t('settings.preferences.backToTheDefaults')}
+						aria-label={t('settings.preferences.backToTheDefaults')}
+						><Icon name="undo" /><span class="hidden sm:inline"
+							>{t('settings.preferences.backToTheDefaults')}</span
+						></button
 					>
 				{/snippet}
 				<div class="space-y-3 px-4 py-3">
-					<p class="max-w-2xl text-sm text-gray-500">
-						{t('settings.preferences.theRoomsInTheOrder')}
-						<a
-							href="https://docs.ontoplano.com/the-wheel"
-							class="font-medium text-gray-900 underline"
-							rel="external">{t('settings.preferences.howTheWheelIsLaid')}</a
-						>{t('settings.preferences.aRoomYouPut')}
-					</p>
-					<p class="text-xs text-gray-600">
-						{t('settings.preferences.pickDarkColoursTheLabels')}
-					</p>
+					<!--
+						The wheel, drawn, rather than a paragraph describing it; the
+						docs have the rest.
+					-->
+					<div class="flex items-center gap-4">
+						<WheelOrder
+							colors={rooms.filter((r) => !r.hidden).map((r) => r.accent)}
+							label={t('settings.menu.wheelPicture')}
+						/>
+						<p class="text-sm text-gray-500">
+							{t('settings.menu.wheelShort')}
+							<a
+								href="{page.data.links?.docs ?? DEFAULT_DOCS_URL}/the-wheel"
+								class="font-medium text-gray-900 underline"
+								rel="external">{t('settings.menu.moreInTheDocs')}</a
+							>
+						</p>
+					</div>
 					<div class="w-full space-y-1.5" data-testid="menu-rooms">
 						{#each rooms as room (room.key)}
 							{@const shown = !room.hidden}
@@ -1057,13 +1071,11 @@
 										>
 									{/if}
 									{#if room.ownsColor}
-										<input
-											type="color"
+										<ColorWell
 											name="color.{room.section}"
 											value={room.accent}
 											onchange={saveMenuSoon}
-											class="h-7 w-9 shrink-0 cursor-pointer border border-gray-300 bg-white p-0.5"
-											aria-label={t('settings.menu.colourFor', { room: t(room.name) })}
+											label={t('settings.menu.colourFor', { room: t(room.name) })}
 										/>
 									{:else}
 										<!-- Shown, not editable: this room wears another's colour, and
@@ -1158,8 +1170,14 @@
 				description={t('settings.preferences.whichCardsAppearAndIn')}
 			>
 				{#snippet actions()}
-					<button formaction="?/resetLayout" class="btn btn-sm"
-						><Icon name="undo" />{t('settings.preferences.resetToDefaults')}</button
+					<button
+						formaction="?/resetLayout"
+						class="btn btn-sm"
+						title={t('settings.preferences.resetToDefaults')}
+						aria-label={t('settings.preferences.resetToDefaults')}
+						><Icon name="undo" /><span class="hidden sm:inline"
+							>{t('settings.preferences.resetToDefaults')}</span
+						></button
 					>
 					<button class="btn btn-primary btn-sm"
 						><Icon name="check" />{t('settings.preferences.saveLayout')}</button

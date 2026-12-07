@@ -4,6 +4,13 @@
 	import { enhance } from '$lib/enhance';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import {
+		ACCOUNT_DIRECTION_PARAM,
+		ACCOUNT_ORDER_PARAM,
+		ACCOUNT_ORDERS,
+		type AccountDirection,
+		type AccountOrder
+	} from '$lib/account-order';
 	import Card from '$lib/components/Card.svelte';
 	import CardGrid from '$lib/components/CardGrid.svelte';
 	import RoomToolbar from '$lib/components/RoomToolbar.svelte';
@@ -59,29 +66,31 @@
 	const kindLabel = mailKindLabel;
 
 	/*
-	 * The order of the accounts. The server answers newest first; the other
-	 * orders are this page's own, since the list is one page long.
+	 * The order of the accounts. The server sorts them, since the list is cut
+	 * at a limit and the order decides which accounts make it; the URL holds
+	 * the choice, beside the search.
 	 */
-	const ORDERS = ['joined', 'active', 'email'] as const;
-	type Order = (typeof ORDERS)[number];
-	const ORDER_LABELS: Record<Order, PlainKey> = {
+	const ORDER_LABELS: Record<AccountOrder, PlainKey> = {
 		joined: 'admin.orderJoined',
 		active: 'admin.orderActive',
 		email: 'admin.orderAddress'
 	};
-	let order = $state<Order>('joined');
-	let direction = $state<'asc' | 'desc'>('desc');
-	const accounts = $derived.by(() => {
-		const sorted = [...data.accounts].sort((a, b) =>
-			order === 'email'
-				? a.email.localeCompare(b.email)
-				: order === 'active'
-					? // Never active sorts as the oldest of all.
-						(a.lastActiveAt ?? '').localeCompare(b.lastActiveAt ?? '')
-					: a.createdAt.localeCompare(b.createdAt)
-		);
-		return direction === 'desc' ? sorted.reverse() : sorted;
-	});
+	const accounts = $derived(data.accounts);
+
+	/** Goes to this page with the search and the order given, the rest kept off. */
+	function show(query: string, order: AccountOrder, direction: AccountDirection) {
+		const params: Record<string, string> = {
+			...(query ? { q: query } : {}),
+			[ACCOUNT_ORDER_PARAM]: order,
+			[ACCOUNT_DIRECTION_PARAM]: direction
+		};
+		// The path is resolved; the rule cannot see through the appended query.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		void goto(`${resolve('/admin')}?${new URLSearchParams(params)}`, {
+			keepFocus: true,
+			noScroll: true
+		});
+	}
 
 	/** The one role word every account wears, whatever the role. */
 	function roleLabel(account: { isOwner: boolean; role: string }): string {
@@ -130,12 +139,12 @@
 
 {#snippet sortControl()}
 	<SortControl
-		value={order}
-		options={ORDERS}
+		value={data.order}
+		options={ACCOUNT_ORDERS}
 		labels={ORDER_LABELS}
-		{direction}
-		onpick={(next) => (order = next)}
-		onflip={() => (direction = direction === 'asc' ? 'desc' : 'asc')}
+		direction={data.direction}
+		onpick={(next) => show(data.query, next, data.direction)}
+		onflip={() => show(data.query, data.order, data.direction === 'asc' ? 'desc' : 'asc')}
 		label={t('admin.orderAccountsBy')}
 	/>
 {/snippet}
@@ -174,12 +183,14 @@
 					<FilterBar
 						name="accounts"
 						on={!!data.query}
-						onclear={() => goto(resolve('/admin'))}
+						onclear={() => show('', data.order, data.direction)}
 						trailing={sortControl}
 					>
 						{#snippet lead()}
 							<!-- A plain GET form: the URL is the state, so a search can be kept. -->
 							<form method="get" class="contents">
+								<input type="hidden" name={ACCOUNT_ORDER_PARAM} value={data.order} />
+								<input type="hidden" name={ACCOUNT_DIRECTION_PARAM} value={data.direction} />
 								<SearchField name="q" value={data.query} label={t('admin.searchAccounts')} />
 							</form>
 						{/snippet}
@@ -196,7 +207,7 @@
 
 			{#if data.accounts.length === 0}
 				{#if data.query}
-					<EmptyState filtered onclear={() => goto(resolve('/admin'))} />
+					<EmptyState filtered onclear={() => show('', data.order, data.direction)} />
 				{:else}
 					<EmptyState icon="user" title={t('admin.noAccountsYet')} />
 				{/if}

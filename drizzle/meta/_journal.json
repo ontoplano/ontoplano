@@ -883,6 +883,13 @@
       "when": 1792606229754,
       "tag": "0125_finance_openings_commitments_splits_and_budgets",
       "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "6",
+      "when": 1796615179319,
+      "tag": "0126_reminder_rules",
+      "breakpoints": true
     }
   ]
 }

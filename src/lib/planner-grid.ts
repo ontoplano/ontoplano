@@ -961,6 +961,40 @@ export function minutesToTime(minutes: number): string {
 }
 
 /**
+ * Tasks put on a day without a time, as all-day events on the grid.
+ *
+ * A task given a day but no time used to show only in the strip beside the
+ * grid, and only for today or a day already gone — so next Thursday's errand
+ * was nowhere on next Thursday. It sits in the all-day row now, in its
+ * category's colour, struck through once done; pressing it opens the task.
+ */
+export function buildTaskDayEvents(
+	todos: {
+		id: number;
+		title: string;
+		scheduledDate: string;
+		done: boolean;
+		color: string | null;
+	}[]
+): Calendar.EventInput[] {
+	return todos.map((todo) => ({
+		id: `task:${todo.id}`,
+		start: parseLocalDate(todo.scheduledDate),
+		end: new Date(parseLocalDate(todo.scheduledDate).getTime() + 86400000),
+		allDay: true,
+		title: todo.title,
+		backgroundColor: 'transparent',
+		textColor: todo.done ? '#6b7280' : (todo.color ?? '#475569'),
+		borderColor: todo.done ? '#9ca3af' : (todo.color ?? '#94a3b8'),
+		editable: false,
+		startEditable: false,
+		durationEditable: false,
+		classNames: ['og-event', 'og-event--task-day', ...(todo.done ? ['og-event--bill-paid'] : [])],
+		extendedProps: { kind: 'task', refId: todo.id }
+	}));
+}
+
+/**
  * Bills that want paying, as all-day events on the grid.
  *
  * Drawn from the bills themselves rather than from tasks: a bill that spawned

@@ -381,7 +381,12 @@ export const messages: Catalogue = {
 	'capture.addedTo': 'Agregado a {into}.',
 	'capture.addedToWithContent': 'Agregado a {into}: {content}',
 	'capture.diaryNote': 'Nota de diario',
-	'capture.newThing': 'Nuevo {thing}',
+	'capture.filedIn': 'Va a {notebook}',
+	'capture.new.buy': 'Algo para comprar',
+	'capture.new.idea': 'Nueva idea',
+	'capture.new.note': 'Nueva nota',
+	'capture.new.reminder': 'Nuevo recordatorio',
+	'capture.new.todo': 'Nueva tarea',
 	'capture.planDestination': 'tu calendario',
 	'captureDialog.notWrittenDown': 'Eso no quedó escrito.',
 	'captureDialog.savedAsDraft': 'Guardado como borrador',
@@ -426,6 +431,14 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Enviar, ahora y la próxima vez',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'Algo salió mal en esta página. ¿Enviar los detalles técnicos para que se pueda arreglar?\n\t\t\t\t\tSolo se envía lo que falló — nunca lo que escribiste. Se puede cambiar en cualquier momento desde Preferencias.',
+	'colourWell.custom': 'Personalizado',
+	'colourWell.forget': 'Quitar {name}',
+	'colourWell.keep': 'Guardar este color',
+	'colourWell.kept': 'Guardados',
+	'colourWell.nameIt': 'Nómbralo para guardarlo',
+	'colourWell.nothingYet': 'Los colores que elijas aparecen aquí.',
+	'colourWell.recent': 'Recientes',
+	'colourWell.remove': 'Quitar',
 	'commandPalette.close': 'cerrar',
 	'commandPalette.commandPalette': 'Paleta de comandos',
 	'commandPalette.esc': 'esc',
@@ -745,6 +758,8 @@ export const messages: Catalogue = {
 	'errors.oauth.redirectUrisIsRequired': 'redirect_uris es obligatorio',
 	'errors.oauth.tooManyRedirectUris': 'Demasiados redirect_uris',
 	'errors.onboarding.unknownTemplate': 'Plantilla desconocida',
+	'errors.palette.aNameIsNeeded': 'Un color guardado necesita un nombre',
+	'errors.palette.notAColour': 'Eso no es un color',
 	'errors.password.theTwoPasswords': 'Las dos contraseñas no son iguales',
 	'errors.people.aBirthdayLooksLike1990':
 		'Un cumpleaños se escribe 1990-03-14, o --03-14 sin el año',
@@ -776,6 +791,8 @@ export const messages: Catalogue = {
 		'Registrarse aquí requiere un código de invitación',
 	'errors.registration.thatInvitationCode': 'Ese código de invitación no vale, o ya se usó',
 	'errors.registration.thisInstanceIsNotAccepting': 'Esta instancia no acepta cuentas nuevas',
+	'errors.reminderRules.whatItIsFor':
+		'Di para qué es el recordatorio: una actividad, una categoría o una etiqueta',
 	'errors.reminders.noSuchReminder': 'Ese recordatorio no existe',
 	'errors.reminders.thatBlockHasNoTime': 'Ese bloque de tarea no tiene hora',
 	'errors.reminders.thatIsNotADay': 'Eso no es un día, ni un día con hora.',
@@ -910,6 +927,7 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Sepáralas con comas o espacios. Un # al inicio está bien.',
 	'fields.note.tagsExample': 'trabajo, salud',
+	'fields.todo.aBlockIs': 'Un bloque es una tarea con día, hora y duración: va al calendario.',
 	'fields.todo.categoryNotebookTagsNotesRatings':
 		'Categoría, cuaderno, etiquetas, notas, valoraciones',
 	'fields.todo.day': 'Día',
@@ -2213,6 +2231,9 @@ export const messages: Catalogue = {
 	'keys.reach.justOne': 'Solo un {noun}',
 	'keys.reach.summary': 'Alcanza {what}.',
 	'keys.reach.which': 'Qué {noun}',
+	'leadBox.days': 'días',
+	'leadBox.hours': 'horas',
+	'leadBox.minutes': 'minutos',
 	'ledgers.card': 'Tarjeta',
 	'ledgers.cash': 'Efectivo',
 	'legal.privacy.aHashOfYourPassword': 'Un hash de tu contraseña. No la contraseña.',
@@ -3018,6 +3039,10 @@ export const messages: Catalogue = {
 	'notify.noun.recipe': { one: '{count} receta', other: '{count} recetas' },
 	'notify.noun.recording': { one: '{count} grabación', other: '{count} grabaciones' },
 	'notify.noun.reminder': { one: '{count} recordatorio', other: '{count} recordatorios' },
+	'notify.noun.reminderRule': {
+		one: '{count} recordatorio fijo',
+		other: '{count} recordatorios fijos'
+	},
 	'notify.noun.repeatingBlock': {
 		one: '{count} bloque de tarea repetido',
 		other: '{count} bloques de tarea repetidos'
@@ -3184,6 +3209,26 @@ export const messages: Catalogue = {
 	'refPicker.pointAtATask': 'Señalar una tarea',
 	'refPicker.pointAtAnIdea': 'Señalar una idea',
 	'refPicker.search': 'Cualquier palabra del título, o su número',
+	'remindLead.addLead': 'Añadir este recordatorio',
+	'remindLead.also': 'También:',
+	'remindLead.anotherLead': 'Otro recordatorio, con esta antelación',
+	'remindLead.removeLead': 'Quitar {lead}',
+	'reminderRules.activities': 'Recordatorios por actividad',
+	'reminderRules.activitiesHint': 'Cada bloque de la actividad suena con esta antelación.',
+	'reminderRules.add': 'Añadir este recordatorio',
+	'reminderRules.before': 'antes',
+	'reminderRules.categories': 'Recordatorios por categoría',
+	'reminderRules.categoriesHint':
+		'Cada bloque de la categoría suena con esta antelación, sea cual sea su actividad.',
+	'reminderRules.chooseActivity': 'Elige una actividad',
+	'reminderRules.chooseCategory': 'Elige una categoría',
+	'reminderRules.chooseTag': 'Elige una etiqueta',
+	'reminderRules.howLongBefore': 'Cuánto antes',
+	'reminderRules.noneYet': 'Ninguno todavía.',
+	'reminderRules.remove': 'Quitar el recordatorio de {lead} de {name}',
+	'reminderRules.tags': 'Recordatorios por etiqueta',
+	'reminderRules.tagsHint':
+		'Cada bloque con la etiqueta suena con esta antelación. Cada recordatorio que aplica suena por su cuenta.',
 	'reminders.aDayAndSomethingTo': 'Un día y algo que decir primero',
 	'reminders.aDayAndWhatTo': 'Un día y qué decir. No se trata de nada más.',
 	'reminders.aSoundFile': 'Un archivo de sonido',
@@ -4169,10 +4214,12 @@ export const messages: Catalogue = {
 	'settings.menu.colourFor': 'El color de {room}',
 	'settings.menu.follows': 'Sigue a {room}',
 	'settings.menu.followsShort': '· el color de {room}',
+	'settings.menu.moreInTheDocs': 'Más en la documentación',
 	'settings.menu.moveDown': 'Mover {what} hacia abajo',
 	'settings.menu.moveUp': 'Mover {what} hacia arriba',
-	'settings.preferences.aRoomYouPut':
-		'. Una sección que guardas desaparece de todos los menús y conserva todo lo que tiene — sus páginas se siguen abriendo desde un enlace.',
+	'settings.menu.wheelPicture':
+		'La rueda: la primera sección abajo a la derecha, las demás en sentido antihorario',
+	'settings.menu.wheelShort': 'Este orden es el de la barra y el de la rueda.',
 	'settings.preferences.androidSaidNoAndWill': 'Android dijo que no, y no volverá a preguntar.',
 	'settings.preferences.another': 'Otro…',
 	'settings.preferences.appearance': 'Apariencia',
@@ -4194,7 +4241,6 @@ export const messages: Catalogue = {
 	'settings.preferences.firstDayOfWeek': 'Primer día de la semana',
 	'settings.preferences.generateTasksOn': 'Generar tareas el',
 	'settings.preferences.hide': 'Ocultar',
-	'settings.preferences.howTheWheelIsLaid': 'Cómo está organizada la rueda',
 	'settings.preferences.import': 'Importar',
 	'settings.preferences.isNotACurrency':
 		'{toUpperCase} no es un código de moneda que este navegador reconozca.',
@@ -4225,8 +4271,6 @@ export const messages: Catalogue = {
 		'Programado: llega en unos segundos; bloquea el teléfono si quieres verlo llegar desde fuera.',
 	'settings.preferences.phoneTestRefused':
 		'Android no lo aceptó. Comprueba que la app tiene permiso de notificaciones en los ajustes del teléfono.',
-	'settings.preferences.pickDarkColoursTheLabels':
-		'Elige colores oscuros: las etiquetas de la rueda son blancas. El planificador siempre está activo.',
 	'settings.preferences.plannerHours': 'Horario del planificador',
 	'settings.preferences.plannerHoursSaved': 'Horario del planificador guardado.',
 	'settings.preferences.plansAreWorthlessButPlanning':
@@ -4258,8 +4302,6 @@ export const messages: Catalogue = {
 		other: 'Enviado a {count} dispositivos. Si no apareció nada, el navegador lo está reteniendo.'
 	},
 	'settings.preferences.theMenu': 'El menú',
-	'settings.preferences.theRoomsInTheOrder':
-		'Las secciones, en el orden en que aparecen — a lo largo de la barra y alrededor de la rueda. La primera de la lista es la primera en la barra y la primera bajo tu pulgar: la rueda empieza abajo a la derecha y gira en sentido antihorario.',
 	'settings.preferences.theShapeOfThingsApart': 'La forma de las cosas, aparte de claro y oscuro.',
 	'settings.preferences.theStretchOfTheDay':
 		'El tramo del día que muestran las cuadrículas de día y semana. Lo que quede fuera sigue ahí — simplemente no se dibuja.',
@@ -4478,6 +4520,7 @@ export const messages: Catalogue = {
 	'tags.whatItMeans': 'Qué significa',
 	'tags.whatItMeansHint':
 		'Una línea, para quien la lea dentro de un año, y para un asistente al que se le pida etiquetar algo igual.',
+	'taskPeek.open': 'Abrir',
 	'taskStatus.doing': 'En curso',
 	'taskStatus.pending': 'Pendiente',
 	'tasks.activities.anActivityIsANamed':
@@ -4599,7 +4642,7 @@ export const messages: Catalogue = {
 	'tasks.plan.backOneUnit': 'Retroceder un(a) {unit} ({key})',
 	'tasks.plan.backOneUnitPlain': 'Retroceder un(a) {unit}',
 	'tasks.plan.backToLabel': 'Volver a {label}',
-	'tasks.plan.backToToDo': 'Volver a las tareas',
+	'tasks.plan.backToToDo': 'Convertir en tarea normal',
 	'tasks.plan.blockAdded': 'Bloque añadido',
 	'tasks.plan.borderBorderGray300BgWhiteTextGray700Sha':
 		'border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50',
@@ -4667,6 +4710,7 @@ export const messages: Catalogue = {
 	'tasks.plan.keepOnlyThisOccurrenceAnd': 'Conservar solo esta repetición y dejar de repetirse',
 	'tasks.plan.label': 'Etiqueta: {label}',
 	'tasks.plan.lastFetchFailed': 'La última obtención falló: {lastError}',
+	'tasks.plan.leadDays': '{count} días',
 	'tasks.plan.leadHours': '{count} h',
 	'tasks.plan.leadHoursMinutes': '{hours}h {minutes}',
 	'tasks.plan.leadMinutes': '{count} min',
@@ -4686,9 +4730,9 @@ export const messages: Catalogue = {
 	'tasks.plan.moveHere': 'Mover aquí',
 	'tasks.plan.moveOrCopyBlock': '¿Mover este bloque o dejar el original y crear una copia aquí?',
 	'tasks.plan.newActivity': 'Nueva actividad',
-	'tasks.plan.newActivity2': '+ Nueva actividad...',
 	'tasks.plan.newBlock': 'Nuevo bloque de tarea',
 	'tasks.plan.newBlockOn': 'Nuevo bloque de tarea el {day}',
+	'tasks.plan.newPill': 'nueva',
 	'tasks.plan.next7Days': '· próximos 7 días',
 	'tasks.plan.noCalendarsSubscribedYet': 'Todavía no hay calendarios suscritos',
 	'tasks.plan.noSchemesSavedYet': 'Todavía no hay esquemas guardados',
@@ -5059,6 +5103,8 @@ export const messages: Catalogue = {
 		'Entradas, metas, personas, recetas, ideas. Una sola caja sobre todo eso.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		'Entradas, notas, ideas, metas, personas, recetas, tareas. Agrupadas por lo que son.',
+	'tour.everyBlockOfAnActivity':
+		'Cada bloque de una actividad, categoría o etiqueta puede sonar antes: treinta minutos, un día, tres días. Cada uno que aplica suena por su cuenta.',
 	'tour.everyDeviceThatIsSigned': 'Todos los dispositivos con sesión iniciada',
 	'tour.everyMentionInOnePlace': 'Cada mención, en un solo lugar',
 	'tour.everyNotebookIsACover':
@@ -5185,6 +5231,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'El recuento abre las líneas',
 	'tour.rulesTheCountOpensTheLinesBody':
 		'Pulsa el número junto a una regla para ver qué líneas se queda. Sin categoría, arriba, muestra las que ninguna se ha quedado aún.',
+	'tour.saidOnceForMany': 'Dicho una vez, para muchos bloques',
 	'tour.saveTheShapeYouAre':
 		'Guarda la forma que estás viendo como un esquema — una semana escolar, una semana de vacaciones — y aplícala a cualquier semana después.',
 	'tour.sayItInYourOwn': 'Dilo con tus propias palabras',

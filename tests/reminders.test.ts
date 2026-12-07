@@ -136,7 +136,11 @@ describe('a reminder about nothing', () => {
 	test('and a lead nobody could mean is refused', () => {
 		expect(() => s.reminders.createReminder(ctx, { subjectId: block, at: 'ten' })).toThrow();
 		expect(() => s.reminders.createReminder(ctx, { subjectId: block, at: -5 })).toThrow();
-		expect(() => s.reminders.createReminder(ctx, { subjectId: block, at: 60 * 25 })).toThrow();
+		// Days ahead are allowed — "three days before" — and only a typo of a
+		// number past ten years is refused.
+		expect(() =>
+			s.reminders.createReminder(ctx, { subjectId: block, at: 11 * 365 * 24 * 60 })
+		).toThrow();
 	});
 
 	test('the same lead twice is the same reminder, not two', () => {

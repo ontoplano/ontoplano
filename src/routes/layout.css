@@ -2159,6 +2159,23 @@ label:has(> input[type='radio']:not(:disabled)) {
 		padding: var(--row-pad-y) var(--row-pad-x);
 	}
 
+	/*
+	 * A picture beside a row's words — an inventory item, the first picture in
+	 * a note. The size of the thing beside the name; smaller on a phone, where
+	 * the width is the name's.
+	 */
+	.item-thumb {
+		width: 3.5rem;
+		height: 3.5rem;
+	}
+
+	@media (width < 40rem) {
+		.item-thumb {
+			width: 2.75rem;
+			height: 2.75rem;
+		}
+	}
+
 	.row-rail {
 		display: flex;
 		flex: none;
@@ -4138,6 +4155,19 @@ option {
 }
 
 /*
+ * Except a field on an overlay's face, which is part of the face.
+ *
+ * The rule above outranks `.overlay-face .picker-search`, so in the light
+ * theme the search box at the top of a `Picker` — and the name field in a
+ * colour well's palette — was a white slab on the dark face. Same weight as
+ * the rule above and after it, so it wins without `!important`.
+ */
+.overlay-face input.picker-search:not([type='checkbox']) {
+	background-color: transparent;
+	color: #ffffff;
+}
+
+/*
  * A range is excluded above for a different reason.
  *
  * It is not a field with a box round it: it is a track with a thumb on it, and
@@ -4936,6 +4966,15 @@ html button.tab-link {
 	gap: 0.375rem;
 	padding: 0.75rem 0.75rem 0;
 	color: var(--color-gray-500);
+}
+
+.shelf-toggle {
+	width: 100%;
+	cursor: pointer;
+}
+
+.shelf-toggle:hover {
+	color: var(--color-gray-900);
 }
 
 .shelf-fold {

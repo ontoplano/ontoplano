@@ -154,6 +154,12 @@ else
 
 	if rpm -qp --scripts "$RPM" 2>/dev/null | grep -q 'systemd-sysusers'
 	then ok "makes the service account on install"; else bad "no sysusers step in %post"; fi
+
+	# A macro rpmbuild did not know is left in the script verbatim, and the shell
+	# reads it as a job spec: %preun fails and the package cannot be removed.
+	if rpm -qp --scripts "$RPM" 2>/dev/null | grep -qE '^[[:space:]]*%'
+	then bad "a scriptlet holds an unexpanded rpm macro"
+	else ok "no unexpanded macro in any scriptlet"; fi
 fi
 
 head_ "The PKGBUILD"

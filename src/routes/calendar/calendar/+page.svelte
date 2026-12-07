@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PickOne from '$lib/components/PickOne.svelte';
+	import ColorWell from '$lib/components/ColorWell.svelte';
 	import Kbd from '$lib/components/Kbd.svelte';
 	import Card from '$lib/components/Card.svelte';
 	import ShowingCount from '$lib/components/ShowingCount.svelte';
@@ -97,6 +99,7 @@
 		buildExceptionalEvents,
 		buildSubscribedEvents,
 		buildBillEvents,
+		buildTaskDayEvents,
 		buildReminderEvents,
 		placementFromDates,
 		decodeEventId,
@@ -467,8 +470,20 @@
 	 */
 	let slotMode: 'category' | 'activity' | 'workout' | 'task' = $state('activity');
 	let formTodoId = $state<number | null>(null);
-	let activityChoice = $state(NEW_ACTIVITY);
-	let newActivityName = $state('');
+	/*
+	 * The activity is one field: what is typed. A name an activity already has
+	 * (any case) is that activity; anything else is a new one, made on save,
+	 * and the field says so with a pill. It was a list with "+ New activity…"
+	 * at the bottom that opened a second field to type the name into.
+	 */
+	let activityText = $state('');
+	const matchedActivity = $derived(
+		data.activities.find(
+			(a: { name: string }) => a.name.toLowerCase() === activityText.trim().toLowerCase()
+		)
+	);
+	const activityChoice = $derived(matchedActivity ? String(matchedActivity.id) : NEW_ACTIVITY);
+	const newActivityName = $derived(activityText.trim());
 	let newActivityCategoryId = $state<number | null>(null);
 	/*
 	 * The rest of the form, held rather than read off the inputs.
@@ -625,10 +640,10 @@
 		return dayOf(dateStr, now());
 	}
 
-	function defaultActivityChoice(activityId: number | null | undefined): string {
-		if (activityId != null) return String(activityId);
-		if (data.activities.length > 0) return String(data.activities[0].id);
-		return NEW_ACTIVITY;
+	/** What the activity field opens on: the block's own, or the first there is. */
+	function defaultActivityText(activityId: number | null | undefined): string {
+		const own = data.activities.find((a: { id: number }) => a.id === activityId);
+		return (own ?? data.activities[0])?.name ?? '';
 	}
 
 	function openForm() {
@@ -646,6 +661,81 @@
 		 */
 		hovered = null;
 		if (editingKind !== null) tick().then(() => timeInput?.focus());
+	}
+
+	/*
+	 * A new block half written, kept across an accidental close.
+	 *
+	 * Escape, the backdrop or the back arrow used to throw it away, so the
+	 * next press on the grid opened a blank form over the one that had been
+	 * filled in. What was written comes back on the next new block; the day
+	 * and the hour come from that press, which is the one thing it says.
+	 * Cancel and a save are somebody finishing with it, and those let it go —
+	 * the same bargain `$lib/kept-form` makes for the capture dialog, kept as
+	 * state here because most of this form is pickers, not fields.
+	 */
+	type BlockDraft = {
+		slotMode: 'category' | 'activity' | 'workout' | 'task';
+		activityText: string;
+		newActivityCategoryId: number | null;
+		formLabel: string;
+		formCategoryId: number | null;
+		formWorkoutId: number | null;
+		formNotebookId: number | null;
+		formAttributes: [string, string][];
+		formRatings: Record<string, number | null>;
+		remindLead: number | string;
+		moreLeads: number[];
+		formDuration: number;
+	};
+	let blockDraft: BlockDraft | null = null;
+	/** A save in flight: the dialog steps away for it, and that is not an accident. */
+	let savingBlock = false;
+	/**
+	 * Whether the open form is a new block that has not been finished with.
+	 * Set when it opens, because by the time the dialog says it closed,
+	 * `closeForm` has already cleared what would otherwise say so.
+	 */
+	let draftable = false;
+
+	function keepBlockDraft() {
+		if (savingBlock || !draftable || slotMode === 'task') return;
+		draftable = false;
+		if (!formLabel.trim() && !activityText.trim()) return;
+		blockDraft = {
+			slotMode,
+			activityText,
+			newActivityCategoryId,
+			formLabel,
+			formCategoryId,
+			formWorkoutId,
+			formNotebookId,
+			formAttributes: formAttributes.map(([k, v]) => [k, v]),
+			formRatings: { ...formRatings },
+			remindLead,
+			moreLeads: [...moreLeads],
+			formDuration
+		};
+		say(t('captureDialog.savedAsDraft'));
+	}
+
+	function restoreBlockDraft() {
+		if (!blockDraft) return;
+		({
+			slotMode,
+			activityText,
+			newActivityCategoryId,
+			formLabel,
+			formCategoryId,
+			formWorkoutId,
+			formNotebookId,
+			formAttributes,
+			formRatings,
+			remindLead,
+			moreLeads,
+			formDuration
+		} = blockDraft);
+		blockDraft = null;
 	}
 
 	function closeForm() {
@@ -692,8 +782,10 @@
 		repeat = 'weekly';
 		formWeekday = slot.weekday;
 		slotMode = slot.mode as 'category' | 'activity' | 'workout';
-		activityChoice = defaultActivityChoice(slot.activityId);
+		activityText = defaultActivityText(slot.activityId);
 		remindLead = slot.remindLeadMinutes ?? 0;
+		moreLeads = leadsOfBlock('slot', slot.id);
+		draftable = false;
 		formStartTime = slot.startTime;
 		formDuration = slot.durationMinutes;
 		formLabel = slot.label ?? '';
@@ -716,8 +808,10 @@
 		repeat = 'once';
 		formDate = exc.date;
 		slotMode = exc.mode as 'category' | 'activity' | 'workout';
-		activityChoice = defaultActivityChoice(exc.activityId);
+		activityText = defaultActivityText(exc.activityId);
 		remindLead = exc.remindLeadMinutes ?? 0;
+		moreLeads = leadsOfBlock('oneoff', exc.id);
+		draftable = false;
 		formStartTime = exc.startTime;
 		formDuration = exc.durationMinutes;
 		formLabel = exc.label ?? '';
@@ -753,10 +847,10 @@
 		formDate = selectedDateStr();
 		slotMode = 'activity';
 		formTodoId = null;
-		activityChoice = NEW_ACTIVITY;
-		newActivityName = '';
+		activityText = '';
 		newActivityCategoryId = data.categories[0]?.id ?? null;
 		remindLead = 0;
+		moreLeads = [];
 		formStartTime = prefillTime;
 		formDuration = durationMinutes;
 		formLabel = '';
@@ -764,7 +858,9 @@
 		formWorkoutId = data.workouts[0]?.id ?? null;
 		formNotebookId = null;
 		formAttributes = [];
+		restoreBlockDraft();
 		openForm();
+		draftable = true;
 	}
 
 	/** Swap a block between repeating and one-off, keeping everything else. */
@@ -1937,6 +2033,12 @@
 	 * different one.
 	 */
 	let remindLead: number | string = $state(0);
+	/** The block's reminders past the first; see `RemindLead`. */
+	let moreLeads = $state<number[]>([]);
+	const leadsOfBlock = (kind: 'slot' | 'oneoff', id: number) =>
+		(data.blockLeads ?? [])
+			.filter((one: { kind: string; id: number }) => one.kind === kind && one.id === id)
+			.map((one: { lead: number }) => one.lead);
 
 	/** "30 min", "1 h", "Not at all" — the chips, in the fewest words. */
 
@@ -2174,6 +2276,7 @@
 		// because they are not ours to move.
 		...buildSubscribedEvents(data.subscribed),
 		...buildBillEvents(data.billsDue, SECTION_COLORS.finance),
+		...buildTaskDayEvents(data.datedTodos ?? []),
 		...buildReminderEvents(data.reminders, SECTION_COLORS.planner),
 		...previewEvents
 	]);
@@ -2248,7 +2351,7 @@
 						notebook: String(props.notebookTitle ?? ''),
 						inactive: (e.classNames ?? []).includes('og-event--inactive'),
 						mark: block ? markOf(kind, refId, day.date) : null,
-						opens: block || kind === 'bill' || kind === 'reminder',
+						opens: block || kind === 'bill' || kind === 'reminder' || kind === 'task',
 						event: { id: e.id as string, start, extendedProps: props }
 					};
 				});
@@ -2423,6 +2526,13 @@
 		}
 		if (props.kind === 'bill') {
 			void payBillFromGrid(Number(props.billId), String(props.period), Boolean(props.paid));
+			return;
+		}
+		// A task on a day opens in its own room's editor.
+		if (props.kind === 'task') {
+			const where = linkTo({ kind: 'todo', id: Number(props.refId) });
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			if (where) void goto(where);
 			return;
 		}
 		// Changed where its sound is chosen, which this page knows nothing about.
@@ -3782,13 +3892,7 @@
 								required
 								ariaLabel="What to call it"
 							/>
-							<input
-								name="color"
-								type="color"
-								value="#6b7280"
-								class="h-10 w-12 border border-gray-300 sm:order-3"
-								aria-label={t('ui.colour')}
-							/>
+							<ColorWell name="color" value="#6b7280" class="sm:order-3" label={t('ui.colour')} />
 							<button
 								class="btn btn-primary sm:order-4"
 								title={t('tasks.plan.subscribe')}
@@ -4025,11 +4129,14 @@
 		phonePeek={editingKind === null}
 		phoneAction={editingKind === null ? phoneAdd : undefined}
 		phonePeekFocus={slotMode === 'activity' && activityChoice === NEW_ACTIVITY
-			? '[name="newActivityName"]'
+			? '#activity-text'
 			: undefined}
 		error={form?.message}
 		saved={editingKind === null ? t('tasks.plan.blockAdded') : undefined}
-		onclose={closeForm}
+		onclose={() => {
+			keepBlockDraft();
+			closeForm();
+		}}
 		size="md"
 		dock="side"
 		title={editingBlockId !== null ? t('tasks.plan.editBlock') : t('tasks.plan.newBlock')}
@@ -4081,9 +4188,15 @@
 				method="post"
 				action={formAction}
 				use:enhance={() => {
+					savingBlock = true;
 					return async ({ result, update }) => {
 						await update({ reset: false });
-						if (result.type === 'success') closeForm();
+						savingBlock = false;
+						if (result.type === 'success') {
+							blockDraft = null;
+							draftable = false;
+							closeForm();
+						}
 					};
 				}}
 				class="space-y-3"
@@ -4145,56 +4258,58 @@
 							/>
 						</Field>
 					{:else}
-						<Field label={t('tasks.plan.activity')} span={12} required>
-							<!-- Typed at rather than scrolled: an account with forty
-							     activities was a list you hunted through, and "lr" is how
-							     anybody actually finds "learn guitar". -->
-							<Picker
-								name="activityId"
-								required
-								search
-								value={activityChoice}
-								onpick={(next) => (activityChoice = next)}
-								label={t('tasks.plan.activity')}
-								options={[
-									...data.activities.map((act: { id: number; name: string }) => ({
-										value: String(act.id),
-										label: act.name
-									})),
-									{ value: NEW_ACTIVITY, label: t('tasks.plan.newActivity2') }
-								]}
-							/>
-						</Field>
-					{/if}
-				</FormGrid>
-
-				{#if slotMode === 'activity' && activityChoice === NEW_ACTIVITY}
-					<div class="border-2 border-[var(--section-accent)] bg-gray-50 p-3">
-						<FormGrid>
-							<Field label={t('tasks.plan.newActivity')} span={8} required>
-								<OneLine
-									name="newActivityName"
-									bind:value={newActivityName}
-									placeholder={t('tasks.plan.eGLearnGuitar')}
-									class="input"
+						<Field label={t('tasks.plan.activity')} span={8} required>
+							<!-- Typed at rather than scrolled: "lr" finds "learn guitar", and
+							     a name no activity has is a new one — see `activityText`. -->
+							<input type="hidden" name="activityId" value={activityChoice} />
+							<input type="hidden" name="newActivityName" value={newActivityName} />
+							<div class="relative">
+								<PickOne
+									name="activityText"
+									id="activity-text"
+									openOnFocus={false}
+									free
 									required
+									bind:value={activityText}
+									ariaLabel={t('tasks.plan.activity')}
+									placeholder={t('tasks.plan.eGLearnGuitar')}
+									options={data.activities.map((act: { id: number; name: string }) => ({
+										value: act.name,
+										label: act.name
+									}))}
 								/>
-							</Field>
-							<Field label={t('tasks.plan.itsCategory')} span={4} required>
+								<!-- Inside the field's far end, so it costs the form no line. -->
+								{#if activityChoice === NEW_ACTIVITY && newActivityName}
+									<span
+										class="pill pointer-events-none absolute top-1/2 right-8 z-20 -translate-y-1/2"
+										style="--pill: var(--section-accent)"
+										data-testid="new-activity">{t('tasks.plan.newPill')}</span
+									>
+								{/if}
+							</div>
+						</Field>
+						<!--
+							Its category, asked only of a new one — drawn and hidden for an
+							existing one, so typing past a match moves nothing on the form.
+						-->
+						<Field label={t('tasks.plan.itsCategory')} span={4} required>
+							<div class:invisible={activityChoice !== NEW_ACTIVITY}>
 								<select
 									name="newActivityCategoryId"
-									required
+									required={activityChoice === NEW_ACTIVITY}
+									disabled={activityChoice !== NEW_ACTIVITY}
 									class="select"
 									bind:value={newActivityCategoryId}
+									aria-label={t('tasks.plan.itsCategory')}
 								>
 									{#each data.categories as cat (cat.id)}
 										<option value={cat.id}>{cat.name}</option>
 									{/each}
 								</select>
-							</Field>
-						</FormGrid>
-					</div>
-				{/if}
+							</div>
+						</Field>
+					{/if}
+				</FormGrid>
 
 				<FormGrid>
 					<Field label={t('tasks.plan.mode')} span={12} required>
@@ -4497,7 +4612,11 @@
 							gym" — said once, applying to every occurrence of it. Each
 							occurrence gets its own nudge as it appears.
 						-->
-						<RemindLead bind:value={remindLead} hint="tasks.plan.minutesBeforeItStartsEvery" />
+						<RemindLead
+							bind:value={remindLead}
+							bind:more={moreLeads}
+							hint="tasks.plan.minutesBeforeItStartsEvery"
+						/>
 					</FormGrid>
 
 					<MoreOptions label={t('tasks.plan.urgencyEaseInterest')} count={ratingsSet}>
@@ -4682,7 +4801,7 @@
 									title={t('tasks.plan.endsTheRepeat')}
 									onclick={() => (confirmingBackToTodo = true)}
 								>
-									{t('tasks.plan.backToToDo')}
+									<Icon name="checklist" />{t('tasks.plan.backToToDo')}
 								</button>
 							{:else if editingKind === 'slot'}
 								<button
@@ -4702,7 +4821,7 @@
 								>
 							{:else}
 								<button type="submit" class="btn btn-sm" title={t('tasks.plan.takeItOffTheDay')}>
-									{t('tasks.plan.backToToDo')}
+									<Icon name="checklist" />{t('tasks.plan.backToToDo')}
 								</button>
 							{/if}
 						</form>
@@ -4746,7 +4865,15 @@
 		</div>
 
 		{#snippet footer()}
-			<button type="button" class="btn" onclick={closeForm}>{t('ui.cancel')}</button>
+			<button
+				type="button"
+				class="btn"
+				onclick={() => {
+					blockDraft = null;
+					draftable = false;
+					closeForm();
+				}}>{t('ui.cancel')}</button
+			>
 			<button type="submit" form="block-form" class="btn btn-primary">
 				{editingKind ? t('tasks.plan.saveBlock') : t('ui.add')}
 			</button>

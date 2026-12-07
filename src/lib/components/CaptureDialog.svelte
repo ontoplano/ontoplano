@@ -80,13 +80,42 @@
 		const text = said.trim().replace(/\s+/g, ' ');
 		return text.length > QUOTED ? `${text.slice(0, QUOTED).trimEnd()}…` : text;
 	}
+
+	/** The notebook the form starts in, as the form found it among the choices. */
+	let startsIn = $state<{ id: number; title: string; pictureId: number | null } | null>(null);
 </script>
+
+<!--
+	"New task @ [picture] Kitchen": where it will land, when the wheel or the
+	page has already chosen a notebook. In the capture's own colour, so it is
+	noticed before the save rather than after.
+-->
+{#snippet filedIn()}
+	{#if startsIn && capture}
+		<span class="flex min-w-0 items-center gap-1.5 text-sm text-gray-500">
+			<span aria-hidden="true">@</span>
+			<span
+				class="pill-soft capture-notebook"
+				style="--pill: {capture.color}"
+				title={t('capture.filedIn', { notebook: startsIn.title })}
+			>
+				{#if startsIn.pictureId}
+					<img src="/media/{startsIn.pictureId}" alt="" class="size-4 shrink-0 object-cover" />
+				{:else}
+					<Icon name="notebook" />
+				{/if}
+				<span class="truncate">{startsIn.title}</span>
+			</span>
+		</span>
+	{/if}
+{/snippet}
 
 <Modal
 	open={capture !== null}
 	{onclose}
-	title={capture ? t('capture.newThing', { thing: t(capture.label).toLowerCase() }) : ''}
+	title={capture ? t(capture.title) : ''}
 	{error}
+	titleAfter={startsIn && capture ? filedIn : undefined}
 >
 	{#if capture}
 		{@const which = capture}
@@ -175,7 +204,7 @@
 				};
 			}}
 		>
-			<CaptureForm capture={which} {notebookId} />
+			<CaptureForm capture={which} {notebookId} bind:startsIn />
 		</form>
 	{/if}
 
@@ -187,3 +216,16 @@
 		</button>
 	{/snippet}
 </Modal>
+
+<style>
+	.capture-notebook {
+		display: inline-flex;
+		align-items: center;
+		min-width: 0;
+		white-space: nowrap;
+		gap: 0.375rem;
+		padding: 0.0625rem 0.375rem 0.0625rem 0.125rem;
+		font-size: 0.75rem;
+		font-weight: 500;
+	}
+</style>

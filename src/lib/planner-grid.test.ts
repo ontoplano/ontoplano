@@ -204,3 +204,28 @@ describe('a tap on the grid', () => {
 		expect(snapTimeDown('00:30', GRID_TAP_DURATION)).toBe('00:00');
 	});
 });
+
+describe('a task put on a day without a time', () => {
+	test('sits in that day’s all-day row, and opens the task', async () => {
+		const { buildTaskDayEvents } = await import('./planner-grid');
+		const [open, done] = buildTaskDayEvents([
+			{
+				id: 7,
+				title: 'post the letter',
+				scheduledDate: '2026-09-03',
+				done: false,
+				color: '#0f766e'
+			},
+			{ id: 8, title: 'ring the bank', scheduledDate: '2026-09-04', done: true, color: null }
+		]);
+		expect(open).toMatchObject({
+			id: 'task:7',
+			allDay: true,
+			title: 'post the letter',
+			textColor: '#0f766e',
+			extendedProps: { kind: 'task', refId: 7 }
+		});
+		expect((open.start as Date).getDate()).toBe(3);
+		expect(done.classNames).toContain('og-event--bill-paid');
+	});
+});

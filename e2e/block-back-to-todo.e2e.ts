@@ -26,7 +26,7 @@ test('a repeating block goes back to the to-do list, after one confirmation', as
 	await expect(block).toBeVisible({ timeout: 30_000 });
 
 	await block.click();
-	await page.getByRole('button', { name: 'Back to tasks' }).click();
+	await page.getByRole('button', { name: 'Make it a plain task' }).click();
 	const end = page.getByRole('button', { name: 'End the repeat' });
 	await expect(end).toBeVisible();
 	await page.waitForTimeout(500);
