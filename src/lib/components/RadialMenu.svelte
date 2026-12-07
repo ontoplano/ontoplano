@@ -1082,27 +1082,20 @@
 	 * What is in the room, under its name.
 	 *
 	 * A hint rather than a heading, and never a control: the tab strip inside
-	 * the room is where those words are pressable. Small enough that the
-	 * longest room — Notebooks, six shelves — stays on one line, which is why
-	 * it is allowed to be wider than the wheel it labels; a second line would
-	 * move the name every time the pointer crossed a wedge.
+	 * the room is where those words are pressable. It wraps when the screen
+	 * is narrower than the room's shelves — on one line it ran off both sides
+	 * of a phone. The plate hangs from the top, so a second line grows it
+	 * downwards and the name above stays where it was.
 	 */
 	.pie-hud-tabs {
-		/*
-		 * Small enough that the longest room stays on one line — on a phone
-		 * too, where the line is what has to give.
-		 *
-		 * At this weight and tracking the words run about thirty-three times
-		 * the font size, and Notebooks is the longest of them at six shelves.
-		 * `2.2vw` is that ratio leaving room for the plate's own padding and
-		 * the gutter either side of it; the rem caps it, because beyond a
-		 * certain width this is a hint and not a heading.
-		 */
-		font-size: min(0.8125rem, 2.2vw);
+		font-size: 0.8125rem;
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		white-space: nowrap;
+		text-align: center;
+		text-wrap: balance;
+		max-width: 100%;
+		line-height: 1.5;
 		/* The same edge the name gets: a hint nobody can read is not a hint. */
 		text-shadow: var(--hud-edge);
 		opacity: 0.85;

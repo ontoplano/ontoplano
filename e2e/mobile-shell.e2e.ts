@@ -71,11 +71,21 @@ test('the phone bar carries home and the raised pie; nothing pulls to refresh', 
 	await expect(wedges.first()).toBeVisible();
 
 	const named: string[] = [];
+	const width = await layoutWidth(page);
 	for (let i = 0; i < (await wedges.count()); i += 1) {
 		await wedges.nth(i).hover();
 		named.push(
 			((await page.locator('[data-pie="rooms"] .pie-hud-name').textContent()) ?? '').trim()
 		);
+		// The shelves under the name wrap rather than running off the screen.
+		const tabs = await page.evaluate(() => {
+			const r = document.querySelector('[data-pie="rooms"] .pie-hud-tabs')?.getBoundingClientRect();
+			return r && { left: r.left, right: r.right };
+		});
+		if (tabs) {
+			expect(tabs.left, named.at(-1)).toBeGreaterThanOrEqual(0);
+			expect(tabs.right, named.at(-1)).toBeLessThanOrEqual(width);
+		}
 	}
 	expect(named).toContain('Calendar');
 	expect(named, 'Home is a button in the bar, not a wedge').not.toContain('Home');
