@@ -52,7 +52,7 @@ async function countIn(page: Page, url: string, label: string): Promise<number> 
 	await visit(page, url);
 	await expect(page.locator('.ec-main')).toBeVisible();
 	await page.waitForTimeout(400);
-	return page.getByText(label, { exact: true }).count();
+	return page.locator('.ec-main').getByText(label, { exact: true }).count();
 }
 
 test('a block that comes back every two days lands on every second day', async ({ page }) => {
@@ -322,13 +322,12 @@ test('dragging a block on some days keeps every one of them', async ({ page }) =
 	const box = (await block.boundingBox())!;
 	const x = box.x + box.width / 2;
 	const y = box.y + Math.min(20, box.height / 2);
+	// A mouse drag is a move, asked nothing.
+	const saved = page.waitForResponse((r) => r.url().includes('?/update') && r.ok());
 	await page.mouse.move(x, y);
 	await page.mouse.down();
 	await page.mouse.move(x, y + 80, { steps: 12 });
 	await page.mouse.up();
-	const choice = page.getByRole('dialog', { name: 'Place task block' });
-	const saved = page.waitForResponse((r) => r.url().includes('?/update') && r.ok());
-	await choice.getByRole('button', { name: 'Move here' }).click();
 	await saved;
 
 	// Read again from the server, not from what the grid still had drawn.

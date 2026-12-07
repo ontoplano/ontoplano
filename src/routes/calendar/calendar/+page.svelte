@@ -77,6 +77,7 @@
 	import { say } from '$lib/said.svelte';
 	import { notify } from '$lib/notify.svelte';
 	import { swallowGhostClick } from '$lib/ghost-click';
+	import { isTouch } from '$lib/breakpoints';
 	import type { PlainKey } from '$lib/i18n/keys';
 
 	const t = useT();
@@ -2704,8 +2705,20 @@
 			return;
 		}
 
+		// A mouse has Ctrl for a copy, so a plain drag is a move and nothing is
+		// asked. A finger has no modifier to hold, so it is asked which.
+		if (!draggedByFinger(info.jsEvent)) {
+			await handleEventPersist(info);
+			return;
+		}
 		pendingDrop = info;
 		showDropChoice = true;
+	}
+
+	/** Whether a drag was made by touch: the event says so, or the device does. */
+	function draggedByFinger(e: DragInfo['jsEvent']): boolean {
+		const kind = (e as { pointerType?: string } | undefined)?.pointerType;
+		return kind ? kind === 'touch' : isTouch();
 	}
 
 	/**

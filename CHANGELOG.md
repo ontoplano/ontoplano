@@ -20,6 +20,7 @@ releases mattered.
 
 ## 0.186.15 — 2026-12-07
 
+- Dragging a block with the mouse moves it, without asking; Ctrl-drag copies it. Only a drag with a finger, which has no Ctrl, still asks whether to move or copy.
 - A half-hour block at the calendar's smallest zoom keeps its name, in smaller type, instead of becoming a bare bar.
 - A new block's preview on the calendar shows the name of an activity being made in the same form, in its category's colour, rather than the block's notes.
 
