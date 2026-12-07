@@ -48,7 +48,13 @@ import {
 	updateExceptional,
 	updateSlot
 } from '$lib/services/slots';
-import { demoteToTodo, listForDate, listUnscheduled, promoteTodo } from '$lib/services/todos';
+import {
+	demoteToTodo,
+	listForDate,
+	listTodos,
+	listUnscheduled,
+	promoteTodo
+} from '$lib/services/todos';
 import { todoHandlers } from '$lib/services/todo-actions';
 import { listInstances, setStatusOn } from '$lib/services/instances';
 import { addDays, startOfWeek } from '$lib/services/week-generator';
@@ -373,6 +379,23 @@ export const load = async ({ locals, url, cookies }: IsolatedEvent) => {
 		 * one marks the bill paid for its period.
 		 */
 		billsDue: billsDueBetween(ctx, localDay(from), localDay(to)),
+		// Tasks given a day and no time, drawn in the all-day row of their day.
+		datedTodos: listTodos(ctx)
+			.filter(
+				(todo) =>
+					todo.scheduledDate !== null &&
+					todo.scheduledDate >= localDay(from) &&
+					todo.scheduledDate < localDay(to) &&
+					!todo.archivedAt &&
+					todo.status !== 'skipped'
+			)
+			.map((todo) => ({
+				id: todo.id,
+				title: todo.title,
+				scheduledDate: todo.scheduledDate!,
+				done: todo.status === 'done',
+				color: todo.categoryColor ?? null
+			})),
 		/*
 		 * The reminders that ring in this window, where they ring.
 		 *

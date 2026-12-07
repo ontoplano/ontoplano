@@ -99,6 +99,7 @@
 		buildExceptionalEvents,
 		buildSubscribedEvents,
 		buildBillEvents,
+		buildTaskDayEvents,
 		buildReminderEvents,
 		placementFromDates,
 		decodeEventId,
@@ -2265,6 +2266,7 @@
 		// because they are not ours to move.
 		...buildSubscribedEvents(data.subscribed),
 		...buildBillEvents(data.billsDue, SECTION_COLORS.finance),
+		...buildTaskDayEvents(data.datedTodos ?? []),
 		...buildReminderEvents(data.reminders, SECTION_COLORS.planner),
 		...previewEvents
 	]);
@@ -2339,7 +2341,7 @@
 						notebook: String(props.notebookTitle ?? ''),
 						inactive: (e.classNames ?? []).includes('og-event--inactive'),
 						mark: block ? markOf(kind, refId, day.date) : null,
-						opens: block || kind === 'bill' || kind === 'reminder',
+						opens: block || kind === 'bill' || kind === 'reminder' || kind === 'task',
 						event: { id: e.id as string, start, extendedProps: props }
 					};
 				});
@@ -2514,6 +2516,13 @@
 		}
 		if (props.kind === 'bill') {
 			void payBillFromGrid(Number(props.billId), String(props.period), Boolean(props.paid));
+			return;
+		}
+		// A task on a day opens in its own room's editor.
+		if (props.kind === 'task') {
+			const where = linkTo({ kind: 'todo', id: Number(props.refId) });
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			if (where) void goto(where);
 			return;
 		}
 		// Changed where its sound is chosen, which this page knows nothing about.
