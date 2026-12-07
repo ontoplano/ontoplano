@@ -107,6 +107,7 @@
 		fallsOn,
 		describeGridEvent,
 		eventFitsText,
+		eventFitsSmallText,
 		GRID_ZOOM_LEVELS,
 		GRID_DEFAULT_ZOOM_INDEX,
 		GRID_DAYS_DESKTOP,
@@ -1568,7 +1569,10 @@
 		 * is this page's state, and computed from the duration rather than
 		 * measured because at mount the element has not been laid out yet.
 		 */
-		info.el.classList.toggle('og-event--tiny', !eventFitsText(info.event, slotHeight));
+		const fits = eventFitsText(info.event, slotHeight);
+		const fitsSmall = eventFitsSmallText(info.event, slotHeight);
+		info.el.classList.toggle('og-event--tiny', !fitsSmall);
+		info.el.classList.toggle('og-event--small', fitsSmall && !fits);
 		// Re-applied here as well as in the effect below, because a block that
 		// mounts after a selection was made would otherwise miss it.
 		info.el.classList.toggle('og-selected', selectedEventIds.has(String(info.event.id)));

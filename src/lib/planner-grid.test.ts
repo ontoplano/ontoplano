@@ -2,7 +2,10 @@ import { describe, expect, test } from 'vitest';
 import {
 	baseGridOptions,
 	blockName,
+	eventFitsSmallText,
+	eventFitsText,
 	GRID_TAP_DURATION,
+	GRID_ZOOM_LEVELS,
 	hourToTime,
 	snapTimeDown,
 	windowForEvents
@@ -227,5 +230,23 @@ describe('a task put on a day without a time', () => {
 		});
 		expect((open.start as Date).getDate()).toBe(3);
 		expect(done.classNames).toContain('og-event--bill-paid');
+	});
+});
+
+/** A half hour at the tightest zoom is too short for the name's own size, not for a name. */
+describe('how much a short block says', () => {
+	const tightest = GRID_ZOOM_LEVELS[0];
+	const block = (minutes: number) => ({
+		start: new Date(2026, 8, 3, 8, 0),
+		end: new Date(2026, 8, 3, 8, minutes)
+	});
+
+	test('a half hour keeps its name, in the smaller type', () => {
+		expect(eventFitsText(block(30), tightest)).toBe(false);
+		expect(eventFitsSmallText(block(30), tightest)).toBe(true);
+	});
+
+	test('a quarter hour is a bar', () => {
+		expect(eventFitsSmallText(block(15), tightest)).toBe(false);
 	});
 });

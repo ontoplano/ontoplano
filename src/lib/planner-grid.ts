@@ -89,6 +89,9 @@ export const GRID_DEFAULT_ZOOM_INDEX = 1;
 // Below this rendered height a block can't fit a legible line of text, so the title is
 // dropped and the block reads as a plain colour bar (hover or zoom in for the details).
 export const GRID_MIN_TEXT_PX = 18;
+// …but down to this one the name still fits in smaller type, which is what a
+// half-hour block at the tightest zoom is: a name in small letters beats a bar.
+export const GRID_MIN_SMALL_TEXT_PX = 12;
 
 /**
  * How tall a block has to be before it says *when* as well as *what*.
@@ -524,6 +527,11 @@ export function eventFitsText(event: GridEventLike, slotHeight: number): boolean
 	return eventHeightPx(event, slotHeight) >= GRID_MIN_TEXT_PX;
 }
 
+/** …or tall enough for it in the smaller type, at least. */
+export function eventFitsSmallText(event: GridEventLike, slotHeight: number): boolean {
+	return eventHeightPx(event, slotHeight) >= GRID_MIN_SMALL_TEXT_PX;
+}
+
 /** …and tall enough for the time on a second line under it. */
 export function eventFitsTime(event: GridEventLike, slotHeight: number): boolean {
 	return eventHeightPx(event, slotHeight) >= GRID_MIN_TIME_PX;
@@ -860,10 +868,11 @@ export function baseGridOptions(
 					if (isReminder(info)) return reminderHtml(info);
 					if (info.event.allDay) return info.event.title;
 					const mark = markHtml(info as { event: GridEventLike });
-					if (!eventFitsText(info.event, slotHeight)) {
-						return mark ? { html: mark } : '';
-					}
 					const title = escapeHtml(String(info.event.title ?? ''));
+					if (!eventFitsText(info.event, slotHeight)) {
+						if (!eventFitsSmallText(info.event, slotHeight)) return mark ? { html: mark } : '';
+						return { html: `<span class="ec-event-title">${title}</span>${mark}` };
+					}
 					if (!eventFitsTime(info.event, slotHeight)) {
 						// The plain string when there is nothing to add to it: that is
 						// what the calendar draws with the least ceremony.

@@ -6089,6 +6089,22 @@ html .ec .ec-event.og-event--tiny {
 }
 
 /*
+ * Too short for the name at its size, tall enough for it smaller: one line of
+ * small type, the padding given up for it, cut with an ellipsis.
+ */
+html .ec .ec-event.og-event--small {
+	padding-block: 0;
+	font-size: 0.625rem;
+	line-height: 1.1;
+}
+
+html .ec .ec-event.og-event--small .ec-event-title {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/*
  * A block that is not happening: the colour goes, the outline stays.
  *
  * Skipped and inactive blocks were the same fill at a lower opacity, which on a
