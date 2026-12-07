@@ -3558,7 +3558,7 @@
 	"remove_reminder_rule": {
 		"scope": "schedule:write",
 		"writes": true,
-		"destroys": false,
+		"destroys": true,
 		"params": {
 			"id": {
 				"type": "integer",

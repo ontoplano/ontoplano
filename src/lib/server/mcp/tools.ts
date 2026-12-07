@@ -4590,6 +4590,7 @@ export const TOOLS: Tool[] = [
 			'Take back a rule `add_reminder_rule` made, by its id from `reminder_rules`. The reminders it put on blocks ahead go too, unless another rule asks for the same minute.',
 		scope: 'schedule:write',
 		writes: true,
+		destroys: true,
 		// A rule's id; not yours and not there are the same answer.
 		opaque: ['id'],
 		input: object({ id: { type: 'integer', description: 'The rule’s id.' } }, ['id']),

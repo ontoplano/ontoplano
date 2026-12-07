@@ -2856,6 +2856,10 @@
 		"one": "{count} recordatorio",
 		"other": "{count} recordatorios"
 	},
+	"notify.noun.reminderRule": {
+		"one": "{count} recordatorio fijo",
+		"other": "{count} recordatorios fijos"
+	},
 	"notify.noun.repeatingBlock": {
 		"one": "{count} bloque de tarea repetido",
 		"other": "{count} bloques de tarea repetidos"

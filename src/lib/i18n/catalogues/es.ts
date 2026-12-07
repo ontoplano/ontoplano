@@ -3039,6 +3039,10 @@ export const messages: Catalogue = {
 	'notify.noun.recipe': { one: '{count} receta', other: '{count} recetas' },
 	'notify.noun.recording': { one: '{count} grabación', other: '{count} grabaciones' },
 	'notify.noun.reminder': { one: '{count} recordatorio', other: '{count} recordatorios' },
+	'notify.noun.reminderRule': {
+		one: '{count} recordatorio fijo',
+		other: '{count} recordatorios fijos'
+	},
 	'notify.noun.repeatingBlock': {
 		one: '{count} bloque de tarea repetido',
 		other: '{count} bloques de tarea repetidos'

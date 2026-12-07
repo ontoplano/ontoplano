@@ -242,6 +242,7 @@ export const NOUN_KEYS = new Set([
 	'recipe',
 	'recording',
 	'reminder',
+	'reminderRule',
 	'repeatingBlock',
 	'reviewNote',
 	'sortRule',

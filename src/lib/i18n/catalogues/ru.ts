@@ -3389,6 +3389,12 @@ export const messages: Catalogue = {
 		many: '{count} напоминаний',
 		other: '{count} напоминания'
 	},
+	'notify.noun.reminderRule': {
+		one: '{count} постоянное напоминание',
+		few: '{count} постоянных напоминания',
+		many: '{count} постоянных напоминаний',
+		other: '{count} постоянного напоминания'
+	},
 	'notify.noun.repeatingBlock': {
 		one: '{count} повторяющийся блок задачи',
 		few: '{count} повторяющихся блока задачи',

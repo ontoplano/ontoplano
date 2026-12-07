@@ -2938,6 +2938,10 @@ export const messages: Catalogue = {
 	'notify.noun.recipe': { one: '{count} recipe', other: '{count} recipes' },
 	'notify.noun.recording': { one: '{count} recording', other: '{count} recordings' },
 	'notify.noun.reminder': { one: '{count} reminder', other: '{count} reminders' },
+	'notify.noun.reminderRule': {
+		one: '{count} standing reminder',
+		other: '{count} standing reminders'
+	},
 	'notify.noun.repeatingBlock': {
 		one: '{count} repeating task block',
 		other: '{count} repeating task blocks'

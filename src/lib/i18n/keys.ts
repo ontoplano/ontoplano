@@ -2583,6 +2583,7 @@ export type MessageKey =
 	| 'notify.noun.recipe'
 	| 'notify.noun.recording'
 	| 'notify.noun.reminder'
+	| 'notify.noun.reminderRule'
 	| 'notify.noun.repeatingBlock'
 	| 'notify.noun.reviewNote'
 	| 'notify.noun.sortRule'
@@ -5114,6 +5115,7 @@ export interface MessageValuesFor {
 	'notify.noun.recipe': { count: number };
 	'notify.noun.recording': { count: number };
 	'notify.noun.reminder': { count: number };
+	'notify.noun.reminderRule': { count: number };
 	'notify.noun.repeatingBlock': { count: number };
 	'notify.noun.reviewNote': { count: number };
 	'notify.noun.sortRule': { count: number };

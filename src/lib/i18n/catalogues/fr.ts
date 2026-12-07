@@ -3305,6 +3305,11 @@ export const messages: Catalogue = {
 		many: '{count} rappels',
 		other: '{count} rappels'
 	},
+	'notify.noun.reminderRule': {
+		one: '{count} rappel permanent',
+		many: '{count} rappels permanents',
+		other: '{count} rappels permanents'
+	},
 	'notify.noun.repeatingBlock': {
 		one: '{count} bloc de tâche répété',
 		many: '{count} blocs de tâche répétés',

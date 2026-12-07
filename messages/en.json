@@ -2856,6 +2856,10 @@
 		"one": "{count} reminder",
 		"other": "{count} reminders"
 	},
+	"notify.noun.reminderRule": {
+		"one": "{count} standing reminder",
+		"other": "{count} standing reminders"
+	},
 	"notify.noun.repeatingBlock": {
 		"one": "{count} repeating task block",
 		"other": "{count} repeating task blocks"
