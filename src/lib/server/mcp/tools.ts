@@ -4591,6 +4591,9 @@ export const TOOLS: Tool[] = [
 		scope: 'schedule:write',
 		writes: true,
 		destroys: true,
+		// What is removed, so the answer can carry it.
+		subject: (ctx, args) =>
+			listReminderRules(ctx).find((rule) => rule.id === Number(args.id)) ?? null,
 		// A rule's id; not yours and not there are the same answer.
 		opaque: ['id'],
 		input: object({ id: { type: 'integer', description: 'The rule’s id.' } }, ['id']),
