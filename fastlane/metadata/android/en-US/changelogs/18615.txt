@@ -1,0 +1,8 @@
+• A task can be given an hour on its day
+• The task form has the day, an hour and a duration side by side, in place of the "task block" box
+• Changing a task's day in its editor is saved
+• The buttons in a list's filter strip are filled tiles instead of thin outlines
+• Activities can be ordered by name, by when they were added or by when they were last edited, either way round
+• Dragging a block with the mouse moves it, without asking
+
+Tell me what breaks: github.com/ontoplano/ontoplano/issues
