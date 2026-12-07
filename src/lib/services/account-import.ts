@@ -52,7 +52,14 @@ import { getTableConfig } from 'drizzle-orm/sqlite-core';
 import { and, eq } from 'drizzle-orm';
 
 import { db } from '$lib/db/index.js';
-import { financeTransactions } from '$lib/db/schema.js';
+import {
+	activities,
+	categories,
+	exceptionalTasks,
+	financeTransactions,
+	recurringTasks,
+	tags
+} from '$lib/db/schema.js';
 import { record as audit } from '$lib/services/audit.js';
 import { ValidationError } from '$lib/services/errors.js';
 import { sha256Hex } from '$lib/services/digest.js';
@@ -62,14 +69,16 @@ import { sniffAudio } from '$lib/services/audio.js';
 import { RINGTONE_TYPES } from '$lib/services/ringtones.js';
 import { splitLegacyTitle } from '$lib/notebook-path.js';
 
-/** Which table a reminder rule's `target_id` is a row of, by its kind. */
-const RULE_TARGET_TABLES: Record<string, string> = {
-	activity: 'activities',
-	category: 'categories',
-	tag: 'tags',
-	slot: 'recurring_tasks',
-	oneoff: 'exceptional_tasks'
-};
+/** Which table a reminder rule's `target_id` is a row of, by its kind — by its SQL name, as `remap` keys them. */
+const RULE_TARGET_TABLES: Record<string, string> = Object.fromEntries(
+	Object.entries({
+		activity: activities,
+		category: categories,
+		tag: tags,
+		slot: recurringTasks,
+		oneoff: exceptionalTasks
+	}).map(([kind, table]) => [kind, getTableConfig(table).name])
+);
 
 /**
  * Base64 back into bytes, in either world.
