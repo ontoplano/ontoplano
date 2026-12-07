@@ -12,6 +12,12 @@
 	 * `actions` is the corner for a verb about the whole group — Save for a
 	 * group whose fields are submitted together, "Sign out everywhere" over the
 	 * list of sessions. A verb about one setting belongs on that setting's row.
+	 *
+	 * The band is one line and stays one. It used to wrap, so on a phone the
+	 * actions fell onto a line of their own — and a group whose action is
+	 * reserved but invisible (Back to the defaults, before anything changed)
+	 * spent a whole empty band on it. A long verb in here hides its word below
+	 * `sm` and keeps its icon, with the word as its label.
 	 */
 	import type { Snippet } from 'svelte';
 
@@ -33,17 +39,18 @@
 </script>
 
 <section class="setting-section" id={id || undefined} data-tour={dataTour || undefined}>
-	<header
-		class="section-tint card-header flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-gray-200"
-	>
-		<div class="min-w-0 flex-[1_1_12rem]">
-			<h2 class="eyebrow flex min-h-4 items-center text-gray-600">{title}</h2>
-			{#if description}
-				<p class="mt-1.5 max-w-2xl text-sm whitespace-pre-line text-gray-500">{description}</p>
+	<header class="section-tint card-header border-b border-gray-200">
+		<div class="flex items-start justify-between gap-4">
+			<h2 class="eyebrow flex min-h-4 min-w-0 flex-1 items-center text-gray-600">{title}</h2>
+			{#if actions}
+				<div class="-my-1 flex shrink-0 items-center gap-2 whitespace-nowrap">
+					{@render actions()}
+				</div>
 			{/if}
 		</div>
-		{#if actions}
-			<div class="ml-auto flex flex-wrap items-center gap-2">{@render actions()}</div>
+		<!-- Under the line rather than beside the actions, so it has the width. -->
+		{#if description}
+			<p class="mt-1.5 max-w-2xl text-sm whitespace-pre-line text-gray-500">{description}</p>
 		{/if}
 	</header>
 	<div class="divide-y divide-gray-200">

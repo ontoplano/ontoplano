@@ -4045,10 +4045,12 @@ export const messages: Catalogue = {
 	'settings.menu.colourFor': 'The colour for {room}',
 	'settings.menu.follows': 'Follows {room}',
 	'settings.menu.followsShort': "· {room}'s colour",
+	'settings.menu.moreInTheDocs': 'More in the docs',
 	'settings.menu.moveDown': 'Move {what} down',
 	'settings.menu.moveUp': 'Move {what} up',
-	'settings.preferences.aRoomYouPut':
-		'. A room you put away leaves every menu and keeps everything in it — its pages still open from a link.',
+	'settings.menu.wheelPicture':
+		'The wheel: the first room at the bottom right, the rest anti-clockwise',
+	'settings.menu.wheelShort': "This order is the bar's and the wheel's.",
 	'settings.preferences.androidSaidNoAndWill': 'Android said no, and will not ask again.',
 	'settings.preferences.another': 'Another…',
 	'settings.preferences.appearance': 'Appearance',
@@ -4069,7 +4071,6 @@ export const messages: Catalogue = {
 	'settings.preferences.firstDayOfWeek': 'First day of week',
 	'settings.preferences.generateTasksOn': 'Generate tasks on',
 	'settings.preferences.hide': 'Hide',
-	'settings.preferences.howTheWheelIsLaid': 'How the wheel is laid out',
 	'settings.preferences.import': 'Import',
 	'settings.preferences.isNotACurrency': '{toUpperCase} is not a currency code this browser knows.',
 	'settings.preferences.itsCode': 'Its code',
@@ -4099,8 +4100,6 @@ export const messages: Catalogue = {
 		'Booked — it arrives in a few seconds, lock the phone if you want to see it land outside.',
 	'settings.preferences.phoneTestRefused':
 		'Android would not take it. Check the app is allowed notifications in the phone settings.',
-	'settings.preferences.pickDarkColoursTheLabels':
-		'Pick dark colours: the labels on the wheel are white. The planner is always on.',
 	'settings.preferences.plannerHours': 'Planner hours',
 	'settings.preferences.plannerHoursSaved': 'Planner hours saved.',
 	'settings.preferences.plansAreWorthlessButPlanning':
@@ -4132,8 +4131,6 @@ export const messages: Catalogue = {
 		other: 'Sent to {count} devices. If nothing appeared, the browser is holding it back.'
 	},
 	'settings.preferences.theMenu': 'The menu',
-	'settings.preferences.theRoomsInTheOrder':
-		'The rooms, in the order they appear — along the bar, and round the wheel. First in the list is first along the bar and first under your thumb: the wheel starts at the bottom right and goes anti-clockwise.',
 	'settings.preferences.theShapeOfThingsApart': 'The shape of things, apart from light and dark.',
 	'settings.preferences.theStretchOfTheDay':
 		'The stretch of the day the day and week grids show. Anything outside it is still there — it just is not drawn.',

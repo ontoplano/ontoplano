@@ -4498,10 +4498,12 @@ export const messages: Catalogue = {
 	'settings.menu.colourFor': 'La couleur pour {room}',
 	'settings.menu.follows': 'Suit {room}',
 	'settings.menu.followsShort': '· couleur de {room}',
+	'settings.menu.moreInTheDocs': 'Plus dans la documentation',
 	'settings.menu.moveDown': 'Descendre {what}',
 	'settings.menu.moveUp': 'Monter {what}',
-	'settings.preferences.aRoomYouPut':
-		". Une pièce que vous rangez quitte tous les menus et garde tout ce qu'elle contient — ses pages s'ouvrent toujours depuis un lien.",
+	'settings.menu.wheelPicture':
+		'La roue : la première pièce en bas à droite, les autres dans le sens antihoraire',
+	'settings.menu.wheelShort': 'Cet ordre est celui de la barre et de la roue.',
 	'settings.preferences.androidSaidNoAndWill': 'Android a refusé, et ne redemandera pas.',
 	'settings.preferences.another': 'Autre…',
 	'settings.preferences.appearance': 'Apparence',
@@ -4523,7 +4525,6 @@ export const messages: Catalogue = {
 	'settings.preferences.firstDayOfWeek': 'Premier jour de la semaine',
 	'settings.preferences.generateTasksOn': 'Générer les tâches le',
 	'settings.preferences.hide': 'Masquer',
-	'settings.preferences.howTheWheelIsLaid': 'Comment la roue est organisée',
 	'settings.preferences.import': 'Importer',
 	'settings.preferences.isNotACurrency':
 		"{toUpperCase} n'est pas un code de devise que ce navigateur connaît.",
@@ -4554,8 +4555,6 @@ export const messages: Catalogue = {
 		"Réservé — ça arrive en quelques secondes, verrouillez le téléphone si vous voulez le voir arriver de l'extérieur.",
 	'settings.preferences.phoneTestRefused':
 		"Android n'a pas voulu l'accepter. Vérifiez que l'application est autorisée à envoyer des notifications dans les paramètres du téléphone.",
-	'settings.preferences.pickDarkColoursTheLabels':
-		'Choisissez des couleurs sombres : les étiquettes sur la roue sont blanches. Le planificateur est toujours activé.',
 	'settings.preferences.plannerHours': 'Heures du planificateur',
 	'settings.preferences.plannerHoursSaved': 'Heures du planificateur enregistrées.',
 	'settings.preferences.plansAreWorthlessButPlanning':
@@ -4588,8 +4587,6 @@ export const messages: Catalogue = {
 		other: "Envoyé à {count} appareils. Si rien n'est apparu, le navigateur le retient."
 	},
 	'settings.preferences.theMenu': 'Le menu',
-	'settings.preferences.theRoomsInTheOrder':
-		"Les sections, dans l'ordre où elles apparaissent — le long de la barre et autour de la roue. La première de la liste est la première sur la barre et la première sous votre pouce : la roue commence en bas à droite et tourne dans le sens antihoraire.",
 	'settings.preferences.theShapeOfThingsApart':
 		"L'apparence des choses, en dehors du clair et du sombre.",
 	'settings.preferences.theStretchOfTheDay':

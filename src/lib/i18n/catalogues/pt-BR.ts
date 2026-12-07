@@ -4143,10 +4143,12 @@ export const messages: Catalogue = {
 	'settings.menu.colourFor': 'A cor de {room}',
 	'settings.menu.follows': 'Segue {room}',
 	'settings.menu.followsShort': '· a cor de {room}',
+	'settings.menu.moreInTheDocs': 'Mais na documentação',
 	'settings.menu.moveDown': 'Mover {what} para baixo',
 	'settings.menu.moveUp': 'Mover {what} para cima',
-	'settings.preferences.aRoomYouPut':
-		'. Uma seção que você guarda sai de todos os menus e mantém tudo o que tem dentro — as páginas dela ainda abrem a partir de um link.',
+	'settings.menu.wheelPicture':
+		'A roda: a primeira seção embaixo à direita, as outras em sentido anti-horário',
+	'settings.menu.wheelShort': 'Esta ordem é a da barra e a da roda.',
 	'settings.preferences.androidSaidNoAndWill': 'O Android recusou, e não vai perguntar de novo.',
 	'settings.preferences.another': 'Outro…',
 	'settings.preferences.appearance': 'Aparência',
@@ -4168,7 +4170,6 @@ export const messages: Catalogue = {
 	'settings.preferences.firstDayOfWeek': 'Primeiro dia da semana',
 	'settings.preferences.generateTasksOn': 'Gerar tarefas em',
 	'settings.preferences.hide': 'Ocultar',
-	'settings.preferences.howTheWheelIsLaid': 'Como a roda é organizada',
 	'settings.preferences.import': 'Importar',
 	'settings.preferences.isNotACurrency':
 		'{toUpperCase} não é um código de moeda que este navegador reconhece.',
@@ -4199,8 +4200,6 @@ export const messages: Catalogue = {
 		'Agendado — chega em alguns segundos; bloqueie o celular se quiser vê-lo chegar por fora.',
 	'settings.preferences.phoneTestRefused':
 		'O Android não aceitou. Verifique se o app tem permissão de notificações nas configurações do celular.',
-	'settings.preferences.pickDarkColoursTheLabels':
-		'Escolha cores escuras: os rótulos na roda são brancos. O planejador está sempre ativo.',
 	'settings.preferences.plannerHours': 'Horário do planejador',
 	'settings.preferences.plannerHoursSaved': 'Horário do planejador salvo.',
 	'settings.preferences.plansAreWorthlessButPlanning':
@@ -4232,8 +4231,6 @@ export const messages: Catalogue = {
 		other: 'Enviado para {count} dispositivos. Se nada apareceu, o navegador está segurando.'
 	},
 	'settings.preferences.theMenu': 'O menu',
-	'settings.preferences.theRoomsInTheOrder':
-		'As seções, na ordem em que aparecem — ao longo da barra e ao redor da roda. A primeira da lista fica primeiro na barra e primeiro debaixo do seu polegar: a roda começa embaixo à direita e gira em sentido anti-horário.',
 	'settings.preferences.theShapeOfThingsApart': 'A aparência das coisas, além de claro e escuro.',
 	'settings.preferences.theStretchOfTheDay':
 		'O intervalo do dia que as grades de dia e de semana mostram. Qualquer coisa fora dele continua lá — só não é desenhada.',

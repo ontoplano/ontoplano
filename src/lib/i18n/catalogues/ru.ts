@@ -4612,10 +4612,12 @@ export const messages: Catalogue = {
 	'settings.menu.colourFor': 'Цвет для «{room}»',
 	'settings.menu.follows': 'Как у «{room}»',
 	'settings.menu.followsShort': '· цвет «{room}»',
+	'settings.menu.moreInTheDocs': 'Подробнее в документации',
 	'settings.menu.moveDown': 'Переместить «{what}» вниз',
 	'settings.menu.moveUp': 'Переместить «{what}» вверх',
-	'settings.preferences.aRoomYouPut':
-		'. Убранная комната исчезает из всех меню, но всё в ней остаётся — её страницы всё равно открываются по ссылке.',
+	'settings.menu.wheelPicture':
+		'Колесо: первый раздел внизу справа, остальные против часовой стрелки',
+	'settings.menu.wheelShort': 'Этот порядок — и для панели, и для колеса.',
 	'settings.preferences.androidSaidNoAndWill': 'Android отказал и больше не спросит.',
 	'settings.preferences.another': 'Другое…',
 	'settings.preferences.appearance': 'Внешний вид',
@@ -4637,7 +4639,6 @@ export const messages: Catalogue = {
 	'settings.preferences.firstDayOfWeek': 'Первый день недели',
 	'settings.preferences.generateTasksOn': 'Создавать задачи по',
 	'settings.preferences.hide': 'Скрыть',
-	'settings.preferences.howTheWheelIsLaid': 'Как устроено колесо',
 	'settings.preferences.import': 'Импорт',
 	'settings.preferences.isNotACurrency': '{toUpperCase} — не код валюты, известный этому браузеру.',
 	'settings.preferences.itsCode': 'Его код',
@@ -4667,8 +4668,6 @@ export const messages: Catalogue = {
 		'Запланировано — придёт через несколько секунд, заблокируйте телефон, если хотите увидеть, как оно придёт снаружи.',
 	'settings.preferences.phoneTestRefused':
 		'Android не принял это. Проверьте, разрешены ли приложению уведомления в настройках телефона.',
-	'settings.preferences.pickDarkColoursTheLabels':
-		'Выбирайте тёмные цвета: подписи на колесе белые. Планировщик всегда включён.',
 	'settings.preferences.plannerHours': 'Часы планировщика',
 	'settings.preferences.plannerHoursSaved': 'Часы планировщика сохранены.',
 	'settings.preferences.plansAreWorthlessButPlanning':
@@ -4702,8 +4701,6 @@ export const messages: Catalogue = {
 		other: 'Отправлено на {count} устройства. Если ничего не появилось, браузер его задерживает.'
 	},
 	'settings.preferences.theMenu': 'Меню',
-	'settings.preferences.theRoomsInTheOrder':
-		'Разделы в том порядке, в котором они показываются — на панели и на колесе. Первый в списке — первый на панели и первый под большим пальцем: колесо начинается справа внизу и идёт против часовой стрелки.',
 	'settings.preferences.theShapeOfThingsApart': 'Форма вещей, помимо светлой и тёмной темы.',
 	'settings.preferences.theStretchOfTheDay':
 		'Промежуток дня, который показывают сетки дня и недели. Всё, что вне него, всё равно есть — просто не отображается.',
