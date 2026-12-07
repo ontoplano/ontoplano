@@ -32,6 +32,9 @@ releases mattered.
 - On a phone, the colour shelf that opens from a colour well takes the whole screen, with larger colours spaced apart, a back arrow, and Custom at the bottom under the thumb.
 - The name field in the colour shelf is a proper box with a shorter placeholder that fits, and the tick that keeps the name is a box of the same height and corners beside it.
 - In the playful style, search fields drawn as a single line no longer have that line curl up at both ends.
+- Adding a reminder on the reminders page no longer saves the next one in a different unit from the one on screen. A 270-minute reminder had been coming back as 270 hours.
+- A reminder can be set a fraction of a unit ahead — 4.5 hours — kept to the minute.
+- A reminder's lead reads in the units it is made of: 4 h 30 min rather than 4h 30, and 11 d 6 h rather than 270 h.
 
 ## 0.186.14 — 2026-12-07
 

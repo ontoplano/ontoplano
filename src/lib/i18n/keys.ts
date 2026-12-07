@@ -3961,8 +3961,8 @@ export type MessageKey =
 	| 'tasks.plan.label'
 	| 'tasks.plan.lastFetchFailed'
 	| 'tasks.plan.leadDays'
+	| 'tasks.plan.leadDaysShort'
 	| 'tasks.plan.leadHours'
-	| 'tasks.plan.leadHoursMinutes'
 	| 'tasks.plan.leadMinutes'
 	| 'tasks.plan.leaveFullScreen'
 	| 'tasks.plan.load'
@@ -5319,8 +5319,8 @@ export interface MessageValuesFor {
 	'tasks.plan.label': { label: string | number };
 	'tasks.plan.lastFetchFailed': { lastError: string | number };
 	'tasks.plan.leadDays': { count: number };
+	'tasks.plan.leadDaysShort': { count: number };
 	'tasks.plan.leadHours': { count: number };
-	'tasks.plan.leadHoursMinutes': { hours: string | number; minutes: string | number };
 	'tasks.plan.leadMinutes': { count: number };
 	'tasks.plan.markBlockAsDone': { title: string | number };
 	'tasks.plan.newBlockOn': { day: string | number };
