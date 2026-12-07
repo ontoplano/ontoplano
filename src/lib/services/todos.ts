@@ -7,6 +7,7 @@
  * dragging a card onto Today does — the same row acquires a day rather than
  * being copied into a second table, so nothing has to be kept in sync.
  */
+import { joinNotes, labelOf, splitLabel } from '$lib/block-label';
 import {
 	and,
 	asc,
@@ -721,7 +722,8 @@ export function promoteTodo(
 				durationMinutes: input.durationMinutes ?? 30,
 				mode: 'category',
 				categoryId,
-				label: todo.title,
+				// The notes too: the block's one box is where its writing is read.
+				label: labelOf(todo.title, todo.notes),
 				// Scheduling something must not quietly remove it from its subject.
 				notebookId: todo.notebookId,
 				urgency: todo.urgency,
@@ -742,7 +744,7 @@ export function promoteTodo(
 				status: input.status ?? todo.status,
 				// Notes are the one thing a block has nowhere to put, so they ride
 				// on the instance.
-				notes: todo.notes ?? ''
+				notes: ''
 			})
 			.run();
 		if (tagNames.length > 0) replaceBlockTags('exceptional', slot.id, tagNames, ctx.userId);
@@ -808,8 +810,8 @@ export function demoteToTodo(ctx: Ctx, slotId: number): { ok: true; todoId: numb
 
 	// A block need not be named — it can be "the health one at seven" — but a
 	// todo on a list with no title is a blank row nobody can act on.
-	const title =
-		slot.label?.trim() || activity?.name || workout?.title || category?.name || 'Untitled';
+	const written = splitLabel(slot.label);
+	const title = written.title || activity?.name || workout?.title || category?.name || 'Untitled';
 
 	const todoId = db.transaction((tx) => {
 		const row = tx
@@ -818,7 +820,7 @@ export function demoteToTodo(ctx: Ctx, slotId: number): { ok: true; todoId: numb
 				...stamps(ctx),
 				userId: ctx.userId,
 				title,
-				notes: instance?.notes ?? '',
+				notes: joinNotes(written.notes, instance?.notes),
 				status: instance?.status ?? 'todo',
 				scheduledDate: null,
 				sortOrder: nextSortOrder(ctx),
@@ -1334,8 +1336,8 @@ export function demoteInstance(ctx: Ctx, instanceId: number): void {
 			.values({
 				...stamps(ctx),
 				userId: ctx.userId,
-				title: instance.label || 'Untitled',
-				notes: instance.notes ?? '',
+				title: splitLabel(instance.label).title || 'Untitled',
+				notes: joinNotes(splitLabel(instance.label).notes, instance.notes),
 				categoryId: instance.categoryId,
 				// The same two `demoteToTodo` keeps: going back to the list does
 				// not take it out of its subject or strip what it says about itself.

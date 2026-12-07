@@ -146,9 +146,11 @@ describe('putting a todo on the calendar', () => {
 		});
 		todos.promoteTodo(ctx, { todoId: id, date: '2026-08-19', startTime: '11:00' });
 
+		// The notes are in the block's own writing, under its first line — the
+		// one box a block has, so they are not hidden on the occurrence.
 		const block = slots
 			.listExceptionals(ctx, '2026-08-19', '2026-08-20')
-			.find((e) => e.label === 'post the letter')!;
+			.find((e) => e.label === 'post the letter\n\nsecond class is fine')!;
 		expect(block).toBeTruthy();
 
 		const { todoId } = todos.demoteToTodo(ctx, block.id);
