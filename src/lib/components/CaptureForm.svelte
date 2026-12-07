@@ -36,8 +36,15 @@
 		 * capture settings name. Offered only once the list of notebooks has it,
 		 * so one that has since been closed or deleted is simply not chosen.
 		 */
-		notebookId = null
-	}: { capture: Capture; notebookId?: number | null } = $props();
+		notebookId = null,
+		/** The notebook it starts in, once the choices have come — for the dialog's heading. */
+		// eslint-disable-next-line no-useless-assignment
+		startsIn = $bindable(null)
+	}: {
+		capture: Capture;
+		notebookId?: number | null;
+		startsIn?: { id: number; title: string; pictureId: number | null } | null;
+	} = $props();
 
 	/**
 	 * The choices the full forms offer, fetched the first time one opens.
@@ -55,6 +62,7 @@
 			categoryId?: number | null;
 			defaultTags?: string;
 			modules: readonly string[];
+			pictureId?: number | null;
 		}[];
 		inventoryCategories: { id: number; name: string }[];
 		/** The queue a new task would join — see `whereItWouldSit` below. */
@@ -124,6 +132,11 @@
 			? notebookId
 			: null
 	);
+
+	$effect(() => {
+		const one = start === null ? undefined : options.notebooks.find((n) => n.id === start);
+		startsIn = one ? { id: one.id, title: one.title, pictureId: one.pictureId ?? null } : null;
+	});
 
 	$effect(() => {
 		// `loaded` rather than "are there any categories": an account with none

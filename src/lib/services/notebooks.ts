@@ -1059,6 +1059,8 @@ export function pickableNotebooks(ctx: Ctx) {
 			categoryId: notebooks.categoryId,
 			// So each form offers only the notebooks with its tab.
 			modules: notebooks.modules,
+			// The capture dialog's heading wears it beside the name.
+			pictureId: notebooks.pictureId,
 			ownerId: notebooks.userId
 		})
 		.from(notebooks)

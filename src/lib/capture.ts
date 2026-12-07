@@ -18,6 +18,14 @@ export type Capture = {
 	/** The keystroke that opens it, shown in the label where there is a keyboard. */
 	shortcut: string;
 	label: PlainKey;
+	/**
+	 * What the dialog is headed — "New task", whole.
+	 *
+	 * It was "New {thing}" with the label put in, which a gendered language
+	 * cannot say: Portuguese came out as "Novo: tarefa". Each kind names its
+	 * own heading, so each language can agree with itself.
+	 */
+	title: PlainKey;
 	icon: IconName;
 	/** Its colour in the pie: the section the thing ends up in. */
 	color: string;
@@ -66,6 +74,7 @@ const DECLARED: Omit<Capture, 'icon'>[] = [
 		room: '/notebooks/ideas',
 		shortcut: 'i',
 		label: 'app.idea',
+		title: 'capture.new.idea',
 		color: SECTION_COLORS.ideas,
 		lead: 'content',
 		into: 'your ideas',
@@ -77,9 +86,8 @@ const DECLARED: Omit<Capture, 'icon'>[] = [
 		holds: 'tasks',
 		room: '/calendar/todo',
 		shortcut: 't',
-		// The singular, because the dialog says "New {thing}": the tab is
-		// called Tasks and one of them is a task.
 		label: 'app.task',
+		title: 'capture.new.todo',
 		color: SECTION_COLORS.planner,
 		lead: 'heading',
 		into: 'your to-dos',
@@ -91,6 +99,7 @@ const DECLARED: Omit<Capture, 'icon'>[] = [
 		room: '/notebooks/diary',
 		shortcut: 'd',
 		label: 'app.note',
+		title: 'capture.new.note',
 		color: SECTION_COLORS.diary,
 		lead: 'content',
 		into: 'the diary',
@@ -103,6 +112,7 @@ const DECLARED: Omit<Capture, 'icon'>[] = [
 		room: '/inventory',
 		shortcut: 'b',
 		label: 'app.buy',
+		title: 'capture.new.buy',
 		color: SECTION_COLORS.inventory,
 		lead: 'label',
 		into: 'the shopping list',
@@ -114,8 +124,8 @@ const DECLARED: Omit<Capture, 'icon'>[] = [
 		room: '/reminders',
 		shortcut: 'r',
 		label: 'app.reminder',
-		// The room borrows the planner's colour, and so does its wedge.
-		color: SECTION_COLORS.planner,
+		title: 'capture.new.reminder',
+		color: SECTION_COLORS.reminders,
 		lead: 'label',
 		into: 'your reminders',
 		action: '/reminders?/create'

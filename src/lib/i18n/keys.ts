@@ -352,7 +352,12 @@ export type MessageKey =
 	| 'capture.addedTo'
 	| 'capture.addedToWithContent'
 	| 'capture.diaryNote'
-	| 'capture.newThing'
+	| 'capture.filedIn'
+	| 'capture.new.buy'
+	| 'capture.new.idea'
+	| 'capture.new.note'
+	| 'capture.new.reminder'
+	| 'capture.new.todo'
 	| 'capture.planDestination'
 	| 'captureDialog.notWrittenDown'
 	| 'captureDialog.savedAsDraft'
@@ -4606,7 +4611,7 @@ export interface MessageValuesFor {
 	'buy.playCouldNotStart': { code: string | number };
 	'capture.addedTo': { into: string | number };
 	'capture.addedToWithContent': { content: string | number; into: string | number };
-	'capture.newThing': { thing: string | number };
+	'capture.filedIn': { notebook: string | number };
 	'data.slug.fromPoints': { length: string | number; source: string | number };
 	'demo.theDemoHandsOutAn': {
 		demoAccountsPerAddress: string | number;

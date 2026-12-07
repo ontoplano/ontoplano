@@ -131,6 +131,12 @@
 		 * the badge beside the title and the footer is left to wider screens.
 		 */
 		phoneAction,
+		/**
+		 * Drawn on the title's own line, after it — what the title is about
+		 * when that is a thing rather than words: the notebook a capture goes
+		 * into. Truncates before the title does.
+		 */
+		titleAfter,
 		children,
 		footer
 	}: {
@@ -148,6 +154,7 @@
 		/** Drawn inline beside the title on a phone with `phoneAction`, stacked otherwise. */
 		badge?: Snippet<[inline: boolean]>;
 		phoneAction?: Snippet;
+		titleAfter?: Snippet;
 		children: Snippet;
 		footer?: Snippet;
 	} = $props();
@@ -521,7 +528,10 @@
 				</button>
 				<div class="min-w-0 flex-1">
 					<div class="flex min-w-0 items-center gap-2">
-						<h2 class="truncate text-base font-semibold text-gray-900">{title}</h2>
+						<h2 class="shrink-0 truncate text-base font-semibold text-gray-900">{title}</h2>
+						{#if titleAfter}
+							<div class="flex min-w-0 items-center">{@render titleAfter()}</div>
+						{/if}
 						{#if badge && phoneAction}
 							<div class="flex min-w-0 shrink items-center">{@render badge(true)}</div>
 						{/if}
@@ -541,7 +551,12 @@
 				class="hidden items-start justify-between gap-4 border-b border-gray-200 px-5 py-4 sm:flex"
 			>
 				<div class="min-w-0">
-					<h2 class="text-sm font-semibold text-gray-900">{title}</h2>
+					<div class="flex min-w-0 items-center gap-2">
+						<h2 class="shrink-0 text-sm font-semibold text-gray-900">{title}</h2>
+						{#if titleAfter}
+							<div class="flex min-w-0 items-center">{@render titleAfter()}</div>
+						{/if}
+					</div>
 					{#if description}
 						<p class="mt-0.5 text-sm text-gray-500">{description}</p>
 					{/if}
