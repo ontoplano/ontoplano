@@ -431,6 +431,14 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Enviar, ahora y la próxima vez',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'Algo salió mal en esta página. ¿Enviar los detalles técnicos para que se pueda arreglar?\n\t\t\t\t\tSolo se envía lo que falló — nunca lo que escribiste. Se puede cambiar en cualquier momento desde Preferencias.',
+	'colourWell.custom': 'Personalizado',
+	'colourWell.forget': 'Quitar {name}',
+	'colourWell.keep': 'Guardar este color',
+	'colourWell.kept': 'Guardados',
+	'colourWell.nameIt': 'Nómbralo para guardarlo',
+	'colourWell.nothingYet': 'Los colores que elijas aparecen aquí.',
+	'colourWell.recent': 'Recientes',
+	'colourWell.remove': 'Quitar',
 	'commandPalette.close': 'cerrar',
 	'commandPalette.commandPalette': 'Paleta de comandos',
 	'commandPalette.esc': 'esc',
@@ -750,6 +758,8 @@ export const messages: Catalogue = {
 	'errors.oauth.redirectUrisIsRequired': 'redirect_uris es obligatorio',
 	'errors.oauth.tooManyRedirectUris': 'Demasiados redirect_uris',
 	'errors.onboarding.unknownTemplate': 'Plantilla desconocida',
+	'errors.palette.aNameIsNeeded': 'Un color guardado necesita un nombre',
+	'errors.palette.notAColour': 'Eso no es un color',
 	'errors.password.theTwoPasswords': 'Las dos contraseñas no son iguales',
 	'errors.people.aBirthdayLooksLike1990':
 		'Un cumpleaños se escribe 1990-03-14, o --03-14 sin el año',

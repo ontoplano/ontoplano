@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ColorWell from '$lib/components/ColorWell.svelte';
 	import { useWhen } from '$lib/when-context.svelte';
 	import { civilOf } from '$lib/when';
 	import { enhance } from '$lib/enhance';
@@ -423,12 +424,10 @@
 				</Field>
 				{#if editing}
 					<Field label={t('finance.rules.colour')} span={4}>
-						<input
-							type="color"
+						<ColorWell
 							name="color"
 							value={editing.color}
-							class="h-9 w-full cursor-pointer border border-gray-300 bg-transparent p-0"
-							aria-label={t('finance.rules.colourFor', { name: editing.name })}
+							label={t('finance.rules.colourFor', { name: editing.name })}
 						/>
 					</Field>
 				{/if}

@@ -432,6 +432,14 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Enviar, agora e nas próximas vezes',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'Algo deu errado nesta página. Enviar os detalhes técnicos para cá, para que possa ser corrigido? Só o que quebrou é enviado — nunca o que você escreveu. Dá para mudar isso a qualquer momento em Preferências.',
+	'colourWell.custom': 'Personalizada',
+	'colourWell.forget': 'Remover {name}',
+	'colourWell.keep': 'Guardar esta cor',
+	'colourWell.kept': 'Salvas',
+	'colourWell.nameIt': 'Dê um nome para guardar',
+	'colourWell.nothingYet': 'As cores que você escolher aparecem aqui.',
+	'colourWell.recent': 'Recentes',
+	'colourWell.remove': 'Remover',
 	'commandPalette.close': 'fechar',
 	'commandPalette.commandPalette': 'Paleta de comandos',
 	'commandPalette.esc': 'esc',
@@ -749,6 +757,8 @@ export const messages: Catalogue = {
 	'errors.oauth.redirectUrisIsRequired': 'redirect_uris é obrigatório',
 	'errors.oauth.tooManyRedirectUris': 'redirect_uris demais',
 	'errors.onboarding.unknownTemplate': 'Modelo desconhecido',
+	'errors.palette.aNameIsNeeded': 'Uma cor guardada precisa de um nome',
+	'errors.palette.notAColour': 'Isso não é uma cor',
 	'errors.password.theTwoPasswords': 'As duas senhas não são iguais',
 	'errors.people.aBirthdayLooksLike1990':
 		'Um aniversário se escreve 1990-03-14, ou --03-14 sem o ano',

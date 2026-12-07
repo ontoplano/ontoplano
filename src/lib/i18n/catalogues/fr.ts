@@ -451,6 +451,14 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Envoyer, maintenant et la prochaine fois',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		"Quelque chose s'est mal passé sur cette page. Envoyer les détails techniques pour que ça puisse être corrigé ?\n\t\t\t\t\tSeul ce qui a cassé est envoyé — jamais ce que vous avez écrit. Modifiable à tout moment dans Préférences.",
+	'colourWell.custom': 'Personnalisée',
+	'colourWell.forget': 'Retirer {name}',
+	'colourWell.keep': 'Garder cette couleur',
+	'colourWell.kept': 'Enregistrées',
+	'colourWell.nameIt': 'Nommez-la pour la garder',
+	'colourWell.nothingYet': 'Les couleurs que vous choisissez apparaissent ici.',
+	'colourWell.recent': 'Récentes',
+	'colourWell.remove': 'Retirer',
 	'commandPalette.close': 'fermer',
 	'commandPalette.commandPalette': 'Palette de commandes',
 	'commandPalette.esc': 'esc',
@@ -782,6 +790,8 @@ export const messages: Catalogue = {
 	'errors.oauth.redirectUrisIsRequired': 'redirect_uris est requis',
 	'errors.oauth.tooManyRedirectUris': 'Trop de redirect_uris',
 	'errors.onboarding.unknownTemplate': 'Modèle inconnu',
+	'errors.palette.aNameIsNeeded': "Une couleur gardée a besoin d'un nom",
+	'errors.palette.notAColour': "Ce n'est pas une couleur",
 	'errors.password.theTwoPasswords': 'Les deux mots de passe ne sont pas identiques',
 	'errors.people.aBirthdayLooksLike1990':
 		"Un anniversaire ressemble à 1990-03-14, ou --03-14 sans l'année",

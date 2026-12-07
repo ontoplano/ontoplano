@@ -861,6 +861,20 @@ setting(
 	'dashboard.layout',
 	'todayTasks,goals,habits,weekPlan,threeWins,diary,shopping,quickLinks,quote'
 );
+// A few colours picked lately and two kept by name, so a colour well opens on a
+// used palette — see `$lib/colour-palette`. Only when there is none yet: this
+// shelf is the dev's own to change.
+if (!one("select id from user_settings where user_id = ? and key = 'ui.colour-palette'", uid))
+	setting(
+		'ui.colour-palette',
+		JSON.stringify({
+			recent: ['#0f766e', '#b45309', '#7c3aed'],
+			named: [
+				{ name: 'Brand teal', color: '#155e63' },
+				{ name: 'Brick', color: '#9a3412' }
+			]
+		})
+	);
 
 // --- the week -------------------------------------------------------------------
 

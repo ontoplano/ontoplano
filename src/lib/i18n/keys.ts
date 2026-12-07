@@ -396,6 +396,14 @@ export type MessageKey =
 	| 'clientErrorPrompt.sendErrorDetails'
 	| 'clientErrorPrompt.sendNowAndNextTime'
 	| 'clientErrorPrompt.somethingWentWrongOnThis'
+	| 'colourWell.custom'
+	| 'colourWell.forget'
+	| 'colourWell.keep'
+	| 'colourWell.kept'
+	| 'colourWell.nameIt'
+	| 'colourWell.nothingYet'
+	| 'colourWell.recent'
+	| 'colourWell.remove'
 	| 'commandPalette.close'
 	| 'commandPalette.commandPalette'
 	| 'commandPalette.esc'
@@ -638,6 +646,8 @@ export type MessageKey =
 	| 'errors.oauth.redirectUrisIsRequired'
 	| 'errors.oauth.tooManyRedirectUris'
 	| 'errors.onboarding.unknownTemplate'
+	| 'errors.palette.aNameIsNeeded'
+	| 'errors.palette.notAColour'
 	| 'errors.password.theTwoPasswords'
 	| 'errors.people.aBirthdayLooksLike1990'
 	| 'errors.people.somebodyByThatNameAlready'
@@ -4611,6 +4621,7 @@ export interface MessageValuesFor {
 	'capture.addedTo': { into: string | number };
 	'capture.addedToWithContent': { content: string | number; into: string | number };
 	'capture.filedIn': { notebook: string | number };
+	'colourWell.forget': { name: string | number };
 	'data.slug.fromPoints': { length: string | number; source: string | number };
 	'demo.theDemoHandsOutAn': {
 		demoAccountsPerAddress: string | number;

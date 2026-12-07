@@ -4138,6 +4138,19 @@ option {
 }
 
 /*
+ * Except a field on an overlay's face, which is part of the face.
+ *
+ * The rule above outranks `.overlay-face .picker-search`, so in the light
+ * theme the search box at the top of a `Picker` — and the name field in a
+ * colour well's palette — was a white slab on the dark face. Same weight as
+ * the rule above and after it, so it wins without `!important`.
+ */
+.overlay-face input.picker-search:not([type='checkbox']) {
+	background-color: transparent;
+	color: #ffffff;
+}
+
+/*
  * A range is excluded above for a different reason.
  *
  * It is not a field with a box round it: it is a track with a thumb on it, and

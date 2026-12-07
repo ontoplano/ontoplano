@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ColorWell from '$lib/components/ColorWell.svelte';
 	import { openFromUrl } from '$lib/open-from-url.svelte';
 	import { useWhen } from '$lib/when-context.svelte';
 	import ShowingCount from '$lib/components/ShowingCount.svelte';
@@ -400,13 +401,10 @@
 								     there is nothing else on the row a Save would cover. -->
 								<form method="post" action="?/updateArea" use:enhance class="flex shrink-0">
 									<input type="hidden" name="id" value={area.id} />
-									<input
-										type="color"
+									<ColorWell
 										name="color"
 										value={area.color}
-										class="h-7 w-8 cursor-pointer border border-gray-300 bg-transparent p-0"
-										title={t('goals.areaColour', { name: area.name })}
-										aria-label={t('goals.areaColour', { name: area.name })}
+										label={t('goals.areaColour', { name: area.name })}
 										onchange={(e) => e.currentTarget.form?.requestSubmit()}
 									/>
 								</form>
@@ -504,7 +502,7 @@
 					<OneLine name="label" placeholder={t('goals.eGFitness')} class="input" required />
 				</Field>
 				<Field label={t('ui.colour')} span={4}>
-					<input name="color" type="color" value={CATEGORY_FALLBACK_COLOR} class="input h-9 p-1" />
+					<ColorWell name="color" value={CATEGORY_FALLBACK_COLOR} label={t('ui.colour')} />
 				</Field>
 			</FormGrid>
 		</form>

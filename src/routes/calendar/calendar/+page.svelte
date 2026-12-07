@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ColorWell from '$lib/components/ColorWell.svelte';
 	import Kbd from '$lib/components/Kbd.svelte';
 	import Card from '$lib/components/Card.svelte';
 	import ShowingCount from '$lib/components/ShowingCount.svelte';
@@ -3782,13 +3783,7 @@
 								required
 								ariaLabel="What to call it"
 							/>
-							<input
-								name="color"
-								type="color"
-								value="#6b7280"
-								class="h-10 w-12 border border-gray-300 sm:order-3"
-								aria-label={t('ui.colour')}
-							/>
+							<ColorWell name="color" value="#6b7280" class="sm:order-3" label={t('ui.colour')} />
 							<button
 								class="btn btn-primary sm:order-4"
 								title={t('tasks.plan.subscribe')}

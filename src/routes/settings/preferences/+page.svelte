@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ColorWell from '$lib/components/ColorWell.svelte';
 	import { enhance } from '$lib/enhance';
 	import { sliding } from '$lib/actions/sliding';
 	import { invalidateAll } from '$app/navigation';
@@ -1070,13 +1071,11 @@
 										>
 									{/if}
 									{#if room.ownsColor}
-										<input
-											type="color"
+										<ColorWell
 											name="color.{room.section}"
 											value={room.accent}
 											onchange={saveMenuSoon}
-											class="h-7 w-9 shrink-0 cursor-pointer border border-gray-300 bg-white p-0.5"
-											aria-label={t('settings.menu.colourFor', { room: t(room.name) })}
+											label={t('settings.menu.colourFor', { room: t(room.name) })}
 										/>
 									{:else}
 										<!-- Shown, not editable: this room wears another's colour, and
