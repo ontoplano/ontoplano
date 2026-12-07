@@ -2557,12 +2557,23 @@ label:has(> input[type='radio']:not(:disabled)) {
 		box-shadow: inset 0 -1px 0 var(--color-gray-900);
 	}
 
+	/*
+	 * …and then the edge went too, for a fill. A 1px outline round every
+	 * control in the strip read as a row of wireframes — "the thin border is
+	 * disgusting", on a phone above all — so a button in the strip is now a
+	 * tile in the button's own face, the one chosen to stand off both the
+	 * page and a card, which says "press me" by being a shape rather than an
+	 * outline. A toggle that is on keeps the dark edge: that is still how it
+	 * says so.
+	 */
 	.filter-strip .btn:not([aria-pressed='true']) {
 		box-shadow: none;
+		border-color: transparent;
+		background-color: var(--btn-face);
 	}
 
-	.filter-strip .btn:not([aria-pressed='true']):not(:hover) {
-		background-color: transparent;
+	.filter-strip .btn:not([aria-pressed='true']):hover:not(:disabled) {
+		background-color: var(--color-gray-200);
 	}
 
 	:is(.room-toolbar-row, .filter-strip, .controls-sm) .seg > :is(button, a, label),

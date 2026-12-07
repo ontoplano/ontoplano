@@ -46,8 +46,9 @@ test('the filters are out on a wide screen, and clear in one press', async ({ pa
 	 * the filters became four phrases under the search box — "Completed (58)",
 	 * "Archived (1)", "Every notebook", "Tags" read as a caption, and nothing
 	 * said any of them was pressable until a pointer crossed one. The answer
-	 * was "where are the filters?" over a strip with four of them on it. The
-	 * fill can stay off; the edge is what makes it a control.
+	 * was "where are the filters?" over a strip with four of them on it. Then
+	 * the thin edge was its own complaint, so the shape may come from either:
+	 * an edge, or a face that stands off what is behind it.
 	 */
 	const edges = await page.locator('#tasks-filters .btn').evaluateAll((nodes, tools) => {
 		const { toRGBA, groundOf } = new Function(tools)() as {
@@ -56,18 +57,21 @@ test('the filters are out on a wide screen, and clear in one press', async ({ pa
 		};
 		return nodes.map((node) => {
 			const edge = toRGBA(getComputedStyle(node).borderTopColor);
-			const ground = groundOf(node);
+			const ground = groundOf(node.parentElement!);
+			const face = groundOf(node);
+			const apart = (a: number[]) => Math.max(...[0, 1, 2].map((i) => Math.abs(a[i] - ground[i])));
 			return {
 				said: (node.textContent ?? '').trim().slice(0, 24),
-				alpha: edge[3],
-				apart: Math.max(...[0, 1, 2].map((i) => Math.abs(edge[i] - ground[i])))
+				apart: Math.max(edge[3] > 0 ? apart(edge) : 0, apart(face))
 			};
 		});
 	}, COLOUR_TOOLS);
 	expect(edges.length).toBeGreaterThan(0);
 	for (const edge of edges) {
-		expect(edge.alpha, `${edge.said}: its edge is see-through`).toBeGreaterThan(0);
-		expect(edge.apart, `${edge.said}: its edge is the colour behind it`).toBeGreaterThan(8);
+		expect(
+			edge.apart,
+			`${edge.said}: neither its edge nor its face stands off the ground`
+		).toBeGreaterThan(8);
 	}
 
 	// Narrow by a label.
