@@ -820,6 +820,10 @@
 				"type": "string",
 				"required": false
 			},
+			"scheduledTime": {
+				"type": "string",
+				"required": false
+			},
 			"tags": {
 				"type": "string",
 				"required": false
@@ -3699,6 +3703,10 @@
 			"id": {
 				"type": "integer",
 				"required": true
+			},
+			"time": {
+				"type": "string",
+				"required": false
 			}
 		}
 	},

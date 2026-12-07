@@ -20,6 +20,9 @@ releases mattered.
 
 ## 0.186.15 — 2026-12-07
 
+- A task can be given an hour on its day. It stays on the task list with the hour beside its day, and the calendar draws it at that hour as a block that fades out, since nobody said when it ends.
+- The task form has the day, an hour and a duration side by side, in place of the "task block" box. An hour and a duration make the task a block on the calendar, and that now works from a task's own editor too, not only from quick add.
+- Changing a task's day in its editor is saved. It used to be ignored.
 - The buttons in a list's filter strip are filled tiles instead of thin outlines.
 - Activities can be ordered by name, by when they were added or by when they were last edited, either way round. By name is now alphabetical, ignoring case, rather than capitals and digits first.
 - Dragging a block with the mouse moves it, without asking; Ctrl-drag copies it. Only a drag with a finger, which has no Ctrl, still asks whether to move or copy.

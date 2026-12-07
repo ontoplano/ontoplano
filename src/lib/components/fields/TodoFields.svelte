@@ -4,7 +4,6 @@
 	import { page } from '$app/state';
 	import Field from '$lib/components/Field.svelte';
 	import OneLine from '$lib/components/OneLine.svelte';
-	import Icon from '$lib/components/Icon.svelte';
 	import MoreOptions from '$lib/components/MoreOptions.svelte';
 	import NotebookField from '$lib/components/NotebookField.svelte';
 	import RatingPicker from '$lib/components/RatingPicker.svelte';
@@ -17,7 +16,7 @@
 	import { ATTRIBUTE_FORM, attributePairs, mergeSuggestions } from '$lib/attribute-keys';
 	import { RATINGS, type Rating } from '$lib/ratings';
 	import { useT } from '$lib/i18n';
-	import { nextHourOf, today } from '$lib/when';
+	import { today } from '$lib/when';
 	import { useWhen } from '$lib/when-context.svelte';
 	import { vocabularyFor } from '$lib/tag-vocabulary';
 
@@ -67,6 +66,7 @@
 		 */
 		place = undefined,
 		scheduledDate = '',
+		scheduledTime = '',
 		/** What it says about itself: `{ url, room, … }`. See `AttributeFields`. */
 		attributes = {},
 		/** What `TASK:#4` in its notes resolves against: its notebook's things. */
@@ -90,29 +90,32 @@
 		place?: Snippet;
 		/** The day it sits on, or '' for a task with no day yet. */
 		scheduledDate?: string;
+		/** The hour on that day, `HH:MM`, or '' for none. */
+		scheduledTime?: string;
 		attributes?: Record<string, string>;
 		refs?: Refs;
 	} = $props();
 
 	// Seeded once: the dialog is rebuilt on every opening, as the category is.
 	let attributeRows = $state(untrack(() => attributePairs(attributes)));
-	let asBlock = $state(false);
 	let chosenDate = $state(untrack(() => scheduledDate));
-	let chosenTime = $state('');
+	let chosenTime = $state(untrack(() => scheduledTime));
+	let chosenLength = $state<number | string | null>(null);
 
 	/*
-	 * Turning "block" on fills in the two answers a block cannot do without.
+	 * What the three fields add up to, said under them.
 	 *
-	 * The form used to open on two empty required fields, and a browser's own
-	 * time picker fills the minutes from the clock — so choosing six in the
-	 * evening gave 18:27. Today and the next whole hour instead; `nextHourOf`
-	 * says why the hour rather than the minute. Only ever a blank: a day or a
-	 * time already typed is the person's.
+	 * A day puts a task on the calendar's all-day row; an hour too, at that
+	 * hour, still a task; an hour and a length are a block, which is what a
+	 * drag on the calendar makes, and saving moves it there. There used to be
+	 * a "block" box to tick, which opened these same fields — a box whose only
+	 * effect was to show the fields that were the real question.
 	 */
-	function fillInTheBlock() {
-		if (!asBlock) return;
-		if (!chosenDate) chosenDate = today(when());
-		if (!chosenTime) chosenTime = nextHourOf(when());
+	const becomes = $derived(chosenTime && chosenLength ? 'block' : chosenTime ? 'timed' : 'task');
+
+	/** An hour with no day is today's; the server reads it the same way. */
+	function dayForTheHour() {
+		if (chosenTime && !chosenDate) chosenDate = today(when());
 	}
 
 	// What plugins say they read, where the page has loaded their manifests.
@@ -146,7 +149,7 @@
 	const ratingsSet = $derived(RATINGS.filter((r) => ratings[r] !== null).length);
 	const filled = $derived(
 		ratingsSet +
-			(chosenDate && !asBlock ? 1 : 0) +
+			(chosenDate && !allowBlock ? 1 : 0) +
 			(chosenCategory ? 1 : 0) +
 			(notebookId ? 1 : 0) +
 			(notes ? 1 : 0) +
@@ -170,64 +173,55 @@
 </Field>
 
 <!--
-	Whether this is a block, outside the fold.
+	When: a day, an hour on it, and how long.
 
-	It was inside, under the notes and the labels, which made it a thing you
-	found rather than a thing you chose: a task given a time is a different
-	kind of thing from a task on a list, and that is the one decision this
-	form has. Switching it on opens the rest of the form too — a block needs a
-	day, a time and a category, and three required fields behind a disclosure
-	is a form the browser refuses to submit without saying where to look.
+	Outside the fold on the quick sheet (`allowBlock`), because a time and a
+	length are what turn a task into a block, and that is the one decision the
+	sheet has; inside it everywhere else, where the day already was.
 -->
-{#if allowBlock}
-	<!--
-		What the box changes is what appears under it: a day, a time and a
-		duration — the three things that make a task a block. It used to open
-		the whole fold instead, so ticking it to see what it did showed a form
-		rearranging itself, and the three fields it was about somewhere in the
-		middle of it.
-	-->
-	<label
-		class="col-span-12 flex items-center gap-2 text-sm text-gray-700"
-		title={t('fields.todo.aBlockIs')}
-	>
+{#snippet whenRow()}
+	<Field label={t('fields.todo.day')} span={6}>
 		<input
-			type="checkbox"
-			name="asBlock"
-			value="true"
-			bind:checked={asBlock}
-			onchange={fillInTheBlock}
-			class="size-4"
+			autocomplete="off"
+			name="scheduledDate"
+			type="date"
+			bind:value={chosenDate}
+			class="input"
 		/>
-		{t('tasks.plan.newBlock')}
-		<span class="text-gray-500" aria-hidden="true"><Icon name="info" size={14} /></span>
-		<span class="sr-only">{t('fields.todo.aBlockIs')}</span>
-	</label>
-	{#if asBlock}
-		<Field label={t('fields.todo.day')} span={6} required>
-			<input
-				autocomplete="off"
-				name="scheduledDate"
-				type="date"
-				required
-				bind:value={chosenDate}
-				class="input"
-			/>
-		</Field>
-		<Field label={t('tasks.plan.time')} span={3} required>
-			<input
-				autocomplete="off"
-				name="startTime"
-				type="time"
-				required
-				bind:value={chosenTime}
-				class="input"
-			/>
-		</Field>
-		<Field label={t('tasks.plan.duration')} span={3} hint={t('tasks.plan.minutes')}>
-			<NumberBox name="durationMinutes" min="15" step="15" value="60" />
-		</Field>
-	{/if}
+	</Field>
+	<Field label={t('tasks.plan.time')} span={3}>
+		<input
+			autocomplete="off"
+			name="scheduledTime"
+			type="time"
+			bind:value={chosenTime}
+			onchange={dayForTheHour}
+			class="input"
+		/>
+	</Field>
+	<Field label={t('tasks.plan.duration')} span={3} hint={t('tasks.plan.minutes')}>
+		<!-- No hour, nowhere to start: the length waits for one. -->
+		<NumberBox
+			name="durationMinutes"
+			min="15"
+			step="15"
+			bind:value={chosenLength}
+			disabled={!chosenTime}
+		/>
+	</Field>
+	<!-- Always drawn and two lines tall, so what it says can change — and wrap
+	     differently on a phone — without moving anything under it. -->
+	<p class="col-span-12 -mt-1 min-h-[2lh] text-xs text-gray-600" data-testid="todo-becomes">
+		{becomes === 'block'
+			? t('fields.todo.becomesBlock')
+			: becomes === 'timed'
+				? t('fields.todo.becomesTimed')
+				: t('fields.todo.becomesTask')}
+	</p>
+{/snippet}
+
+{#if allowBlock}
+	{@render whenRow()}
 {/if}
 
 {#snippet details()}
@@ -289,24 +283,15 @@
 
 	<!--
 		A day, optionally.
-		
+
 		A task with no day sits in the general list; giving it one puts it on
 		that day, which is what the two shapes already mean — `scheduled_date`
 		null is "not yet", and a date is "then". The quick form could write a
 		task and not say when, so "ring the plumber tomorrow" became a task
 		with the word tomorrow in its title and a day that still looked empty.
 	-->
-	<!-- A block's day is asked beside its time, under the box that made it one. -->
-	{#if !asBlock}
-		<Field label={t('fields.todo.day')} span={6} hint={t('fields.todo.leaveItForNoDay')}>
-			<input
-				autocomplete="off"
-				name="scheduledDate"
-				type="date"
-				bind:value={chosenDate}
-				class="input"
-			/>
-		</Field>
+	{#if !allowBlock}
+		{@render whenRow()}
 	{/if}
 
 	<!-- Not required for a block: one with none takes the first category, as a

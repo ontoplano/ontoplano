@@ -925,12 +925,13 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Separe com vírgulas ou espaços. Um # na frente também serve.',
 	'fields.note.tagsExample': 'trabalho, saúde',
-	'fields.todo.aBlockIs':
-		'Um bloco é uma tarefa com dia, horário e duração: ele vai para o calendário.',
+	'fields.todo.becomesBlock': 'Ao salvar, vira um bloco no calendário e sai desta lista.',
+	'fields.todo.becomesTask': 'Um dia o põe no calendário. Horário e duração o tornam um bloco.',
+	'fields.todo.becomesTimed':
+		'Nesse horário no calendário, ainda uma tarefa. Uma duração o torna um bloco.',
 	'fields.todo.categoryNotebookTagsNotesRatings':
 		'Categoria, caderno, etiquetas, notas, avaliações',
 	'fields.todo.day': 'Dia',
-	'fields.todo.leaveItForNoDay': 'Deixe vazio para uma tarefa ainda sem dia.',
 	'fields.todo.none': '— nenhum —',
 	'fields.todo.separateWithCommasOrSpaces':
 		'Separe por vírgulas ou espaços. Um # no início não faz mal.',

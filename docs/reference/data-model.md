@@ -91,7 +91,7 @@ exist.
 | [`tags`](#tags)                                                       | 5       | yes               |
 | [`task_records`](#task_records)                                       | 15      | yes               |
 | [`todo_tags`](#todo_tags)                                             | 5       | yes               |
-| [`todo_tasks`](#todo_tasks)                                           | 20      | yes               |
+| [`todo_tasks`](#todo_tasks)                                           | 21      | yes               |
 | [`user`](#user)                                                       | 12      | —                 |
 | [`user_settings`](#user_settings)                                     | 4       | yes               |
 | [`verification`](#verification)                                       | 6       | —                 |
@@ -1753,6 +1753,7 @@ Indexes:
 | `notebook_id`       | integer | null     | —                     | → `notebooks.id`         |
 | `notebook_seq`      | integer | null     | —                     | —                        |
 | `scheduled_date`    | text    | null     | —                     | —                        |
+| `scheduled_time`    | text    | null     | —                     | —                        |
 | `delegated_slot_id` | integer | null     | —                     | → `exceptional_tasks.id` |
 | `status`            | text    | not null | `'todo'`              | —                        |
 | `archived_at`       | text    | null     | —                     | —                        |

@@ -20,6 +20,9 @@ import { attributesPatchFromFormData } from '$lib/services/task-attributes';
 import { formAction } from '$lib/services/scoped-actions';
 import { db } from '$lib/db/index';
 import { TIME_PATTERN, num, str } from '$lib/services/validate';
+import { localOfInstant } from '$lib/services/time';
+import type { Ctx } from '$lib/services/ctx';
+import type { TodoInput } from '$lib/services/todos';
 
 /**
  * Everything that can be done to a todo, wherever the row is on screen.
@@ -50,65 +53,116 @@ function attributesFrom(formData: FormData) {
 	return attributes === undefined ? {} : { attributes };
 }
 
-export const todoHandlers = {
-	create: formAction((ctx, formData) => {
-		const asBlock = formData.get('asBlock') === 'true';
-		const block = asBlock
+/**
+ * The when of a task form: a day, an hour on it, and how long.
+ *
+ * An hour and a length together are a block — what a drag on the calendar
+ * makes — so a task given both leaves the list for the plan. An hour alone
+ * keeps it a task, drawn at that hour; a day alone, on that day. A length
+ * with no hour has nowhere to start and is ignored. An hour with no day is
+ * today's, as the form fills it in.
+ */
+function whenFrom(formData: FormData) {
+	const time = String(formData.get('scheduledTime') ?? '').trim();
+	const length = String(formData.get('durationMinutes') ?? '').trim();
+	const block =
+		time && length
 			? {
-					date: str(formData.get('scheduledDate'), 'date', {
-						max: 10,
-						pattern: /^\d{4}-\d{2}-\d{2}$/
-					}),
-					startTime: str(formData.get('startTime'), 'time', { max: 5, pattern: TIME_PATTERN }),
-					durationMinutes: num(formData.get('durationMinutes') || '60', 'duration', {
-						int: true,
-						min: 1,
-						max: 24 * 60
-					})
+					startTime: str(time, 'time', { max: 5, pattern: TIME_PATTERN }),
+					durationMinutes: num(length, 'duration', { int: true, min: 1, max: 24 * 60 })
 				}
 			: null;
-		const fields = {
-			title: formData.get('heading'),
-			notes: formData.get('notes'),
-			categoryId: formData.get('categoryId'),
-			notebookId: formData.get('notebookId'),
-			// `has` rather than `get`: a form with no tags box must leave the
-			// labels alone, and one with an empty box must clear them.
-			...(formData.has('tags') ? { tags: formData.get('tags') } : {}),
-			scheduledDate: asBlock ? null : formData.get('scheduledDate'),
-			ratings: ratingsFromForm(formData),
-			...attributesFrom(formData)
-		};
-		const made = block
-			? db.transaction(() => {
-					const id = createTodo(ctx, fields);
-					const result = promoteTodo(ctx, { todoId: id, ...block });
-					if (!result.ok) throw new ValidationError(result.message);
-					return result.id;
-				})
-			: createTodo(ctx, fields);
+	return {
+		has: formData.has('scheduledDate'),
+		date: formData.get('scheduledDate'),
+		time: block ? null : time || null,
+		block
+	};
+}
+
+/** The day a block made from this form lands on: the one given, or today. */
+function blockDay(ctx: Ctx, date: FormDataEntryValue | null): string {
+	const given = String(date ?? '').trim();
+	return given
+		? str(given, 'date', { max: 10, pattern: /^\d{4}-\d{2}-\d{2}$/ })
+		: localOfInstant(ctx.now, ctx.tz).slice(0, 10);
+}
+
+/** Make the task the form describes, and its block when it has an hour and a length. */
+export function createTodoFromForm(
+	ctx: Ctx,
+	formData: FormData,
+	extra: Partial<TodoInput> = {}
+): { id: number; blockDate?: string } {
+	const when = whenFrom(formData);
+	const fields = {
+		title: formData.get('heading'),
+		notes: formData.get('notes'),
+		categoryId: formData.get('categoryId'),
+		notebookId: formData.get('notebookId'),
+		// `has` rather than `get`: a form with no tags box must leave the
+		// labels alone, and one with an empty box must clear them.
+		...(formData.has('tags') ? { tags: formData.get('tags') } : {}),
+		scheduledDate: when.block ? null : when.date,
+		scheduledTime: when.time,
+		ratings: ratingsFromForm(formData),
+		...attributesFrom(formData),
+		...extra
+	};
+	if (!when.block) return { id: createTodo(ctx, fields) };
+	const date = blockDay(ctx, when.date);
+	const block = when.block;
+	const id = db.transaction(() => {
+		const made = createTodo(ctx, fields);
+		const result = promoteTodo(ctx, { todoId: made, date, ...block });
+		if (!result.ok) throw new ValidationError(result.message);
+		return result.id;
+	});
+	return { id, blockDate: date };
+}
+
+/** Save the task the form describes — and make it a block, given an hour and a length. */
+export function updateTodoFromForm(ctx: Ctx, formData: FormData): { blockDate?: string } {
+	const id = Number(formData.get('id'));
+	const when = whenFrom(formData);
+	const fields = {
+		title: formData.get('heading'),
+		notes: formData.get('notes'),
+		categoryId: formData.get('categoryId'),
+		notebookId: formData.get('notebookId'),
+		...(formData.has('tags') ? { tags: formData.get('tags') } : {}),
+		// A form with no day field leaves the day alone.
+		...(when.has && !when.block ? { scheduledDate: when.date, scheduledTime: when.time } : {}),
+		ratings: ratingsFromForm(formData),
+		...attributesFrom(formData)
+	};
+	if (!when.block) {
+		updateTodo(ctx, id, fields);
+		return {};
+	}
+	const date = blockDay(ctx, when.date);
+	const block = when.block;
+	db.transaction(() => {
+		updateTodo(ctx, id, fields);
+		const result = promoteTodo(ctx, { todoId: id, date, ...block });
+		if (!result.ok) throw new ValidationError(result.message);
+	});
+	return { blockDate: date };
+}
+
+export const todoHandlers = {
+	create: formAction((ctx, formData) => {
 		/*
 		 * The id comes back, so the toast can offer a way straight into the
 		 * thing just made. Without it the only route to "say more about
 		 * this" is finding the row again in a list that has just reordered.
 		 */
-		return {
-			success: true,
-			id: made,
-			...(block ? { blockDate: block.date } : {})
-		};
+		const made = createTodoFromForm(ctx, formData);
+		return { success: true, ...made };
 	}),
 
 	update: formAction((ctx, formData) => {
-		updateTodo(ctx, Number(formData.get('id')), {
-			title: formData.get('heading'),
-			notes: formData.get('notes'),
-			categoryId: formData.get('categoryId'),
-			notebookId: formData.get('notebookId'),
-			...(formData.has('tags') ? { tags: formData.get('tags') } : {}),
-			ratings: ratingsFromForm(formData),
-			...attributesFrom(formData)
-		});
+		return { success: true, ...updateTodoFromForm(ctx, formData) };
 	}),
 
 	/**

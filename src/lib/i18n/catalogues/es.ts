@@ -927,11 +927,15 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Sepáralas con comas o espacios. Un # al inicio está bien.',
 	'fields.note.tagsExample': 'trabajo, salud',
-	'fields.todo.aBlockIs': 'Un bloque es una tarea con día, hora y duración: va al calendario.',
+	'fields.todo.becomesBlock':
+		'Al guardar, pasa a ser un bloque del calendario y sale de esta lista.',
+	'fields.todo.becomesTask':
+		'Un día la pone en el calendario. Hora y duración la vuelven un bloque.',
+	'fields.todo.becomesTimed':
+		'A esa hora en el calendario, aún una tarea. Una duración la vuelve un bloque.',
 	'fields.todo.categoryNotebookTagsNotesRatings':
 		'Categoría, cuaderno, etiquetas, notas, valoraciones',
 	'fields.todo.day': 'Día',
-	'fields.todo.leaveItForNoDay': 'Déjalo vacío para una tarea aún sin día.',
 	'fields.todo.none': '— ninguno —',
 	'fields.todo.separateWithCommasOrSpaces':
 		'Sepáralas con comas o espacios. Una # inicial no molesta.',

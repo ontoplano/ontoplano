@@ -7086,6 +7086,16 @@ already has a `delete` and an `update` of its own, so there they are
 `todoDelete` and `todoUpdate`. `TODO_ACTIONS` below names them for the
 markup, so a form never spells an action out.
 
+### Functions
+
+#### `createTodoFromForm(ctx, formData, extra)`
+
+Make the task the form describes, and its block when it has an hour and a length.
+
+#### `updateTodoFromForm(ctx, formData)`
+
+Save the task the form describes — and make it a block, given an hour and a length.
+
 ## todos
 
 Todos: tasks that have no date yet.
@@ -7217,7 +7227,7 @@ it is the one that does not leave a label behind.
 
 #### `setTodoStatus(ctx, id, status)`
 
-#### `scheduleTodo(ctx, id, date)`
+#### `scheduleTodo(ctx, id, date, time)`
 
 Pull a todo onto a day, or push it back to the general list.
 

@@ -379,7 +379,8 @@ export const load = async ({ locals, url, cookies }: IsolatedEvent) => {
 		 * one marks the bill paid for its period.
 		 */
 		billsDue: billsDueBetween(ctx, localDay(from), localDay(to)),
-		// Tasks given a day and no time, drawn in the all-day row of their day.
+		// Tasks given a day, drawn in the all-day row of it — or at their hour,
+		// when they have one.
 		datedTodos: listTodos(ctx)
 			.filter(
 				(todo) =>
@@ -393,6 +394,7 @@ export const load = async ({ locals, url, cookies }: IsolatedEvent) => {
 				id: todo.id,
 				title: todo.title,
 				scheduledDate: todo.scheduledDate!,
+				scheduledTime: todo.scheduledTime,
 				done: todo.status === 'done',
 				color: todo.categoryColor ?? null
 			})),

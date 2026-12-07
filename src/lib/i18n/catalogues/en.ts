@@ -897,11 +897,13 @@ export const messages: Catalogue = {
 	'fields.note.notebookTags': 'Notebook, tags',
 	'fields.note.separateWithCommasOrSpaces': 'Separate with commas or spaces. A leading # is fine.',
 	'fields.note.tagsExample': 'work, health',
-	'fields.todo.aBlockIs':
-		'A block is a task with a day, a time and a duration: it goes on the calendar.',
+	'fields.todo.becomesBlock': 'Saving makes it a block on the calendar; it leaves this list.',
+	'fields.todo.becomesTask':
+		'A day puts it on the calendar. An hour and a duration make it a block.',
+	'fields.todo.becomesTimed':
+		'At that hour on the calendar, still a task. A duration makes it a block.',
 	'fields.todo.categoryNotebookTagsNotesRatings': 'Category, notebook, tags, notes, ratings',
 	'fields.todo.day': 'Day',
-	'fields.todo.leaveItForNoDay': 'Leave it empty for a task with no day yet.',
 	'fields.todo.none': '— none —',
 	'fields.todo.separateWithCommasOrSpaces': 'Separate with commas or spaces. A leading # is fine.',
 	'fields.todo.tagsExample': 'kitchen, urgent, a1',

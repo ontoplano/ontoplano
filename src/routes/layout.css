@@ -6100,6 +6100,19 @@ html .ec .ec-event.og-event--tiny {
 }
 
 /*
+ * A task given an hour and no length: an hour of it, fading out.
+ *
+ * Where it ends is the one thing nobody said, so it has no bottom edge — the
+ * fill and the spine run out into the grid. A mask rather than a gradient
+ * fill, so the category's tint and spine fade together whatever the theme.
+ */
+html .ec .ec-event.og-event--task-timed {
+	mask-image: linear-gradient(to bottom, #000 45%, transparent);
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+/*
  * Too short for the name at its size, tall enough for it smaller: one line of
  * small type, the padding given up for it, cut with an ellipsis.
  */

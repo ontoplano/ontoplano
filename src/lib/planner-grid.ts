@@ -553,6 +553,17 @@ function escapeHtml(value: string): string {
 
 /** `09:00 – 12:00`, in the same 24-hour reading as the gutter beside it. */
 function clockRange(event: GridEventLike, hour12 = false, locale?: string): string {
+	// A task with an hour has a start and no end: its hour is drawn as one, but
+	// saying "10:00 – 11:00" would claim an end nobody gave it.
+	if (event.extendedProps?.kind === 'task') {
+		return hour12
+			? new Intl.DateTimeFormat(locale, {
+					hour: 'numeric',
+					minute: '2-digit',
+					hour12: true
+				}).format(event.start)
+			: formatClock(event.start);
+	}
 	if (!hour12) return `${formatClock(event.start)}\u2009\u2013\u2009${formatClock(event.end)}`;
 	/*
 	 * On a twelve-hour clock the half of the day is said once, at the end,
@@ -622,8 +633,9 @@ export function describeGridEvent(
 			? describeRecurrence(rule, (event.start.getDay() + 6) % 7, t)
 			: null;
 
-	// A reminder is a moment: when it rings, not a stretch of the day.
-	const reminder = props.kind === 'reminder';
+	// A reminder is a moment: when it rings, not a stretch of the day. So is a
+	// task with an hour: its end is the one thing nobody said.
+	const reminder = props.kind === 'reminder' || props.kind === 'task';
 	return {
 		title,
 		timeText: reminder
@@ -982,25 +994,67 @@ export function buildTaskDayEvents(
 		id: number;
 		title: string;
 		scheduledDate: string;
+		scheduledTime?: string | null;
 		done: boolean;
 		color: string | null;
 	}[]
 ): Calendar.EventInput[] {
-	return todos.map((todo) => ({
+	return todos.map((todo) =>
+		todo.scheduledTime
+			? timedTaskEvent({ ...todo, scheduledTime: todo.scheduledTime })
+			: {
+					id: `task:${todo.id}`,
+					start: parseLocalDate(todo.scheduledDate),
+					end: new Date(parseLocalDate(todo.scheduledDate).getTime() + 86400000),
+					allDay: true,
+					title: todo.title,
+					backgroundColor: 'transparent',
+					textColor: todo.done ? '#6b7280' : (todo.color ?? '#475569'),
+					borderColor: todo.done ? '#9ca3af' : (todo.color ?? '#94a3b8'),
+					editable: false,
+					startEditable: false,
+					durationEditable: false,
+					classNames: [
+						'og-event',
+						'og-event--task-day',
+						...(todo.done ? ['og-event--bill-paid'] : [])
+					],
+					extendedProps: { kind: 'task', refId: todo.id }
+				}
+	);
+}
+
+/**
+ * How long a task with an hour and no length is drawn: an hour, fading out.
+ *
+ * Where it ends is the one thing nobody said, so the bottom of it is a
+ * gradient rather than an edge (`.og-event--task-timed`). Giving it a length
+ * makes it a block, which ends where it says.
+ */
+export const TIMED_TASK_MINUTES = 60;
+
+/** A task given an hour: at that hour, in its category's colour, still a task. */
+function timedTaskEvent(todo: {
+	id: number;
+	title: string;
+	scheduledDate: string;
+	scheduledTime: string;
+	done: boolean;
+	color: string | null;
+}): Calendar.EventInput {
+	const start = combineDateAndClock(parseLocalDate(todo.scheduledDate), todo.scheduledTime);
+	return {
 		id: `task:${todo.id}`,
-		start: parseLocalDate(todo.scheduledDate),
-		end: new Date(parseLocalDate(todo.scheduledDate).getTime() + 86400000),
-		allDay: true,
+		start,
+		end: new Date(start.getTime() + TIMED_TASK_MINUTES * 60_000),
 		title: todo.title,
-		backgroundColor: 'transparent',
-		textColor: todo.done ? '#6b7280' : (todo.color ?? '#475569'),
-		borderColor: todo.done ? '#9ca3af' : (todo.color ?? '#94a3b8'),
+		styles: [blockHue(todo.color ?? CATEGORY_FALLBACK_COLOR)],
 		editable: false,
 		startEditable: false,
 		durationEditable: false,
-		classNames: ['og-event', 'og-event--task-day', ...(todo.done ? ['og-event--bill-paid'] : [])],
+		classNames: ['og-event', 'og-event--task-timed', ...(todo.done ? ['og-event--bill-paid'] : [])],
 		extendedProps: { kind: 'task', refId: todo.id }
-	}));
+	};
 }
 
 /**

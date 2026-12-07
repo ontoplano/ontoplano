@@ -870,6 +870,7 @@ _Needs `tasks:write`; writes; answers with `before` and `after`, `after` being t
 | `title`         | string  | yes      | What the task is, in the person’s own words.                                                                                                                                                                                                                                                                                                       |
 | `notes`         | string  | —        | Anything else about it.                                                                                                                                                                                                                                                                                                                            |
 | `scheduledDate` | string  | —        | The day to put it on, as YYYY-MM-DD. Usually omitted.                                                                                                                                                                                                                                                                                              |
+| `scheduledTime` | string  | —        | The hour on that day, as HH:MM, when the person said one — "ring the bank at ten". It stays a task, drawn at that hour on the calendar; a block with a length is `add_block`. Without a day it is today’s.                                                                                                                                         |
 | `notebookId`    | integer | —        | The notebook this task belongs to, as `notebooks` gives its id. A subject somebody is working through — a renovation, a project — keeps its tasks together, and the app shows them on the notebook itself. The task takes the notebook’s category, when it has one.                                                                                |
 | `goalId`        | integer | —        | A goal to count this towards, as `goals` gives its id. Breaking a goal into tasks is the ordinary reason to make several at once, and a task linked here moves that goal’s progress when it is finished.                                                                                                                                           |
 | `tags`          | string  | —        | Labels, comma or space separated — "a1, done". The account’s one vocabulary, the same words a diary entry or an idea is tagged with. Mark your own work with a label of your own where several assistants share a list.                                                                                                                            |
@@ -977,10 +978,11 @@ Give a todo a date, which moves it onto that day’s board. This is what "do it 
 
 _Needs `tasks:write`; writes; answers with `before` and `after`._
 
-| Parameter | Type    | Required | What it is              |
-| --------- | ------- | -------- | ----------------------- |
-| `id`      | integer | yes      | The todo’s id.          |
-| `date`    | string  | yes      | The day, as YYYY-MM-DD. |
+| Parameter | Type    | Required | What it is                                                                                                                                   |
+| --------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`      | integer | yes      | The todo’s id.                                                                                                                               |
+| `date`    | string  | yes      | The day, as YYYY-MM-DD.                                                                                                                      |
+| `time`    | string  | —        | The hour on that day, as HH:MM — it stays a task, drawn at that hour. An empty string takes the hour off; left out, the hour it had is kept. |
 
 ### `unschedule_task` — Take a todo off its day
 

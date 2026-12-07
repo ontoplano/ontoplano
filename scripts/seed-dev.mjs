@@ -225,14 +225,15 @@ const todo = (title, extra = {}) => {
 	}
 	const id = run(
 		`insert into todo_tasks
-		 (user_id, title, notes, status, completed, scheduled_date, category_id, urgency, interest, ease, sort_order)
-		 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 (user_id, title, notes, status, completed, scheduled_date, scheduled_time, category_id, urgency, interest, ease, sort_order)
+		 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		uid,
 		title,
 		extra.notes ?? '',
 		extra.status ?? 'todo',
 		extra.status === 'done' ? 1 : 0,
 		extra.scheduledDate ?? null,
+		extra.scheduledTime ?? null,
 		extra.categoryId ?? null,
 		extra.urgency ?? null,
 		extra.interest ?? null,
@@ -1056,6 +1057,14 @@ todo('renew the domain', {
 	ease: 1,
 	categoryId: work,
 	scheduledDate: today,
+	sortOrder: 3
+});
+// An hour and no length: drawn on the calendar as an hour that fades out.
+todo('ring the bank', {
+	notes: 'about the card that expired',
+	categoryId: work,
+	scheduledDate: today,
+	scheduledTime: '10:00',
 	sortOrder: 3
 });
 todo('read the Litestream docs', {

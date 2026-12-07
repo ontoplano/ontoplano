@@ -932,11 +932,12 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Разделяйте запятыми или пробелами. Начальный # допускается.',
 	'fields.note.tagsExample': 'работа, здоровье',
-	'fields.todo.aBlockIs':
-		'Блок — это задача с днём, временем и длительностью: она попадает в календарь.',
+	'fields.todo.becomesBlock': 'При сохранении станет блоком в календаре и уйдёт из этого списка.',
+	'fields.todo.becomesTask': 'День ставит её в календарь. Время и длительность делают её блоком.',
+	'fields.todo.becomesTimed':
+		'В это время в календаре, всё ещё задача. Длительность сделает её блоком.',
 	'fields.todo.categoryNotebookTagsNotesRatings': 'Категория, блокнот, теги, заметки, оценки',
 	'fields.todo.day': 'День',
-	'fields.todo.leaveItForNoDay': 'Оставьте пустым для задачи, у которой пока нет дня.',
 	'fields.todo.none': '— нет —',
 	'fields.todo.separateWithCommasOrSpaces':
 		'Разделяйте запятыми или пробелами. Начальный # допускается.',
