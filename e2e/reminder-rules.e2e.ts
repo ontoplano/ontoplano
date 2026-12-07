@@ -4,7 +4,10 @@ import { visit } from './helpers/visit';
 
 /** A rule's target, picked the way a person would: typed loosely, then chosen. */
 async function chooseTarget(form: Locator, name: string) {
-	await form.locator('select[name="targetId"]').selectOption({ label: name });
+	const field = form.getByRole('combobox').first();
+	await field.click();
+	await field.fill(name.slice(0, 3));
+	await form.getByRole('option', { name }).click();
 }
 
 /**
@@ -23,7 +26,7 @@ for (const width of [390, 1280]) {
 
 		const add = page.getByTestId('add-rule-category');
 		await add.scrollIntoViewIfNeeded();
-		await add.locator('select[name="targetId"]').selectOption({ label: 'health' });
+		await chooseTarget(add, 'health');
 		await add.getByRole('spinbutton').fill('3');
 		await add.getByRole('combobox', { name: 'How long before' }).selectOption('days');
 		await add.getByRole('button', { name: 'Add this reminder' }).click();
@@ -114,4 +117,47 @@ test('a lead can be a fraction of an hour, and a long one reads in days', async 
 	await unit.selectOption('hours');
 	await add.getByRole('button', { name: 'Add this reminder' }).click();
 	await expect(page.locator('[data-rule-target="work"]')).toContainText('11 d 6 h');
+});
+
+test('a rule is for something picked loosely, and the pick clears once it is added', async ({
+	page
+}) => {
+	test.setTimeout(150_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await register(page, testEmail('rules-fuzzy'));
+	await visit(page, '/reminders');
+
+	const add = page.getByTestId('add-rule-category');
+	await add.scrollIntoViewIfNeeded();
+	const field = add.getByRole('combobox', { name: 'Reminders for categories' });
+
+	// Everything first, then narrowed loosely: "hl" is not a substring of health.
+	const listed = add.getByRole('listbox').getByRole('option');
+	await field.click();
+	expect(await listed.count()).toBeGreaterThanOrEqual(3);
+	// Every option is on top, not cut off by the section the field sits in.
+	const covered = await listed.evaluateAll((options) =>
+		options
+			.filter((option) => {
+				const r = option.getBoundingClientRect();
+				return !option.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2));
+			})
+			.map((option) => option.textContent?.trim())
+	);
+	expect(covered).toEqual([]);
+	await field.fill('hl');
+	await expect(listed.first()).toHaveText('health');
+	await page.keyboard.press('Enter');
+	await expect(field).toHaveValue('health');
+
+	await add.getByRole('button', { name: 'Add this reminder' }).click();
+	await expect(page.locator('[data-rule-target="health"]')).toBeVisible();
+	// Cleared, on screen and in what it would send.
+	await expect(field).toHaveValue('');
+	await expect(add.locator('input[type=hidden][name=targetId]')).toHaveValue('');
+
+	// Nothing to make here: a name no category has finds nothing.
+	await field.click();
+	await field.fill('zzzz');
+	await expect(add.getByText('Nothing matches', { exact: true })).toBeVisible();
 });

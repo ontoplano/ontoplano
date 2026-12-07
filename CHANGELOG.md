@@ -35,6 +35,8 @@ releases mattered.
 - Adding a reminder on the reminders page no longer saves the next one in a different unit from the one on screen. A 270-minute reminder had been coming back as 270 hours.
 - A reminder can be set a fraction of a unit ahead — 4.5 hours — kept to the minute.
 - A reminder's lead reads in the units it is made of: 4 h 30 min rather than 4h 30, and 11 d 6 h rather than 270 h.
+- On the reminders page, the activity, category or tag a reminder is for is typed at and found loosely, the same picker as a new block's activity, and it clears once the reminder is added.
+- A typed-at picker's list is no longer cut off by the section around it.
 
 ## 0.186.14 — 2026-12-07
 

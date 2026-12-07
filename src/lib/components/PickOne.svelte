@@ -20,19 +20,21 @@
 	 *
 	 * ## Where the list is drawn
 	 *
-	 * Absolutely, over the field, so the form underneath does not move — a list
-	 * in flow would push everything below it down, which is the app shifting
-	 * what somebody was about to press.
+	 * In the top layer, as a popover, at the field's place on the screen — so
+	 * the form underneath does not move (a list in flow would push everything
+	 * below it down, which is the app shifting what somebody was about to
+	 * press) and nothing around the field can cut it off.
 	 *
-	 * Not `fixed`, which was the first attempt and drew nothing: `Modal.svelte`
-	 * animates its panel with a `transform`, and a transformed ancestor becomes
-	 * the containing block for fixed descendants — so viewport coordinates put
-	 * the list somewhere outside the dialog, present in the DOM and invisible
-	 * on the screen. Absolute is measured from the field itself and cannot go
-	 * wrong that way.
+	 * It was absolute, over the field, and that was cut off by any surface
+	 * that clips its corners: on the reminders page the settings section ends
+	 * just under the field, and the list showed one row of its options. Before
+	 * that it was `fixed` without the top layer, which drew nothing inside a
+	 * dialog: `Modal.svelte` animates its panel with a `transform`, which makes
+	 * the panel the containing block for fixed descendants. The top layer is
+	 * outside both — no ancestor clips it and none contains it.
 	 *
 	 * It opens upwards instead when there is more room above, so a field near
-	 * the bottom of a dialog still shows its options.
+	 * the bottom of the screen still shows its options.
 	 */
 	import Icon from '$lib/components/Icon.svelte';
 	import { fuzzyRank, markHits } from '$lib/fuzzy';
@@ -57,7 +59,10 @@
 		 * field as it opens says no: a list that opens unasked covers the
 		 * fields under it before anybody has looked at them.
 		 */
-		openOnFocus = true
+		openOnFocus = true,
+		/** The small control height, for a row of `input-sm` fields and `btn-sm` buttons. */
+		small = false,
+		class: klass = ''
 	}: {
 		name: string;
 		value?: string;
@@ -73,6 +78,9 @@
 		free?: boolean;
 		maxlength?: number;
 		openOnFocus?: boolean;
+		small?: boolean;
+		/** On the wrapper, which is what sits in the row: its width, mostly. */
+		class?: string;
 	} = $props();
 
 	let open = $state(false);
@@ -90,13 +98,33 @@
 	/** Room for about six rows; past that the list scrolls rather than the page. */
 	const LIST_MAX_HEIGHT = 240;
 
+	let list = $state<HTMLUListElement>();
+	/** Where the list stands on the screen: under the field, or over it. */
+	let where = $state({ left: 0, width: 0, top: 0, bottom: 0 });
+
 	/** Downwards unless there is more room the other way. */
 	function place() {
 		if (!field) return;
 		const box = field.getBoundingClientRect();
 		const room = window.innerHeight - box.bottom;
 		above = room < LIST_MAX_HEIGHT && box.top > room;
+		where = {
+			left: box.left,
+			width: box.width,
+			top: box.bottom,
+			bottom: window.innerHeight - box.top
+		};
 	}
+
+	// Into the top layer as soon as it is drawn; taken out with it.
+	$effect(() => {
+		if (!list) return;
+		try {
+			list.showPopover?.();
+		} catch {
+			/* already showing */
+		}
+	});
 
 	function show() {
 		if (open) return;
@@ -165,13 +193,35 @@
 
 	/** What the closed field shows: what was chosen, or nothing yet. */
 	const shownText = $derived(open ? query : free ? value : (chosen?.label ?? ''));
+
+	/*
+	 * After a reset, it says what it holds.
+	 *
+	 * A form answered in place resets itself after the save (`$lib/enhance`).
+	 * The hidden value has no default to go back to and keeps the choice,
+	 * while the text went back to whatever it mounted with — a field showing
+	 * nothing that still posted the last thing chosen. So once the reset has
+	 * run, the text is put back to what will be sent; a form that wants the
+	 * choice cleared after a save clears `value` from its own `onreset`.
+	 */
+	$effect(() => {
+		const form = field?.form;
+		if (!form) return;
+		const resay = () =>
+			setTimeout(() => {
+				if (field) field.value = shownText;
+			});
+		form.addEventListener('reset', resay);
+		return () => form.removeEventListener('reset', resay);
+	});
+
 	const listId = $derived(`${name}-list`);
 </script>
 
 <!-- What the form posts, unchanged: every route behind this still reads `name`. -->
 <input type="hidden" {name} {value} {required} />
 
-<div class="relative z-20">
+<div class="relative z-20 {klass}">
 	<input
 		bind:this={field}
 		{id}
@@ -184,6 +234,7 @@
 		aria-label={ariaLabel}
 		autocomplete="off"
 		class="input pr-8"
+		class:input-sm={small}
 		{placeholder}
 		{maxlength}
 		value={shownText}
@@ -214,11 +265,15 @@
 	<!-- A free field with nothing to suggest is somebody naming a new one. -->
 	{#if open && !(free && shown.length === 0)}
 		<ul
+			bind:this={list}
 			id={listId}
 			role="listbox"
-			class="absolute right-0 left-0 z-30 overflow-y-auto border border-gray-200 bg-white py-1 shadow-overlay"
-			class:bottom-full={above}
-			class:top-full={!above}
+			popover="manual"
+			class="pick-one-list m-0 overflow-y-auto border border-gray-200 bg-white py-1 shadow-overlay"
+			style:left="{where.left}px"
+			style:width="{where.width}px"
+			style:top={above ? 'auto' : `${where.top}px`}
+			style:bottom={above ? `${where.bottom}px` : 'auto'}
 			style:max-height="{LIST_MAX_HEIGHT}px"
 		>
 			{#each shown as row, i (row.item.value)}
@@ -254,3 +309,11 @@
 		</ul>
 	{/if}
 </div>
+
+<style>
+	/* A popover is centred in the screen by default; this one stands where `place` says. */
+	.pick-one-list {
+		position: fixed;
+		right: auto;
+	}
+</style>

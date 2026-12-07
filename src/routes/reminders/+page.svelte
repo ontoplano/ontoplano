@@ -1,5 +1,6 @@
 <script lang="ts">
 	import LeadBox from '$lib/components/LeadBox.svelte';
+	import PickOne from '$lib/components/PickOne.svelte';
 	import { leadLabel } from '$lib/reminder-lead';
 
 	/** The three things a reminder can be said once for, in the order they are shown. */
@@ -31,6 +32,12 @@
 			choose: 'reminderRules.chooseTag'
 		}
 	];
+	/** What each group's add row has picked, so a save can clear it. */
+	let ruleTarget = $state<Record<(typeof RULE_GROUPS)[number]['kind'], string>>({
+		activity: '',
+		category: '',
+		tag: ''
+	});
 	import { momentOf } from '$lib/when';
 	import { sliding } from '$lib/actions/sliding';
 	import { useWhen } from '$lib/when-context.svelte';
@@ -1120,19 +1127,25 @@
 						use:enhance
 						class="controls-sm flex flex-wrap items-center gap-2 px-4 py-3"
 						data-testid="add-rule-{group.kind}"
+						onreset={() => (ruleTarget[group.kind] = '')}
 					>
 						<input type="hidden" name="kind" value={group.kind} />
-						<select
+						<!-- Typed at rather than scrolled, like a block's activity: "lg"
+						     finds "learn guitar". Only what exists: a rule is not where
+						     an activity is made. -->
+						<PickOne
 							name="targetId"
-							class="select input-sm w-auto min-w-0"
+							small
 							required
-							aria-label={t(group.title)}
-						>
-							<option value="" selected disabled>{t(group.choose)}</option>
-							{#each data.ruleTargets[group.kind] as target (target.id)}
-								<option value={target.id}>{target.name}</option>
-							{/each}
-						</select>
+							class="w-48 max-w-full min-w-0"
+							bind:value={ruleTarget[group.kind]}
+							ariaLabel={t(group.title)}
+							placeholder={t(group.choose)}
+							options={data.ruleTargets[group.kind].map((target) => ({
+								value: String(target.id),
+								label: target.name
+							}))}
+						/>
 						<LeadBox name="leadMinutes" value={60} label={t('reminderRules.howLongBefore')} />
 						<span class="text-sm text-gray-600">{t('reminderRules.before')}</span>
 						<button
