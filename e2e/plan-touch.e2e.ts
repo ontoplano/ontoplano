@@ -103,9 +103,9 @@ test.describe('with a finger', () => {
 		// Beside the title on a phone it is the category alone, and the name is
 		// in the field below it.
 		await expect(phoneHeader.locator('[data-block-heading]')).toHaveCount(0);
-		await expect(dialog.locator('[name="newActivityName"]')).toBeVisible();
-		await expect(dialog.locator('[name="newActivityName"]')).toBeFocused();
-		const fieldBox = (await dialog.locator('[name="newActivityName"]').boundingBox())!;
+		await expect(dialog.locator('#activity-text')).toBeVisible();
+		await expect(dialog.locator('#activity-text')).toBeFocused();
+		const fieldBox = (await dialog.locator('#activity-text').boundingBox())!;
 		const bodyBox = (await dialog.locator('.modal-content').boundingBox())!;
 		expect(fieldBox.y).toBeGreaterThanOrEqual(bodyBox.y);
 		expect(fieldBox.y + fieldBox.height).toBeLessThanOrEqual(bodyBox.y + bodyBox.height);
@@ -143,7 +143,7 @@ test.describe('with a finger', () => {
 		await expect
 			.poll(() => dialog.locator('.panel').evaluate((el) => el.getBoundingClientRect().height))
 			.toBeLessThanOrEqual(844 * 0.55);
-		await dialog.locator('[name="newActivityName"]').fill('Garden planning');
+		await dialog.locator('#activity-text').fill('Garden planning');
 		await expect(phoneHeader.locator('.category-mark')).toBeVisible();
 		await expect(dialog).toHaveClass(/peek/);
 		await dialog.locator('[name="durationMinutes"]').focus();
@@ -173,7 +173,7 @@ test.describe('with a finger', () => {
 		await page.getByRole('button', { name: 'New task block' }).click();
 		const dialog = page.getByRole('dialog', { name: 'New task block' });
 		const content = dialog.locator('.modal-content');
-		await expect(dialog.locator('[name="newActivityName"]')).toBeFocused();
+		await expect(dialog.locator('#activity-text')).toBeFocused();
 		await expect(dialog).toHaveClass(/assumed-keyboard/);
 		await expect
 			.poll(() => dialog.locator('.panel').evaluate((el) => el.getBoundingClientRect().height))
@@ -213,7 +213,7 @@ test.describe('with a finger', () => {
 			viewport.dispatchEvent(new Event('resize'));
 		});
 		await expect(dialog).not.toHaveClass(/(^|\s)keyboard(\s|$)/);
-		await dialog.locator('[name="newActivityName"]').focus();
+		await dialog.locator('#activity-text').focus();
 		await expect(dialog).not.toHaveClass(/assumed-keyboard/);
 	});
 
@@ -254,8 +254,8 @@ test.describe('with a finger', () => {
 		await expect
 			.poll(() => content.evaluate((el) => el.getBoundingClientRect().bottom))
 			.toBeLessThanOrEqual(844 - 320);
-		// The picker, the name and its category are all above the keyboard.
-		for (const field of ['[data-picker="activityId"]', '[name="newActivityCategoryId"]']) {
+		// The activity and its category are both above the keyboard.
+		for (const field of ['#activity-text', '[name="newActivityCategoryId"]']) {
 			const bottom = await dialog
 				.locator(field)
 				.evaluate((el) => el.getBoundingClientRect().bottom);
@@ -351,7 +351,7 @@ test.describe('with a finger', () => {
 
 		const dialog = page.getByRole('dialog', { name: 'New task block' });
 		await expect(dialog).toBeVisible();
-		const name = dialog.locator('[name="newActivityName"]');
+		const name = dialog.locator('#activity-text');
 		await expect(name).toBeFocused();
 		await page.waitForTimeout(400);
 		await expect(name).toBeFocused();
@@ -359,13 +359,8 @@ test.describe('with a finger', () => {
 		// The activity is the first thing in the sheet, with nothing above it.
 		const first = await dialog
 			.locator('.modal-content form')
-			.evaluate((form) =>
-				form
-					.querySelector('[data-picker], input:not([type=hidden]), select')
-					?.closest('[data-picker]')
-					?.getAttribute('data-picker')
-			);
-		expect(first).toBe('activityId');
+			.evaluate((form) => form.querySelector('input:not([type=hidden]), select')?.id);
+		expect(first).toBe('activity-text');
 		expect(await dialog.locator('.modal-content').evaluate((el) => el.scrollTop)).toBe(0);
 	});
 
@@ -389,7 +384,7 @@ test.describe('with a finger', () => {
 				if (e.defaultPrevented) w.prevented++;
 			});
 		});
-		const name = (await dialog.locator('[name="newActivityName"]').boundingBox())!;
+		const name = (await dialog.locator('#activity-text').boundingBox())!;
 		const x = name.x + name.width / 2;
 		const y = name.y + name.height / 2;
 		const cdp = await page.context().newCDPSession(page);
@@ -493,7 +488,7 @@ test('dragging a block asks whether to move or copy it', async ({ page }) => {
 	await visit(page, '/calendar/calendar?view=week');
 	await page.getByRole('button', { name: 'New task block' }).click();
 	const editor = page.getByRole('dialog', { name: 'New task block' });
-	await editor.locator('[name="newActivityName"]').fill('Move or copy me');
+	await editor.locator('#activity-text').fill('Move or copy me');
 	await editor.getByRole('button', { name: 'Add', exact: true }).click();
 	await expect(editor).toBeHidden();
 	const block = page

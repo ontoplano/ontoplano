@@ -5179,9 +5179,9 @@ export const messages: Catalogue = {
 	'tasks.plan.moveOrCopyBlock':
 		'Переместить этот блок или оставить оригинал и сделать здесь копию?',
 	'tasks.plan.newActivity': 'Новая активность',
-	'tasks.plan.newActivity2': '+ Новая активность...',
 	'tasks.plan.newBlock': 'Новый блок задачи',
 	'tasks.plan.newBlockOn': 'Новый блок задачи на {day}',
+	'tasks.plan.newPill': 'новая',
 	'tasks.plan.next7Days': '· следующие 7 дней',
 	'tasks.plan.noCalendarsSubscribedYet': 'Подписок на календари пока нет',
 	'tasks.plan.noSchemesSavedYet': 'Схем пока не сохранено',

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PickOne from '$lib/components/PickOne.svelte';
 	import ColorWell from '$lib/components/ColorWell.svelte';
 	import Kbd from '$lib/components/Kbd.svelte';
 	import Card from '$lib/components/Card.svelte';
@@ -468,8 +469,20 @@
 	 */
 	let slotMode: 'category' | 'activity' | 'workout' | 'task' = $state('activity');
 	let formTodoId = $state<number | null>(null);
-	let activityChoice = $state(NEW_ACTIVITY);
-	let newActivityName = $state('');
+	/*
+	 * The activity is one field: what is typed. A name an activity already has
+	 * (any case) is that activity; anything else is a new one, made on save,
+	 * and the field says so with a pill. It was a list with "+ New activity…"
+	 * at the bottom that opened a second field to type the name into.
+	 */
+	let activityText = $state('');
+	const matchedActivity = $derived(
+		data.activities.find(
+			(a: { name: string }) => a.name.toLowerCase() === activityText.trim().toLowerCase()
+		)
+	);
+	const activityChoice = $derived(matchedActivity ? String(matchedActivity.id) : NEW_ACTIVITY);
+	const newActivityName = $derived(activityText.trim());
 	let newActivityCategoryId = $state<number | null>(null);
 	/*
 	 * The rest of the form, held rather than read off the inputs.
@@ -626,10 +639,10 @@
 		return dayOf(dateStr, now());
 	}
 
-	function defaultActivityChoice(activityId: number | null | undefined): string {
-		if (activityId != null) return String(activityId);
-		if (data.activities.length > 0) return String(data.activities[0].id);
-		return NEW_ACTIVITY;
+	/** What the activity field opens on: the block's own, or the first there is. */
+	function defaultActivityText(activityId: number | null | undefined): string {
+		const own = data.activities.find((a: { id: number }) => a.id === activityId);
+		return (own ?? data.activities[0])?.name ?? '';
 	}
 
 	function openForm() {
@@ -693,7 +706,7 @@
 		repeat = 'weekly';
 		formWeekday = slot.weekday;
 		slotMode = slot.mode as 'category' | 'activity' | 'workout';
-		activityChoice = defaultActivityChoice(slot.activityId);
+		activityText = defaultActivityText(slot.activityId);
 		remindLead = slot.remindLeadMinutes ?? 0;
 		formStartTime = slot.startTime;
 		formDuration = slot.durationMinutes;
@@ -717,7 +730,7 @@
 		repeat = 'once';
 		formDate = exc.date;
 		slotMode = exc.mode as 'category' | 'activity' | 'workout';
-		activityChoice = defaultActivityChoice(exc.activityId);
+		activityText = defaultActivityText(exc.activityId);
 		remindLead = exc.remindLeadMinutes ?? 0;
 		formStartTime = exc.startTime;
 		formDuration = exc.durationMinutes;
@@ -754,8 +767,7 @@
 		formDate = selectedDateStr();
 		slotMode = 'activity';
 		formTodoId = null;
-		activityChoice = NEW_ACTIVITY;
-		newActivityName = '';
+		activityText = '';
 		newActivityCategoryId = data.categories[0]?.id ?? null;
 		remindLead = 0;
 		formStartTime = prefillTime;
@@ -4020,7 +4032,7 @@
 		phonePeek={editingKind === null}
 		phoneAction={editingKind === null ? phoneAdd : undefined}
 		phonePeekFocus={slotMode === 'activity' && activityChoice === NEW_ACTIVITY
-			? '[name="newActivityName"]'
+			? '#activity-text'
 			: undefined}
 		error={form?.message}
 		saved={editingKind === null ? t('tasks.plan.blockAdded') : undefined}
@@ -4140,56 +4152,57 @@
 							/>
 						</Field>
 					{:else}
-						<Field label={t('tasks.plan.activity')} span={12} required>
-							<!-- Typed at rather than scrolled: an account with forty
-							     activities was a list you hunted through, and "lr" is how
-							     anybody actually finds "learn guitar". -->
-							<Picker
-								name="activityId"
-								required
-								search
-								value={activityChoice}
-								onpick={(next) => (activityChoice = next)}
-								label={t('tasks.plan.activity')}
-								options={[
-									...data.activities.map((act: { id: number; name: string }) => ({
-										value: String(act.id),
-										label: act.name
-									})),
-									{ value: NEW_ACTIVITY, label: t('tasks.plan.newActivity2') }
-								]}
-							/>
-						</Field>
-					{/if}
-				</FormGrid>
-
-				{#if slotMode === 'activity' && activityChoice === NEW_ACTIVITY}
-					<div class="border-2 border-[var(--section-accent)] bg-gray-50 p-3">
-						<FormGrid>
-							<Field label={t('tasks.plan.newActivity')} span={8} required>
-								<OneLine
-									name="newActivityName"
-									bind:value={newActivityName}
-									placeholder={t('tasks.plan.eGLearnGuitar')}
-									class="input"
+						<Field label={t('tasks.plan.activity')} span={8} required>
+							<!-- Typed at rather than scrolled: "lr" finds "learn guitar", and
+							     a name no activity has is a new one — see `activityText`. -->
+							<input type="hidden" name="activityId" value={activityChoice} />
+							<input type="hidden" name="newActivityName" value={newActivityName} />
+							<div class="relative">
+								<PickOne
+									name="activityText"
+									id="activity-text"
+									free
 									required
+									bind:value={activityText}
+									ariaLabel={t('tasks.plan.activity')}
+									placeholder={t('tasks.plan.eGLearnGuitar')}
+									options={data.activities.map((act: { id: number; name: string }) => ({
+										value: act.name,
+										label: act.name
+									}))}
 								/>
-							</Field>
-							<Field label={t('tasks.plan.itsCategory')} span={4} required>
+								<!-- Inside the field's far end, so it costs the form no line. -->
+								{#if activityChoice === NEW_ACTIVITY && newActivityName}
+									<span
+										class="pill pointer-events-none absolute top-1/2 right-8 z-20 -translate-y-1/2"
+										style="--pill: var(--section-accent)"
+										data-testid="new-activity">{t('tasks.plan.newPill')}</span
+									>
+								{/if}
+							</div>
+						</Field>
+						<!--
+							Its category, asked only of a new one — drawn and hidden for an
+							existing one, so typing past a match moves nothing on the form.
+						-->
+						<Field label={t('tasks.plan.itsCategory')} span={4} required>
+							<div class:invisible={activityChoice !== NEW_ACTIVITY}>
 								<select
 									name="newActivityCategoryId"
-									required
+									required={activityChoice === NEW_ACTIVITY}
+									disabled={activityChoice !== NEW_ACTIVITY}
 									class="select"
 									bind:value={newActivityCategoryId}
+									aria-label={t('tasks.plan.itsCategory')}
 								>
 									{#each data.categories as cat (cat.id)}
 										<option value={cat.id}>{cat.name}</option>
 									{/each}
 								</select>
-							</Field>
-						</FormGrid>
-					</div>
-				{/if}
+							</div>
+						</Field>
+					{/if}
+				</FormGrid>
 
 				<FormGrid>
 					<Field label={t('tasks.plan.mode')} span={12} required>

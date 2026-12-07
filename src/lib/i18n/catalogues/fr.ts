@@ -5044,9 +5044,9 @@ export const messages: Catalogue = {
 	'tasks.plan.moveOrCopyBlock':
 		"Déplacer ce bloc, ou garder l'original et en faire une copie ici ?",
 	'tasks.plan.newActivity': 'Nouvelle activité',
-	'tasks.plan.newActivity2': '+ Nouvelle activité…',
 	'tasks.plan.newBlock': 'Nouveau bloc de tâche',
 	'tasks.plan.newBlockOn': 'Nouveau bloc de tâche le {day}',
+	'tasks.plan.newPill': 'nouvelle',
 	'tasks.plan.next7Days': '· 7 prochains jours',
 	'tasks.plan.noCalendarsSubscribedYet': "Aucun calendrier suivi pour l'instant",
 	'tasks.plan.noSchemesSavedYet': "Aucun modèle enregistré pour l'instant",
