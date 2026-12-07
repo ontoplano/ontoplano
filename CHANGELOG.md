@@ -29,6 +29,9 @@ releases mattered.
 - A half-hour block at the calendar's smallest zoom keeps its name, in smaller type, instead of becoming a bare bar.
 - A new block's preview on the calendar shows the name of an activity being made in the same form, in its category's colour, rather than the block's notes.
 - On a phone, the list of a room's tabs under its name on the room wheel wraps onto a second line instead of running off both sides of the screen.
+- On a phone, the colour shelf that opens from a colour well takes the whole screen, with larger colours spaced apart, a back arrow, and Custom at the bottom under the thumb.
+- The name field in the colour shelf is a proper box with a shorter placeholder that fits, and the tick that keeps the name is a box of the same height and corners beside it.
+- In the playful style, search fields drawn as a single line no longer have that line curl up at both ends.
 
 ## 0.186.14 — 2026-12-07
 

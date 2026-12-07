@@ -396,6 +396,7 @@ export type MessageKey =
 	| 'clientErrorPrompt.sendErrorDetails'
 	| 'clientErrorPrompt.sendNowAndNextTime'
 	| 'clientErrorPrompt.somethingWentWrongOnThis'
+	| 'colourWell.back'
 	| 'colourWell.custom'
 	| 'colourWell.forget'
 	| 'colourWell.keep'

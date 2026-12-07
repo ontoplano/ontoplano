@@ -424,8 +424,10 @@ html[data-style='playful'] .card-pane {
  *   square, so the cards in it are the only curves.
  * - A box inside a square surface (the danger zone, the rows of the menu
  *   editor) is square like the surface round it.
- * - A filter strip's search box is a line, not a box: rounded, its one rule
- *   curled up at both ends.
+ * - A field drawn as a line rather than a box — a filter strip's search, the
+ *   search at the top of a `Picker` — is square: rounded, its one rule curls
+ *   up at both ends, which reads as a broken box. A field that wants corners
+ *   is a box (`.input`), and so is the button beside it.
  */
 html[data-style='playful'] .room-surface > *,
 html[data-style='playful'] .room-toolbar-inset,
@@ -433,7 +435,8 @@ html[data-style='playful'] .lane,
 html[data-style='playful'] .danger-zone,
 html[data-style='playful'] .danger-zone > *,
 html[data-style='playful'] .toggle-row,
-html[data-style='playful'] .filter-strip .input {
+html[data-style='playful'] .filter-strip .input,
+html[data-style='playful'] .picker-search {
 	border-radius: 0;
 }
 
@@ -1854,6 +1857,22 @@ label:has(> input[type='radio']:not(:disabled)) {
 	}
 	.overlay-face .btn-primary:hover {
 		background-color: rgb(255 255 255 / 0.85);
+	}
+
+	/*
+	 * And the plain button on that face: an edge and a breath of fill, in the
+	 * face's ink. The palette's own `--btn-face` is near-white in the light
+	 * theme, which drew the colour shelf's Custom as a pale slab on the dark
+	 * face and its disabled tick as a grey one.
+	 */
+	.overlay-face .btn:not(.btn-primary, .btn-danger, .btn-quiet) {
+		--btn-face: rgb(255 255 255 / 0.06);
+		--btn-ink: #ffffff;
+		--btn-ink-hover: #ffffff;
+		border-color: rgb(255 255 255 / 0.3);
+	}
+	.overlay-face .btn:not(.btn-primary, .btn-danger, .btn-quiet):hover:not(:disabled) {
+		background-color: rgb(255 255 255 / 0.14);
 	}
 	/*
 	 * Where a task would land under the filters: blue ink, which the palette
@@ -4176,6 +4195,23 @@ option {
 .overlay-face input.picker-search:not([type='checkbox']) {
 	background-color: transparent;
 	color: #ffffff;
+}
+
+/*
+ * A boxed field on the face — the name field in a colour well's palette —
+ * is the face's own: a light edge, no fill, the face's ink. The palette's
+ * white would be a slab on the dark face in the light theme.
+ */
+.overlay-face input.input:not([type='checkbox']) {
+	border-color: rgb(255 255 255 / 0.3);
+	background-color: transparent;
+	color: #ffffff;
+}
+.overlay-face input.input::placeholder {
+	color: rgb(255 255 255 / 0.66);
+}
+.overlay-face input.input:focus {
+	border-color: #ffffff;
 }
 
 /*

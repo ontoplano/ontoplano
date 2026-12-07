@@ -432,11 +432,12 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Enviar, agora e nas próximas vezes',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'Algo deu errado nesta página. Enviar os detalhes técnicos para cá, para que possa ser corrigido? Só o que quebrou é enviado — nunca o que você escreveu. Dá para mudar isso a qualquer momento em Preferências.',
+	'colourWell.back': 'Voltar',
 	'colourWell.custom': 'Personalizada',
 	'colourWell.forget': 'Remover {name}',
 	'colourWell.keep': 'Guardar esta cor',
 	'colourWell.kept': 'Salvas',
-	'colourWell.nameIt': 'Dê um nome para guardar',
+	'colourWell.nameIt': 'Dê um nome',
 	'colourWell.nothingYet': 'As cores que você escolher aparecem aqui.',
 	'colourWell.recent': 'Recentes',
 	'colourWell.remove': 'Remover',

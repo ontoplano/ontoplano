@@ -442,11 +442,12 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Отправить сейчас и в следующий раз',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'На этой странице что-то пошло не так. Отправить сюда технические подробности, чтобы это можно исправить?\n\t\t\t\t\tОтправляется только то, что сломалось — никогда то, что вы написали. Это можно изменить в любой момент в настройках.',
+	'colourWell.back': 'Назад',
 	'colourWell.custom': 'Свой цвет',
 	'colourWell.forget': 'Убрать {name}',
 	'colourWell.keep': 'Сохранить цвет',
 	'colourWell.kept': 'Сохранённые',
-	'colourWell.nameIt': 'Назовите, чтобы сохранить',
+	'colourWell.nameIt': 'Назовите',
 	'colourWell.nothingYet': 'Выбранные цвета появятся здесь.',
 	'colourWell.recent': 'Недавние',
 	'colourWell.remove': 'Убрать',
