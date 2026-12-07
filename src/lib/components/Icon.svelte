@@ -54,8 +54,13 @@
 		budgets: 'M3 6h18v14H3zM3 6l9 8 9-8M7 3h10M8 17h8',
 		// A saved week's shape, as a plan page with cells rather than two copied pages.
 		scheme: 'M5 3h10l4 4v14H5zM15 3v5h4M8 12h3v3H8zM14 12h3v3h-3zM8 18h9',
-		// Four outlined cells: choosing the whole visible set, not completing it.
-		'select-all': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+		/*
+		 * A ticked box with another behind it: every box ticked, not one.
+		 *
+		 * It was four outlined cells, which is the grid view's glyph — and on
+		 * a list that also offers grid view it read as "show as cards".
+		 */
+		'select-all': 'M3 8h13v13H3zM6 14l3 3 5-6M8 8V3h13v13h-5',
 		drag: 'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',
 		// Four corners leaving: take the whole screen.
 		maximize: 'M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5',
