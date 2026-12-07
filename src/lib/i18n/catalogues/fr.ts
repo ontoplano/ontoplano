@@ -4826,6 +4826,7 @@ export const messages: Catalogue = {
 	'tags.whatItMeans': 'Ce que ça veut dire',
 	'tags.whatItMeansHint':
 		'Une ligne, pour qui la lira dans un an — et pour un assistant qui doit étiqueter quelque chose de la même façon.',
+	'taskPeek.open': 'Ouvrir',
 	'taskStatus.doing': 'En cours',
 	'taskStatus.pending': 'En attente',
 	'tasks.activities.anActivityIsANamed':

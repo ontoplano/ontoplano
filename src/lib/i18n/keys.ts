@@ -3768,6 +3768,7 @@ export type MessageKey =
 	| 'tags.uses.tasks'
 	| 'tags.whatItMeans'
 	| 'tags.whatItMeansHint'
+	| 'taskPeek.open'
 	| 'taskStatus.doing'
 	| 'taskStatus.pending'
 	| 'tasks.activities.anActivityIsANamed'

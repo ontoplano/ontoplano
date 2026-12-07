@@ -4958,6 +4958,7 @@ export const messages: Catalogue = {
 	'tags.whatItMeans': 'Что это значит',
 	'tags.whatItMeansHint':
 		'Одна строка — для того, кто прочитает её через год, и для ассистента, которого попросят помечать так же.',
+	'taskPeek.open': 'Открыть',
 	'taskStatus.doing': 'В работе',
 	'taskStatus.pending': 'Ожидает',
 	'tasks.activities.anActivityIsANamed':

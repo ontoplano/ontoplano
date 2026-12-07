@@ -4522,6 +4522,7 @@ export const messages: Catalogue = {
 	'tags.whatItMeans': 'Was es bedeutet',
 	'tags.whatItMeansHint':
 		'Eine Zeile, für wen auch immer sie in einem Jahr liest — und für einen Assistenten, der etwas genauso verschlagworten soll.',
+	'taskPeek.open': 'Öffnen',
 	'taskStatus.doing': 'In Arbeit',
 	'taskStatus.pending': 'Ausstehend',
 	'tasks.activities.anActivityIsANamed':

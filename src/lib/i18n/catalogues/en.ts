@@ -4357,6 +4357,7 @@ export const messages: Catalogue = {
 	'tags.whatItMeans': 'What it means',
 	'tags.whatItMeansHint':
 		'One line, for whoever reads it in a year — and for an assistant asked to tag something the same way.',
+	'taskPeek.open': 'Open',
 	'taskStatus.doing': 'Doing',
 	'taskStatus.pending': 'Pending',
 	'tasks.activities.anActivityIsANamed':

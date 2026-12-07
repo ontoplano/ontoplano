@@ -373,6 +373,8 @@ export type TodoRefs = Map<number, { title: string; done: boolean; task?: PeekTa
  * read-only card of the task. See `$lib/task-peek`.
  */
 export type PeekTask = {
+	/** So a pinned card can open the task itself. */
+	id?: number;
 	title: string;
 	notes: string;
 	status: string;
