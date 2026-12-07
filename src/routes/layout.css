@@ -4951,6 +4951,15 @@ html button.tab-link {
 	color: var(--color-gray-500);
 }
 
+.shelf-toggle {
+	width: 100%;
+	cursor: pointer;
+}
+
+.shelf-toggle:hover {
+	color: var(--color-gray-900);
+}
+
 .shelf-fold {
 	width: 100%;
 	margin-top: 0.75rem;

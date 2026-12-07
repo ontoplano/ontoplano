@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
+	import type { IconName } from '$lib/components/Icon.svelte';
 	import { setRoomAction, type TabVerb } from '$lib/room-action.svelte';
 	import { getAction, keyFor } from '$lib/shortcuts';
 	import { enhance } from '$lib/enhance';
@@ -127,6 +128,13 @@
 		if (opened.has(path)) opened.delete(path);
 		else opened.add(path);
 	};
+
+	/**
+	 * The parts of the shelf folded away — Favourites, All notebooks. Changed
+	 * here at the press and posted behind it, so the shelf answers at once;
+	 * the page's data is not reloaded for it, there being nothing else to say.
+	 */
+	const folded = new SvelteSet<string>(untrack(() => data.foldedShelves));
 
 	/** The folder being renamed, by the path it has now, and its dialog. */
 	let renamingFolder = $state<string | null>(null);
@@ -515,25 +523,54 @@
 							on the shelf's own left edge, with its glyph. The closed ones
 							are one more of these, pressed to open.
 						-->
+							<!--
+							A part of the shelf that folds: its heading is the control,
+							the way the closed ones' line is.
+						-->
+							{#snippet foldHeading(section: string, icon: IconName, label: string)}
+								{@const open = !folded.has(section)}
+								<!-- Flipped once the form has been read, so it posts what was pressed. -->
+								<form
+									method="post"
+									action="?/foldShelf"
+									use:enhance={() => {
+										if (open) folded.add(section);
+										else folded.delete(section);
+										return async () => {};
+									}}
+								>
+									<input type="hidden" name="section" value={section} />
+									<input type="hidden" name="folded" value={open ? '1' : '0'} />
+									<h2>
+										<button
+											type="submit"
+											class="shelf-heading shelf-toggle eyebrow"
+											aria-expanded={open}
+										>
+											<Icon name={icon} size={14} />
+											<span class="min-w-0 flex-1 truncate text-left">{label}</span>
+											<Icon name={open ? 'chevron-down' : 'chevron-right'} size={14} />
+										</button>
+									</h2>
+								</form>
+							{/snippet}
+
 							{#if favourites.length > 0}
 								<div data-favourites>
-									<h2 class="shelf-heading eyebrow">
-										<Icon name="star" size={14} />
-										{t('notebooks.favourites')}
-									</h2>
-									<div class="notebook-shelf">
-										{#each favourites as node, at (node.id)}
-											{@render cover(node, at === 0)}
-										{/each}
-									</div>
+									{@render foldHeading('favourites', 'star', t('notebooks.favourites'))}
+									{#if !folded.has('favourites')}
+										<div class="notebook-shelf">
+											{#each favourites as node, at (node.id)}
+												{@render cover(node, at === 0)}
+											{/each}
+										</div>
+									{/if}
 								</div>
-								<h2 class="shelf-heading eyebrow">
-									<Icon name="notebook" size={14} />
-									{t('notebooks.allNotebooks')}
-								</h2>
+								{@render foldHeading('all', 'notebook', t('notebooks.allNotebooks'))}
 							{/if}
 
 							<div
+								hidden={favourites.length > 0 && folded.has('all')}
 								data-tour="notebook-shelf"
 								class="notebook-shelf {dropOn === '' ? 'drop-here' : ''}"
 								data-drop-folder=""

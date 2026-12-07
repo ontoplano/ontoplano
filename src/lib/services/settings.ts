@@ -568,6 +568,37 @@ export function setCaptureSettings(userId: string, settings: CaptureSettings): v
 	setUserSetting(userId, CAPTURE_SETTINGS_KEY, serialiseCaptureSettings(settings));
 }
 
+// --- Which parts of the notebook shelf are folded ------------------------------
+
+/**
+ * The parts of the shelf on `/notebooks` that can be folded away.
+ *
+ * Favourites are the same notebooks again, so somebody who reaches for them
+ * by the star wants the rest out of the way, and somebody who never does wants
+ * the star row gone. Per account rather than per device, so the page is drawn
+ * folded by the server and nothing jumps when it loads.
+ */
+export const SHELF_SECTIONS = ['favourites', 'all'] as const;
+export type ShelfSection = (typeof SHELF_SECTIONS)[number];
+export const SHELF_FOLDED_KEY = 'notebooks.shelf_folded';
+
+export function getFoldedShelves(userId: string): ShelfSection[] {
+	try {
+		const parsed: unknown = JSON.parse(getUserSetting(userId, SHELF_FOLDED_KEY) ?? '[]');
+		return Array.isArray(parsed)
+			? SHELF_SECTIONS.filter((one) => (parsed as unknown[]).includes(one))
+			: [];
+	} catch {
+		return [];
+	}
+}
+
+export function setShelfFolded(userId: string, section: unknown, folded: boolean): void {
+	if (!SHELF_SECTIONS.includes(section as ShelfSection)) return;
+	const others = getFoldedShelves(userId).filter((one) => one !== section);
+	setUserSetting(userId, SHELF_FOLDED_KEY, JSON.stringify(folded ? [...others, section] : others));
+}
+
 // --- How a notebook's notes are laid out ---------------------------------------
 
 /**

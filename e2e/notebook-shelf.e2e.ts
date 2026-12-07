@@ -265,3 +265,39 @@ test.describe('on a touch screen', () => {
 		expect(page.url()).not.toBe(at);
 	});
 });
+
+/*
+ * Favourites and All notebooks each fold away, and stay folded: favourites are
+ * the same notebooks again, so whoever reaches for them by the star wants the
+ * rest out of the way, and whoever never does wants the star row gone.
+ */
+for (const width of [390, 1280]) {
+	test(`favourites and all notebooks fold, and stay folded (${width}px)`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await register(page, testEmail(`nb-fold-${width}`));
+		await makeNotebook(page, 'Countertops');
+		await makeNotebook(page, 'Reading');
+		await visit(page, '/notebooks');
+		await page.getByRole('button', { name: 'Add Countertops to favourites' }).first().click();
+
+		const favourites = page.locator('[data-favourites]');
+		const favouritesHeading = page.getByRole('button', { name: 'Favourites', exact: true });
+		const allHeading = page.getByRole('button', { name: 'All notebooks', exact: true });
+		await expect(favourites.getByRole('link', { name: /Countertops/ })).toBeVisible();
+
+		await favouritesHeading.click();
+		await expect(favouritesHeading).toHaveAttribute('aria-expanded', 'false');
+		await expect(favourites.getByRole('link', { name: /Countertops/ })).toHaveCount(0);
+
+		await allHeading.click();
+		await expect(allHeading).toHaveAttribute('aria-expanded', 'false');
+		await expect(page.getByRole('group', { name: 'All notebooks' })).toBeHidden();
+
+		await visit(page, '/notebooks');
+		await expect(favouritesHeading).toHaveAttribute('aria-expanded', 'false');
+		await expect(allHeading).toHaveAttribute('aria-expanded', 'false');
+
+		await favouritesHeading.click();
+		await expect(favourites.getByRole('link', { name: /Countertops/ })).toBeVisible();
+	});
+}
