@@ -2488,9 +2488,9 @@ export const ringtones = sqliteTable(
  * occurrence writes its own reminder row; two that land on the same minute are
  * one row, since a reminder is keyed by what it is about and when.
  *
- * `target_id` points at a different table per kind, so it is not a foreign key:
- * a rule whose target is deleted is left matching nothing and is removed with
- * it by the service (`services/reminder-rules.ts`).
+ * `target_id` points at a different table per kind, so it is not a foreign key.
+ * A rule whose target is deleted matches nothing again — those ids are
+ * autoincrement and never reused — and `listRules` does not show it.
  */
 export const reminderRules = sqliteTable(
 	'reminder_rules',
