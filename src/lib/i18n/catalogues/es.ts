@@ -4613,7 +4613,7 @@ export const messages: Catalogue = {
 	'tasks.plan.backOneUnit': 'Retroceder un(a) {unit} ({key})',
 	'tasks.plan.backOneUnitPlain': 'Retroceder un(a) {unit}',
 	'tasks.plan.backToLabel': 'Volver a {label}',
-	'tasks.plan.backToToDo': 'Volver a las tareas',
+	'tasks.plan.backToToDo': 'Convertir en tarea normal',
 	'tasks.plan.blockAdded': 'Bloque añadido',
 	'tasks.plan.borderBorderGray300BgWhiteTextGray700Sha':
 		'border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50',

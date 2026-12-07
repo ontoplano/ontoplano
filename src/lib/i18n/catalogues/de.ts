@@ -4644,7 +4644,7 @@ export const messages: Catalogue = {
 	'tasks.plan.backOneUnit': 'Eine(n) {unit} zurück ({key})',
 	'tasks.plan.backOneUnitPlain': 'Eine(n) {unit} zurück',
 	'tasks.plan.backToLabel': 'Zurück zu {label}',
-	'tasks.plan.backToToDo': 'Zurück zu den Aufgaben',
+	'tasks.plan.backToToDo': 'Zur einfachen Aufgabe machen',
 	'tasks.plan.blockAdded': 'Block hinzugefügt',
 	'tasks.plan.borderBorderGray300BgWhiteTextGray700Sha':
 		'border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50',

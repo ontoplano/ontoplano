@@ -4397,7 +4397,7 @@
 	"tasks.plan.backOneUnit": "Reculer d'un(e) {unit} ({key})",
 	"tasks.plan.backOneUnitPlain": "Reculer d'un(e) {unit}",
 	"tasks.plan.backToLabel": "Retour à {label}",
-	"tasks.plan.backToToDo": "Retour aux tâches",
+	"tasks.plan.backToToDo": "En faire une tâche simple",
 	"tasks.plan.blockAdded": "Bloc de tâche ajouté",
 	"tasks.plan.borderBorderGray300BgWhiteTextGray700Sha": "border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50",
 	"tasks.plan.calendarsYouSubscribeTo": "Les calendriers auxquels vous êtes abonné",

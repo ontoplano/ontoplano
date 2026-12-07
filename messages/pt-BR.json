@@ -4266,7 +4266,7 @@
 	"tasks.plan.backOneUnit": "Voltar um(a) {unit} ({key})",
 	"tasks.plan.backOneUnitPlain": "Voltar um(a) {unit}",
 	"tasks.plan.backToLabel": "Voltar para {label}",
-	"tasks.plan.backToToDo": "Voltar às tarefas",
+	"tasks.plan.backToToDo": "Tornar tarefa comum",
 	"tasks.plan.blockAdded": "Bloco adicionado",
 	"tasks.plan.borderBorderGray300BgWhiteTextGray700Sha": "border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50",
 	"tasks.plan.calendarsYouSubscribeTo": "Calendários que você assina",

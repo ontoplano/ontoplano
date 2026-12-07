@@ -4530,7 +4530,7 @@
 	"tasks.plan.backOneUnit": "Назад на один {unit} ({key})",
 	"tasks.plan.backOneUnitPlain": "Назад на один {unit}",
 	"tasks.plan.backToLabel": "Назад к «{label}»",
-	"tasks.plan.backToToDo": "Назад к задачам",
+	"tasks.plan.backToToDo": "Сделать обычной задачей",
 	"tasks.plan.blockAdded": "Блок задачи добавлен",
 	"tasks.plan.borderBorderGray300BgWhiteTextGray700Sha": "border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50",
 	"tasks.plan.calendarsYouSubscribeTo": "Календари, на которые вы подписаны",

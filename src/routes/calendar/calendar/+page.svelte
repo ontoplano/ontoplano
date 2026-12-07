@@ -4690,7 +4690,7 @@
 									title={t('tasks.plan.endsTheRepeat')}
 									onclick={() => (confirmingBackToTodo = true)}
 								>
-									{t('tasks.plan.backToToDo')}
+									<Icon name="checklist" />{t('tasks.plan.backToToDo')}
 								</button>
 							{:else if editingKind === 'slot'}
 								<button
@@ -4710,7 +4710,7 @@
 								>
 							{:else}
 								<button type="submit" class="btn btn-sm" title={t('tasks.plan.takeItOffTheDay')}>
-									{t('tasks.plan.backToToDo')}
+									<Icon name="checklist" />{t('tasks.plan.backToToDo')}
 								</button>
 							{/if}
 						</form>
