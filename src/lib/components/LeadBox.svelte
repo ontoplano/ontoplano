@@ -65,12 +65,24 @@
 		min="0"
 		step="1"
 		class="input input-sm w-20"
-		bind:value={amount}
-		oninput={changed}
+		value={amount}
+		oninput={(e) => {
+			// From the event: a handler runs before a binding has caught up.
+			amount = Number(e.currentTarget.value);
+			changed();
+		}}
 		aria-label={label}
 		autocomplete="off"
 	/>
-	<select class="select input-sm w-auto" bind:value={unit} onchange={changed} aria-label={label}>
+	<select
+		class="select input-sm w-auto"
+		value={unit}
+		onchange={(e) => {
+			unit = e.currentTarget.value as LeadUnit;
+			changed();
+		}}
+		aria-label={label}
+	>
 		{#each LEAD_UNITS as one (one.key)}
 			<option value={one.key}>{t(UNIT_LABELS[one.key])}</option>
 		{/each}

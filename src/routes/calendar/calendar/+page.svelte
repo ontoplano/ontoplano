@@ -691,9 +691,16 @@
 	let blockDraft: BlockDraft | null = null;
 	/** A save in flight: the dialog steps away for it, and that is not an accident. */
 	let savingBlock = false;
+	/**
+	 * Whether the open form is a new block that has not been finished with.
+	 * Set when it opens, because by the time the dialog says it closed,
+	 * `closeForm` has already cleared what would otherwise say so.
+	 */
+	let draftable = false;
 
 	function keepBlockDraft() {
-		if (savingBlock || editingKind !== null || !showForm || slotMode === 'task') return;
+		if (savingBlock || !draftable || slotMode === 'task') return;
+		draftable = false;
 		if (!formLabel.trim() && !activityText.trim()) return;
 		blockDraft = {
 			slotMode,
@@ -778,6 +785,7 @@
 		activityText = defaultActivityText(slot.activityId);
 		remindLead = slot.remindLeadMinutes ?? 0;
 		moreLeads = leadsOfBlock('slot', slot.id);
+		draftable = false;
 		formStartTime = slot.startTime;
 		formDuration = slot.durationMinutes;
 		formLabel = slot.label ?? '';
@@ -803,6 +811,7 @@
 		activityText = defaultActivityText(exc.activityId);
 		remindLead = exc.remindLeadMinutes ?? 0;
 		moreLeads = leadsOfBlock('oneoff', exc.id);
+		draftable = false;
 		formStartTime = exc.startTime;
 		formDuration = exc.durationMinutes;
 		formLabel = exc.label ?? '';
@@ -851,6 +860,7 @@
 		formAttributes = [];
 		restoreBlockDraft();
 		openForm();
+		draftable = true;
 	}
 
 	/** Swap a block between repeating and one-off, keeping everything else. */
@@ -4184,6 +4194,7 @@
 						savingBlock = false;
 						if (result.type === 'success') {
 							blockDraft = null;
+							draftable = false;
 							closeForm();
 						}
 					};
@@ -4256,6 +4267,7 @@
 								<PickOne
 									name="activityText"
 									id="activity-text"
+									openOnFocus={false}
 									free
 									required
 									bind:value={activityText}
@@ -4858,6 +4870,7 @@
 				class="btn"
 				onclick={() => {
 					blockDraft = null;
+					draftable = false;
 					closeForm();
 				}}>{t('ui.cancel')}</button
 			>
