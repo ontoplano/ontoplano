@@ -3623,6 +3623,22 @@ export const messages: Catalogue = {
 	'remindLead.also': 'Ещё:',
 	'remindLead.anotherLead': 'Ещё одно напоминание, за это время',
 	'remindLead.removeLead': 'Убрать {lead}',
+	'reminderRules.activities': 'Напоминания по занятиям',
+	'reminderRules.activitiesHint': 'Каждый блок занятия напомнит за это время до начала.',
+	'reminderRules.add': 'Добавить напоминание',
+	'reminderRules.before': 'до',
+	'reminderRules.categories': 'Напоминания по категориям',
+	'reminderRules.categoriesHint':
+		'Каждый блок категории напомнит за это время, какое бы ни было занятие.',
+	'reminderRules.chooseActivity': 'Выберите занятие',
+	'reminderRules.chooseCategory': 'Выберите категорию',
+	'reminderRules.chooseTag': 'Выберите метку',
+	'reminderRules.howLongBefore': 'За сколько',
+	'reminderRules.noneYet': 'Пока нет.',
+	'reminderRules.remove': 'Убрать напоминание за {lead} для {name}',
+	'reminderRules.tags': 'Напоминания по меткам',
+	'reminderRules.tagsHint':
+		'Каждый блок с меткой напомнит за это время. Каждое подходящее напоминание звучит само по себе.',
 	'reminders.aDayAndSomethingTo': 'День и что сказать сначала',
 	'reminders.aDayAndWhatTo': 'День и что сказать. Больше ничего.',
 	'reminders.aSoundFile': 'Звуковой файл',
@@ -5577,6 +5593,8 @@ export const messages: Catalogue = {
 		'Записи, цели, люди, рецепты, идеи. Одно окно для всего этого.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		'Записи, заметки, идеи, цели, люди, рецепты, задачи. Сгруппированы по тому, что они есть.',
+	'tour.everyBlockOfAnActivity':
+		'Каждый блок занятия, категории или метки может напомнить заранее — за полчаса, за день, за три дня. Каждое подходящее напоминание звучит само по себе.',
 	'tour.everyDeviceThatIsSigned': 'Каждое устройство, на котором вы вошли',
 	'tour.everyMentionInOnePlace': 'Каждое упоминание — в одном месте',
 	'tour.everyNotebookIsACover':
@@ -5704,6 +5722,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'Число открывает строки',
 	'tour.rulesTheCountOpensTheLinesBody':
 		'Нажмите на число рядом с правилом, чтобы увидеть, какие строки оно забирает. «Без категории» наверху показывает те, что пока никто не забрал.',
+	'tour.saidOnceForMany': 'Один раз — для многих блоков',
 	'tour.saveTheShapeYouAre':
 		'Сохраните форму, на которую смотрите, как схему — учебная неделя, неделя отпуска — и примените её позже к любой другой.',
 	'tour.sayItInYourOwn': 'Скажите это своими словами',

@@ -3185,6 +3185,22 @@ export const messages: Catalogue = {
 	'remindLead.also': 'Também:',
 	'remindLead.anotherLead': 'Outro lembrete, com esta antecedência',
 	'remindLead.removeLead': 'Remover {lead}',
+	'reminderRules.activities': 'Lembretes por atividade',
+	'reminderRules.activitiesHint': 'Todo bloco da atividade toca com esta antecedência.',
+	'reminderRules.add': 'Adicionar este lembrete',
+	'reminderRules.before': 'antes',
+	'reminderRules.categories': 'Lembretes por categoria',
+	'reminderRules.categoriesHint':
+		'Todo bloco da categoria toca com esta antecedência, seja qual for a atividade.',
+	'reminderRules.chooseActivity': 'Escolha uma atividade',
+	'reminderRules.chooseCategory': 'Escolha uma categoria',
+	'reminderRules.chooseTag': 'Escolha uma etiqueta',
+	'reminderRules.howLongBefore': 'Quanto tempo antes',
+	'reminderRules.noneYet': 'Nenhum ainda.',
+	'reminderRules.remove': 'Remover o lembrete de {lead} de {name}',
+	'reminderRules.tags': 'Lembretes por etiqueta',
+	'reminderRules.tagsHint':
+		'Todo bloco com a etiqueta toca com esta antecedência. Cada lembrete que se aplica toca por conta própria.',
 	'reminders.aDayAndSomethingTo': 'Um dia e algo para dizer primeiro',
 	'reminders.aDayAndWhatTo': 'Um dia e o que dizer. Não é sobre mais nada.',
 	'reminders.aSoundFile': 'Um arquivo de som',
@@ -5056,6 +5072,8 @@ export const messages: Catalogue = {
 		'Entradas, metas, pessoas, receitas, ideias. Uma caixa sobre tudo isso.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		'Entradas, notas, ideias, metas, pessoas, receitas, tarefas. Agrupados pelo que são.',
+	'tour.everyBlockOfAnActivity':
+		'Todo bloco de uma atividade, categoria ou etiqueta pode tocar antes — trinta minutos, um dia, três dias. Cada um que se aplica toca por conta própria.',
 	'tour.everyDeviceThatIsSigned': 'Todo dispositivo conectado',
 	'tour.everyMentionInOnePlace': 'Toda menção, em um só lugar',
 	'tour.everyNotebookIsACover':
@@ -5182,6 +5200,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'A contagem abre as linhas',
 	'tour.rulesTheCountOpensTheLinesBody':
 		'Toque no número ao lado de uma regra para ver quais linhas ela pega. Sem categoria, no topo, mostra as que nenhuma pegou ainda.',
+	'tour.saidOnceForMany': 'Dito uma vez, para muitos blocos',
 	'tour.saveTheShapeYouAre':
 		'Salve a forma que você está vendo como um esquema — uma semana letiva, uma semana de férias — e aplique-a a qualquer semana depois.',
 	'tour.sayItInYourOwn': 'Diga com suas próprias palavras',

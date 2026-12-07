@@ -236,7 +236,8 @@ at the button that reopens it, so it is not listed here.
 
 1. tour.everythingWithATimeOn
 2. tour.andOneAboutNothing
-3. tour.whatIsWorthHearing
+3. tour.saidOnceForMany
+4. tour.whatIsWorthHearing
 
 ### `/search` — tour.search
 

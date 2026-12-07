@@ -903,6 +903,22 @@ const reading = activity('reading', learning);
 const piano = activity('piano practice', personal);
 const cooking = activity('cooking', home);
 
+// Reminders said once for many blocks: half an hour before every gym, and a
+// day before anything in health — so /reminders shows its rule sections in use.
+// `insert or ignore` against the unique index makes this re-runnable.
+for (const [kind, target, lead] of [
+	['activity', gym, 30],
+	['category', health, 1440]
+])
+	run(
+		'insert or ignore into reminder_rules (user_id, target_kind, target_id, lead_minutes, created_at) values (?, ?, ?, ?, ?)',
+		uid,
+		kind,
+		target,
+		lead,
+		now.toISOString()
+	);
+
 for (let weekday = 0; weekday < 5; weekday++) slot(weekday, '09:00', 180, deepWork);
 slot(0, '14:00', 60, meetings);
 slot(2, '14:00', 60, meetings);

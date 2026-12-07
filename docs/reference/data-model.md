@@ -7,7 +7,7 @@ out of the schema — so this page cannot disagree with the schema, and a
 column added without a migration does not appear here because it does not
 exist.
 
-**90 tables.**
+**91 tables.**
 
 | Table                                                                 | Columns | Belongs to a user |
 | --------------------------------------------------------------------- | ------- | ----------------- |
@@ -77,6 +77,7 @@ exist.
 | [`recipes`](#recipes)                                                 | 13      | yes               |
 | [`recurring_task_tags`](#recurring_task_tags)                         | 5       | yes               |
 | [`recurring_tasks`](#recurring_tasks)                                 | 21      | yes               |
+| [`reminder_rules`](#reminder_rules)                                   | 6       | yes               |
 | [`reminder_sounds`](#reminder_sounds)                                 | 7       | yes               |
 | [`reminders`](#reminders)                                             | 12      | yes               |
 | [`request_replays`](#request_replays)                                 | 7       | yes               |
@@ -1462,6 +1463,26 @@ Checks — enforced by the database, not only by the service layer:
 - `slots_mode_category`: `"recurring_tasks"."mode" != 'category' OR "recurring_tasks"."category_id" IS NOT NULL`
 - `slots_mode_activity`: `"recurring_tasks"."mode" != 'activity' OR "recurring_tasks"."activity_id" IS NOT NULL`
 - `slots_mode_workout`: `"recurring_tasks"."mode" != 'workout' OR "recurring_tasks"."workout_id" IS NOT NULL`
+
+## reminder_rules
+
+| Column         | Type    | Null     | Default | Notes             |
+| -------------- | ------- | -------- | ------- | ----------------- |
+| `id`           | integer | not null | —       | primary key, auto |
+| `user_id`      | text    | not null | —       | → `user.id`       |
+| `target_kind`  | text    | not null | —       | —                 |
+| `target_id`    | integer | not null | —       | —                 |
+| `lead_minutes` | integer | not null | —       | —                 |
+| `created_at`   | text    | not null | —       | —                 |
+
+Indexes:
+
+- `reminder_rules_user_idx` on `user_id`
+- `reminder_rules_unique` on `user_id`, `target_kind`, `target_id`, `lead_minutes` — unique
+
+Checks — enforced by the database, not only by the service layer:
+
+- `reminder_rules_lead_check`: `"reminder_rules"."lead_minutes" >= 0`
 
 ## reminder_sounds
 

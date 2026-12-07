@@ -12,6 +12,9 @@ import {
 	windowEnd
 } from '$lib/services/reminder-sources';
 import { host } from '$lib/services/host';
+import { addRule, listRules, removeRule } from '$lib/services/reminder-rules';
+import { listActivities, listCategories } from '$lib/services/activities';
+import { listTagsWithUses } from '$lib/services/tags';
 import { formAction } from '$lib/services/scoped-actions';
 import {
 	createFreeReminder,
@@ -145,11 +148,34 @@ export const load = async ({ locals, url }: IsolatedEvent) => {
 		maxDays: MAX_UPCOMING_DAYS,
 		ringtones: listRingtones(ctx),
 		sounds: soundChoices(ctx),
+		// Reminders said once for every block of an activity, a category or a
+		// tag, and what each can hang off.
+		rules: listRules(ctx).filter(
+			(rule) => rule.kind === 'activity' || rule.kind === 'category' || rule.kind === 'tag'
+		),
+		ruleTargets: {
+			activity: listActivities(ctx).map((one) => ({ id: one.id, name: one.name })),
+			category: listCategories(ctx).map((one) => ({ id: one.id, name: one.name })),
+			tag: listTagsWithUses(ctx.userId).map((one) => ({ id: one.id, name: one.name }))
+		},
 		limits: { ringtones: MAX_RINGTONES, kilobytes: MAX_RINGTONE_BYTES / 1024 }
 	};
 };
 
 export const actions = {
+	/** Remind this long before every block of an activity, a category or a tag. */
+	addRule: formAction((ctx, form) => {
+		addRule(ctx, {
+			kind: form.get('kind'),
+			targetId: form.get('targetId'),
+			leadMinutes: form.get('leadMinutes')
+		});
+	}),
+
+	removeRule: formAction((ctx, form) => {
+		removeRule(ctx, form.get('id'));
+	}),
+
 	create: formAction((ctx, form) => {
 		// Two fields, one instant: the form asks the day and the time
 		// separately because a single datetime control is one box carrying

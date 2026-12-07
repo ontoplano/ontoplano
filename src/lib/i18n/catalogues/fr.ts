@@ -3511,6 +3511,22 @@ export const messages: Catalogue = {
 	'remindLead.also': 'Aussi :',
 	'remindLead.anotherLead': 'Un autre rappel, aussi longtemps avant',
 	'remindLead.removeLead': 'Retirer {lead}',
+	'reminderRules.activities': 'Rappels par activité',
+	'reminderRules.activitiesHint': "Chaque bloc de l'activité sonne aussi longtemps avant.",
+	'reminderRules.add': 'Ajouter ce rappel',
+	'reminderRules.before': 'avant',
+	'reminderRules.categories': 'Rappels par catégorie',
+	'reminderRules.categoriesHint':
+		'Chaque bloc de la catégorie sonne aussi longtemps avant, quelle que soit son activité.',
+	'reminderRules.chooseActivity': 'Choisissez une activité',
+	'reminderRules.chooseCategory': 'Choisissez une catégorie',
+	'reminderRules.chooseTag': 'Choisissez une étiquette',
+	'reminderRules.howLongBefore': 'Combien de temps avant',
+	'reminderRules.noneYet': "Aucun pour l'instant.",
+	'reminderRules.remove': 'Retirer le rappel {lead} de {name}',
+	'reminderRules.tags': 'Rappels par étiquette',
+	'reminderRules.tagsHint':
+		"Chaque bloc portant l'étiquette sonne aussi longtemps avant. Chaque rappel qui s'applique sonne de lui-même.",
 	'reminders.aDayAndSomethingTo': "Un jour et quelque chose à dire d'abord",
 	'reminders.aDayAndWhatTo': "Un jour et quoi dire. Il ne s'agit de rien d'autre.",
 	'reminders.aSoundFile': 'Un fichier son',
@@ -5444,6 +5460,8 @@ export const messages: Catalogue = {
 		'Entrées, objectifs, personnes, recettes, idées. Une seule case pour tout ça.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		"Entrées, notes, idées, objectifs, personnes, recettes, tâches. Regroupés par ce qu'ils sont.",
+	'tour.everyBlockOfAnActivity':
+		"Chaque bloc d'une activité, d'une catégorie ou d'une étiquette peut sonner avant — trente minutes, un jour, trois jours. Chacun qui s'applique sonne de lui-même.",
 	'tour.everyDeviceThatIsSigned': 'Chaque appareil connecté',
 	'tour.everyMentionInOnePlace': 'Chaque mention, au même endroit',
 	'tour.everyNotebookIsACover':
@@ -5570,6 +5588,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'Le compte ouvre les lignes',
 	'tour.rulesTheCountOpensTheLinesBody':
 		"Appuyez sur le nombre à côté d'une règle pour voir quelles lignes elle revendique. Non catégorisées, en haut, montre celles que rien ne revendique encore.",
+	'tour.saidOnceForMany': 'Dit une fois, pour beaucoup de blocs',
 	'tour.saveTheShapeYouAre':
 		"Enregistrez la forme que vous regardez comme modèle — une semaine scolaire, une semaine de vacances — et appliquez-la à n'importe quelle semaine plus tard.",
 	'tour.sayItInYourOwn': 'Dites-le avec vos propres mots',

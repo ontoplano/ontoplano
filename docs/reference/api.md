@@ -66,6 +66,8 @@ sentence somebody agrees to when they grant it.
 | `/api/billing/play/rtdn`                     | POST   | —                 |
 | `/api/capture-options`                       | GET    | —                 |
 | `/api/client-errors`                         | POST   | —                 |
+| `/api/colour-palette`                        | GET    | —                 |
+| `/api/colour-palette`                        | POST   | —                 |
 | `/api/imports`                               | GET    | —                 |
 | `/api/jobs/reminders`                        | POST   | —                 |
 | `/api/jobs/weekly-reviews`                   | POST   | —                 |
@@ -231,6 +233,20 @@ already open, not for a plugin. One body, two shapes: `{ decision }` records
 the person's yes or no, `{ error }` is a report, accepted only after a yes —
 or with `once`, which is the error page's own button and speaks for that one
 report only.
+
+**POST**
+
+### `/api/colour-palette`
+
+The colours this account has picked and named, and the three things done
+to them.
+
+An endpoint rather than actions on each page, for the reason the saved
+filters give: every colour well in the app wants this — the menu, tags,
+categories, notes — and the alternative is the same handlers copied onto
+every screen that has one.
+
+**GET**
 
 **POST**
 

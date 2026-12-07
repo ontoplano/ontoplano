@@ -633,6 +633,34 @@
 			}
 		}
 	},
+	"add_reminder_rule": {
+		"scope": "schedule:write",
+		"writes": true,
+		"destroys": false,
+		"params": {
+			"kind": {
+				"type": "string",
+				"required": true,
+				"enum": [
+					"activity",
+					"category",
+					"tag"
+				]
+			},
+			"minutes": {
+				"type": "integer",
+				"required": true
+			},
+			"requestId": {
+				"type": "string",
+				"required": false
+			},
+			"targetId": {
+				"type": "integer",
+				"required": true
+			}
+		}
+	},
 	"add_repeating_block": {
 		"scope": "schedule:write",
 		"writes": true,
@@ -3398,6 +3426,12 @@
 			}
 		}
 	},
+	"reminder_rules": {
+		"scope": "schedule:read",
+		"writes": false,
+		"destroys": false,
+		"params": {}
+	},
 	"reminders": {
 		"scope": "schedule:read",
 		"writes": false,
@@ -3514,6 +3548,17 @@
 		"scope": "notes:write",
 		"writes": true,
 		"destroys": true,
+		"params": {
+			"id": {
+				"type": "integer",
+				"required": true
+			}
+		}
+	},
+	"remove_reminder_rule": {
+		"scope": "schedule:write",
+		"writes": true,
+		"destroys": false,
 		"params": {
 			"id": {
 				"type": "integer",

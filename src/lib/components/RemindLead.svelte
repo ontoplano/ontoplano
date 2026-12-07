@@ -18,6 +18,7 @@
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import LeadBox from '$lib/components/LeadBox.svelte';
+	import { leadLabel as leadOf } from '$lib/reminder-lead';
 	import { useT } from '$lib/i18n';
 	import type { PlainKey } from '$lib/i18n/keys';
 
@@ -46,20 +47,7 @@
 
 	/** The few worth a chip: nothing, minutes, half an hour, an hour, a day, three days. */
 	const OFFERED = [0, 10, 30, 60, 1440, 4320];
-	const DAY = 1440;
-
-	function leadLabel(minutes: number): string {
-		if (minutes === 0) return t('tasks.plan.notAtAll');
-		if (minutes < 60) return t('tasks.plan.leadMinutes', { count: minutes });
-		if (minutes === DAY) return t('tasks.plan.aDay');
-		if (minutes % DAY === 0) return t('tasks.plan.leadDays', { count: minutes / DAY });
-		return minutes % 60 === 0
-			? t('tasks.plan.leadHours', { count: minutes / 60 })
-			: t('tasks.plan.leadHoursMinutes', {
-					hours: Math.floor(minutes / 60),
-					minutes: minutes % 60
-				});
-	}
+	const leadLabel = (minutes: number) => leadOf(t, minutes);
 
 	const first = $derived(Number(value) || 0);
 	/** The next one being typed, before it joins the list. */

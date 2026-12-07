@@ -20,6 +20,11 @@
  * that calls a tool needing `notes:write` is refused, and the refusal names the
  * scope it lacked rather than saying no.
  */
+import {
+	addRule as addReminderRule,
+	listRules as listReminderRules,
+	removeRule as removeReminderRule
+} from '$lib/services/reminder-rules';
 import { localDateOf, type Ctx } from '$lib/services/ctx.js';
 import type { Scope } from '../services/tokens.js';
 import type { Ref, RefKind } from './refs.js';
@@ -4531,6 +4536,67 @@ export const TOOLS: Tool[] = [
 		writes: false,
 		input: object({ includePast: { type: 'boolean', default: false } }),
 		run: (ctx, args) => listReminders(ctx, { includePast: Boolean(args.includePast) })
+	},
+	{
+		name: 'reminder_rules',
+		title: 'Reminders said once for many blocks',
+		description:
+			'The standing reminders: every block of an activity, a category or a tag — or one block’s extra ones — rings this many minutes before it starts. Each that applies rings on its own. `add_reminder_rule` makes one, `remove_reminder_rule` takes it back.',
+		scope: 'schedule:read',
+		writes: false,
+		input: object({}),
+		run: (ctx) => listReminderRules(ctx)
+	},
+	{
+		name: 'add_reminder_rule',
+		title: 'Ring before every block of something',
+		description:
+			'"Remind me a day before anything in Health", "thirty minutes before every gym": every block of that activity, category or tag gets a reminder this long before it starts — including the ones already on the plan. Leads may be days long (minutes, up to ten years). `remove_reminder_rule` takes the answer’s id.',
+		scope: 'schedule:write',
+		writes: true,
+		// Checked by the service: a target that is not this account's is not found.
+		opaque: ['targetId'],
+		input: object(
+			{
+				kind: {
+					type: 'string',
+					enum: ['activity', 'category', 'tag'],
+					description: 'What it hangs off.'
+				},
+				targetId: {
+					type: 'integer',
+					description: 'The activity’s, category’s or tag’s id.'
+				},
+				minutes: {
+					type: 'integer',
+					description: 'How long before the start, in minutes: 30, 1440 for a day, 4320 for three.'
+				},
+				...RETRY_ARGS
+			},
+			['kind', 'targetId', 'minutes']
+		),
+		run: (ctx, args) => ({
+			id: addReminderRule(ctx, {
+				kind: args.kind,
+				targetId: args.targetId,
+				leadMinutes: args.minutes
+			})
+		})
+	},
+	{
+		name: 'remove_reminder_rule',
+		title: 'Stop a standing reminder',
+		description:
+			'Take back a rule `add_reminder_rule` made, by its id from `reminder_rules`. The reminders it put on blocks ahead go too, unless another rule asks for the same minute.',
+		scope: 'schedule:write',
+		writes: true,
+		// A rule's id; not yours and not there are the same answer.
+		opaque: ['id'],
+		input: object({ id: { type: 'integer', description: 'The rule’s id.' } }, ['id']),
+		run: (ctx, args) => {
+			removeReminderRule(ctx, args.id);
+			return { ok: true };
+		}
 	},
 	{
 		/*

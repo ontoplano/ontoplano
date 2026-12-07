@@ -1,4 +1,36 @@
 <script lang="ts">
+	import LeadBox from '$lib/components/LeadBox.svelte';
+	import { leadLabel } from '$lib/reminder-lead';
+
+	/** The three things a reminder can be said once for, in the order they are shown. */
+	const RULE_GROUPS: {
+		kind: 'activity' | 'category' | 'tag';
+		title: PlainKey;
+		hint: PlainKey;
+		choose: PlainKey;
+		/** The tour's anchor, on the first group only. */
+		tour?: string;
+	}[] = [
+		{
+			kind: 'activity',
+			title: 'reminderRules.activities',
+			hint: 'reminderRules.activitiesHint',
+			choose: 'reminderRules.chooseActivity',
+			tour: 'reminder-rules'
+		},
+		{
+			kind: 'category',
+			title: 'reminderRules.categories',
+			hint: 'reminderRules.categoriesHint',
+			choose: 'reminderRules.chooseCategory'
+		},
+		{
+			kind: 'tag',
+			title: 'reminderRules.tags',
+			hint: 'reminderRules.tagsHint',
+			choose: 'reminderRules.chooseTag'
+		}
+	];
 	import { momentOf } from '$lib/when';
 	import { sliding } from '$lib/actions/sliding';
 	import { useWhen } from '$lib/when-context.svelte';
@@ -1035,6 +1067,83 @@
 					</ul>
 				{/if}
 			</section>
+
+			<!--
+		Reminders said once for many blocks: every block of this activity, this
+		category or with this tag rings this long before. One group each, the
+		way they are named everywhere else; each lead is a chip, and a target
+		with several has several. See `services/reminder-rules.ts`.
+	-->
+			{#each RULE_GROUPS as group (group.kind)}
+				{@const mine = data.rules.filter((rule) => rule.kind === group.kind)}
+				{@const targets = [...new Set(mine.map((rule) => rule.targetId))]}
+				<SettingGroup
+					title={t(group.title)}
+					description={t(group.hint)}
+					dataTour={group.tour ?? ''}
+				>
+					{#each targets as targetId (targetId)}
+						{@const rules = mine.filter((rule) => rule.targetId === targetId)}
+						<div class="list-row" data-rule-target={rules[0].targetName}>
+							<span class="list-row-main truncate text-sm text-gray-900">{rules[0].targetName}</span
+							>
+							<div class="flex flex-wrap items-center justify-end gap-1">
+								{#each rules as rule (rule.id)}
+									<form method="post" action="?/removeRule" use:enhance>
+										<input type="hidden" name="id" value={rule.id} />
+										<span class="chip">
+											{leadLabel(t, rule.leadMinutes)}
+											<button
+												type="submit"
+												class="-mr-1 ml-1"
+												use:armed
+												title={t('reminderRules.remove', {
+													lead: leadLabel(t, rule.leadMinutes),
+													name: rule.targetName
+												})}
+												aria-label={t('reminderRules.remove', {
+													lead: leadLabel(t, rule.leadMinutes),
+													name: rule.targetName
+												})}><Icon name="close" size={12} /></button
+											>
+										</span>
+									</form>
+								{/each}
+							</div>
+						</div>
+					{:else}
+						<p class="px-4 py-3 text-sm text-gray-500">{t('reminderRules.noneYet')}</p>
+					{/each}
+					<form
+						method="post"
+						action="?/addRule"
+						use:enhance
+						class="controls-sm flex flex-wrap items-center gap-2 px-4 py-3"
+						data-testid="add-rule-{group.kind}"
+					>
+						<input type="hidden" name="kind" value={group.kind} />
+						<select
+							name="targetId"
+							class="select input-sm w-auto min-w-0"
+							required
+							aria-label={t(group.title)}
+						>
+							<option value="" selected disabled>{t(group.choose)}</option>
+							{#each data.ruleTargets[group.kind] as target (target.id)}
+								<option value={target.id}>{target.name}</option>
+							{/each}
+						</select>
+						<LeadBox name="leadMinutes" value={60} label={t('reminderRules.howLongBefore')} />
+						<span class="text-sm text-gray-600">{t('reminderRules.before')}</span>
+						<button
+							type="submit"
+							class="icon-btn"
+							title={t('reminderRules.add')}
+							aria-label={t('reminderRules.add')}><Icon name="plus" /></button
+						>
+					</form>
+				</SettingGroup>
+			{/each}
 
 			<!--
 		Which kinds are worth hearing.

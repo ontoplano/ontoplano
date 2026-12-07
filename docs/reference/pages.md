@@ -11,7 +11,7 @@ own write surface, the way the endpoints in [the API](api.md) are the
 write surface for everything else; both end up calling the same
 [services](services.md).
 
-**71 pages, 243 actions.**
+**71 pages, 245 actions.**
 
 | Page                                 | Actions                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -70,7 +70,7 @@ write surface for everything else; both end up calling the same
 | `/offline`                           | —                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `/out`                               | —                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `/play`                              | —                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `/reminders`                         | `create`, `edit`, `dismiss`, `remove`, `addSound`, `removeSound`, `setSound`                                                                                                                                                                                                                                                                                                                         |
+| `/reminders`                         | `addRule`, `removeRule`, `create`, `edit`, `dismiss`, `remove`, `addSound`, `removeSound`, `setSound`                                                                                                                                                                                                                                                                                                |
 | `/ring`                              | —                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `/search`                            | —                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `/settings/account`                  | `rename`, `setWeeklyReviewMail`, `changeEmail`, `changePassword`, `revokeSession`, `signOutEverywhere`, `empty`, `delete`                                                                                                                                                                                                                                                                            |
@@ -496,6 +496,10 @@ Reminders were scattered: a block carried one, a birthday made one, and the
 only way to see what was coming was to wait for it. This is the list — and
 the place to set one that is about nothing at all, which is what an alarm
 clock is.
+
+**`addRule`**
+
+Remind this long before every block of an activity, a category or a tag.
 
 **`edit`**
 

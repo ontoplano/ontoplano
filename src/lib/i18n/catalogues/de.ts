@@ -3218,6 +3218,22 @@ export const messages: Catalogue = {
 	'remindLead.also': 'Auch:',
 	'remindLead.anotherLead': 'Noch eine Erinnerung, so lange vorher',
 	'remindLead.removeLead': '{lead} entfernen',
+	'reminderRules.activities': 'Erinnerungen nach Aktivität',
+	'reminderRules.activitiesHint': 'Jeder Block der Aktivität erinnert so lange vorher.',
+	'reminderRules.add': 'Diese Erinnerung hinzufügen',
+	'reminderRules.before': 'vorher',
+	'reminderRules.categories': 'Erinnerungen nach Kategorie',
+	'reminderRules.categoriesHint':
+		'Jeder Block der Kategorie erinnert so lange vorher, egal welche Aktivität.',
+	'reminderRules.chooseActivity': 'Aktivität wählen',
+	'reminderRules.chooseCategory': 'Kategorie wählen',
+	'reminderRules.chooseTag': 'Schlagwort wählen',
+	'reminderRules.howLongBefore': 'Wie lange vorher',
+	'reminderRules.noneYet': 'Noch keine.',
+	'reminderRules.remove': 'Erinnerung {lead} für {name} entfernen',
+	'reminderRules.tags': 'Erinnerungen nach Schlagwort',
+	'reminderRules.tagsHint':
+		'Jeder Block mit dem Schlagwort erinnert so lange vorher. Jede passende Erinnerung klingelt für sich.',
 	'reminders.aDayAndSomethingTo': 'Ein Tag und etwas, das vorab gesagt wird',
 	'reminders.aDayAndWhatTo': 'Ein Tag und was gesagt werden soll. Mehr nicht.',
 	'reminders.aSoundFile': 'Eine Audiodatei',
@@ -5119,6 +5135,8 @@ export const messages: Catalogue = {
 		'Einträge, Ziele, Personen, Rezepte, Ideen. Ein Feld über alles davon.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		'Einträge, Notizen, Ideen, Ziele, Personen, Rezepte, Aufgaben. Gruppiert nach dem, was sie sind.',
+	'tour.everyBlockOfAnActivity':
+		'Jeder Block einer Aktivität, Kategorie oder eines Schlagworts kann vorher erinnern — dreißig Minuten, ein Tag, drei Tage. Jede passende Erinnerung klingelt für sich.',
 	'tour.everyDeviceThatIsSigned': 'Jedes Gerät, das angemeldet ist',
 	'tour.everyMentionInOnePlace': 'Jede Erwähnung an einem Ort',
 	'tour.everyNotebookIsACover':
@@ -5245,6 +5263,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'Die Zahl öffnet die Zeilen',
 	'tour.rulesTheCountOpensTheLinesBody':
 		'Drücken Sie die Zahl neben einer Regel, um zu sehen, welche Zeilen sie erfasst. „Ohne Kategorie“ oben zeigt die, die noch keine erfasst.',
+	'tour.saidOnceForMany': 'Einmal gesagt, für viele Blöcke',
 	'tour.saveTheShapeYouAre':
 		'Speichern Sie die Form, die Sie gerade sehen, als Schema — eine Schulwoche, eine Ferienwoche — und wenden Sie es später auf jede Woche an.',
 	'tour.sayItInYourOwn': 'Sagen Sie es mit Ihren eigenen Worten',

@@ -1,3 +1,5 @@
+import type { Translate } from '$lib/i18n/core';
+
 /**
  * How long before something a reminder may ring, and how that is said.
  *
@@ -27,4 +29,17 @@ export function leadParts(minutes: number): { amount: number; unit: LeadUnit } {
 export function leadMinutes(amount: number, unit: LeadUnit): number {
 	const per = LEAD_UNITS.find((one) => one.key === unit)?.minutes ?? 1;
 	return Math.round(amount * per);
+}
+
+const DAY = 24 * 60;
+
+/** A lead as somebody says it: "Not at all", "10 min", "2 h", "A day", "3 days". */
+export function leadLabel(t: Translate, minutes: number): string {
+	if (minutes === 0) return t('tasks.plan.notAtAll');
+	if (minutes < 60) return t('tasks.plan.leadMinutes', { count: minutes });
+	if (minutes === DAY) return t('tasks.plan.aDay');
+	if (minutes % DAY === 0) return t('tasks.plan.leadDays', { count: minutes / DAY });
+	return minutes % 60 === 0
+		? t('tasks.plan.leadHours', { count: minutes / 60 })
+		: t('tasks.plan.leadHoursMinutes', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }

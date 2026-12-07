@@ -1821,6 +1821,37 @@ _Needs `schedule:read`; read-only._
 | ------------- | ------- | -------- | ---------------- |
 | `includePast` | boolean | —        | Default `false`. |
 
+### `reminder_rules` — Reminders said once for many blocks
+
+The standing reminders: every block of an activity, a category or a tag — or one block’s extra ones — rings this many minutes before it starts. Each that applies rings on its own. `add_reminder_rule` makes one, `remove_reminder_rule` takes it back.
+
+_Needs `schedule:read`; read-only._
+
+_Takes no parameters._
+
+### `add_reminder_rule` — Ring before every block of something
+
+"Remind me a day before anything in Health", "thirty minutes before every gym": every block of that activity, category or tag gets a reminder this long before it starts — including the ones already on the plan. Leads may be days long (minutes, up to ten years). `remove_reminder_rule` takes the answer’s id.
+
+_Needs `schedule:write`; writes; answers with `before` and `after`._
+
+| Parameter   | Type    | Required | What it is                                                                                                                                                                                                                                                                                  |
+| ----------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`      | string  | yes      | What it hangs off. One of: `activity`, `category`, `tag`.                                                                                                                                                                                                                                   |
+| `targetId`  | integer | yes      | The activity’s, category’s or tag’s id.                                                                                                                                                                                                                                                     |
+| `minutes`   | integer | yes      | How long before the start, in minutes: 30, 1440 for a day, 4320 for three.                                                                                                                                                                                                                  |
+| `requestId` | string  | —        | An id you choose for this call, such as a UUID, so it can be sent again safely: the same `requestId` with the same arguments within a day answers with the first answer, marked `replayed`, and nothing is made twice. Reused for a different call, it is refused with the code `conflict`. |
+
+### `remove_reminder_rule` — Stop a standing reminder
+
+Take back a rule `add_reminder_rule` made, by its id from `reminder_rules`. The reminders it put on blocks ahead go too, unless another rule asks for the same minute.
+
+_Needs `schedule:write`; writes; answers with `before` and `after`._
+
+| Parameter | Type    | Required | What it is     |
+| --------- | ------- | -------- | -------------- |
+| `id`      | integer | yes      | The rule’s id. |
+
 ### `set_alarm` — Set a reminder about nothing else
 
 A time and a sentence, reaching the phone even with the app closed — "take the bread out at ten past", "ring mum at six". Use this when there is nothing to schedule; when the reminder is _about_ something already on the day, `remind_before_block` hangs it on that block instead, which keeps the two together. `cancel_alarm` takes it back.

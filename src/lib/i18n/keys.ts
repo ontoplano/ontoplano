@@ -2730,6 +2730,20 @@ export type MessageKey =
 	| 'remindLead.also'
 	| 'remindLead.anotherLead'
 	| 'remindLead.removeLead'
+	| 'reminderRules.activities'
+	| 'reminderRules.activitiesHint'
+	| 'reminderRules.add'
+	| 'reminderRules.before'
+	| 'reminderRules.categories'
+	| 'reminderRules.categoriesHint'
+	| 'reminderRules.chooseActivity'
+	| 'reminderRules.chooseCategory'
+	| 'reminderRules.chooseTag'
+	| 'reminderRules.howLongBefore'
+	| 'reminderRules.noneYet'
+	| 'reminderRules.remove'
+	| 'reminderRules.tags'
+	| 'reminderRules.tagsHint'
 	| 'reminders.aDayAndSomethingTo'
 	| 'reminders.aDayAndWhatTo'
 	| 'reminders.aSoundFile'
@@ -4279,6 +4293,7 @@ export type MessageKey =
 	| 'tour.emailPasswordTheDevicesYou'
 	| 'tour.entriesGoalsPeopleRecipesIdeas'
 	| 'tour.entriesNotesIdeasGoalsPeople'
+	| 'tour.everyBlockOfAnActivity'
 	| 'tour.everyDeviceThatIsSigned'
 	| 'tour.everyMentionInOnePlace'
 	| 'tour.everyNotebookIsACover'
@@ -4369,6 +4384,7 @@ export type MessageKey =
 	| 'tour.rulesTagsPileUpBody'
 	| 'tour.rulesTheCountOpensTheLines'
 	| 'tour.rulesTheCountOpensTheLinesBody'
+	| 'tour.saidOnceForMany'
 	| 'tour.saveTheShapeYouAre'
 	| 'tour.sayItInYourOwn'
 	| 'tour.sayItInsteadOfTyping'
@@ -5136,6 +5152,7 @@ export interface MessageValuesFor {
 	'recurrence.weekdays': { days: string | number };
 	'recurrence.weekly': { weekday: string | number };
 	'remindLead.removeLead': { lead: string | number };
+	'reminderRules.remove': { lead: string | number; name: string | number };
 	'reminders.alarmsOnThisPhone': { count: number };
 	'reminders.atLeastMinutesFromNow': { count: number };
 	'reminders.billDue': { day: string | number; money: string | number; name: string | number };

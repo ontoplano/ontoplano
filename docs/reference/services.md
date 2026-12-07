@@ -39,6 +39,7 @@ shows up here on the next build.
 | [`calendar-feed`](#calendar-feed)                | The plan, published as a calendar anybody's software can read.                                                                                                                                                                                                                                                                                                                      |
 | [`calendars`](#calendars)                        | Calendars somebody else controls.                                                                                                                                                                                                                                                                                                                                                   |
 | [`client-errors`](#client-errors)                | Client-side errors, sent in with permission.                                                                                                                                                                                                                                                                                                                                        |
+| [`colour-palette`](#colour-palette)              | The colours this account has picked and named — see `$lib/colour-palette`.                                                                                                                                                                                                                                                                                                          |
 | [`commitments`](#commitments)                    | Custody, simple debts and reserves are stocks, not bank movements or budgets. A balance is the declared opening plus dated entries in its original currency. Splits and settlements retain their source evidence; nothing here invents money.                                                                                                                                       |
 | [`companions`](#companions)                      | The processes an instance needs BESIDE the app, and whether they exist.                                                                                                                                                                                                                                                                                                             |
 | [`ctx`](#ctx)                                    | The single argument every service function takes.                                                                                                                                                                                                                                                                                                                                   |
@@ -98,6 +99,7 @@ shows up here on the next build.
 | [`registration`](#registration)                  | Who is allowed to create an account here.                                                                                                                                                                                                                                                                                                                                           |
 | [`reminder-clock`](#reminder-clock)              | The thing that makes a reminder arrive when it says it will.                                                                                                                                                                                                                                                                                                                        |
 | [`reminder-delivery`](#reminder-delivery)        | The pass that makes a reminder arrive with the app shut.                                                                                                                                                                                                                                                                                                                            |
+| [`reminder-rules`](#reminder-rules)              | Reminders said once for many blocks — see `reminder_rules` in the schema.                                                                                                                                                                                                                                                                                                           |
 | [`reminder-sources`](#reminder-sources)          | The reminders nobody types.                                                                                                                                                                                                                                                                                                                                                         |
 | [`reminders`](#reminders)                        | Something that reaches out.                                                                                                                                                                                                                                                                                                                                                         |
 | [`request-replays`](#request-replays)            | A create sent twice, answered once.                                                                                                                                                                                                                                                                                                                                                 |
@@ -1548,6 +1550,29 @@ Forget one, once it has been dealt with.
 
 - `ClientErrorState`
 - `ReportedError`
+
+## colour-palette
+
+The colours this account has picked and named — see `$lib/colour-palette`.
+
+One settings row, so it goes wherever the account's settings go: export,
+import and deletion already carry it.
+
+### Functions
+
+#### `getPalette(userId)`
+
+#### `rememberColour(userId, raw)`
+
+A colour was picked somewhere.
+
+#### `keepColour(userId, raw, rawName)`
+
+Keep a colour under a name, until it is removed.
+
+#### `dropColour(userId, raw)`
+
+Stop keeping a colour.
 
 ## commitments
 
@@ -4998,6 +5023,63 @@ point. Idempotent per person per day, so this and the poll cannot make two.
 
 #### `deliverDueReminders(now)`
 
+## reminder-rules
+
+Reminders said once for many blocks — see `reminder_rules` in the schema.
+
+Every rule that applies to an occurrence writes its own reminder row, and
+they do not compete: a block's own lead, its activity's, its category's and
+each of its tags' all ring. Two that land on the same minute are one row,
+because `createReminder` keys a block's reminder by the occurrence and the
+time — one notification, not two at once.
+
+### Functions
+
+#### `listRules(ctx)`
+
+Every rule this account has, each with the name of what it hangs off.
+
+#### `blockLeads(ctx, kind, blockId)`
+
+A block's extra leads — its first is still its own `remind_lead_minutes`.
+
+#### `addRule(ctx, raw)`
+
+Remind this long before every block of this activity, category or tag.
+
+#### `removeRule(ctx, rawId)`
+
+Stop one. Not found and not yours are the same answer.
+
+#### `setBlockLeads(ctx, kind, rawBlockId, rawLeads)`
+
+A block's extra leads, replaced whole — what the block form posts.
+
+#### `ruleLeads(ctx)`
+
+Every lead the rules give a block, apart from its own first one.
+
+Loaded once per pass — generation makes a week of occurrences at a time and
+asking per occurrence would be a query each — and answered from memory.
+
+#### `applyRulesAhead(ctx)`
+
+The rules, written onto what is already on the plan.
+
+Occurrences are made ahead of time, so a rule added today would otherwise
+only reach the ones generated after it. Writing is idempotent, so this can
+run after any change.
+
+#### `dropRulesFor(ctx, kind, targetIds)`
+
+The rules on things that are gone, removed with them.
+
+### Types
+
+- `RuleKind`
+- `ReminderRule`
+- `RuledBlock` — A block, as far as rules care: which block, and what it is of.
+
 ## reminder-sources
 
 The reminders nobody types.
@@ -5941,6 +6023,10 @@ simply does not find it among the notebooks it lists.
 
 #### `setCaptureSettings(userId, settings)`
 
+#### `getFoldedShelves(userId)`
+
+#### `setShelfFolded(userId, section, folded)`
+
 #### `getNoteView(userId, notebookId)`
 
 #### `setNoteView(userId, notebookId, view)`
@@ -5950,6 +6036,7 @@ simply does not find it among the notebooks it lists.
 - `MoneyView`
 - `WeekSettings`
 - `GridHours`
+- `ShelfSection`
 
 ## slots
 

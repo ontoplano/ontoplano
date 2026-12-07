@@ -3209,6 +3209,22 @@ export const messages: Catalogue = {
 	'remindLead.also': 'También:',
 	'remindLead.anotherLead': 'Otro recordatorio, con esta antelación',
 	'remindLead.removeLead': 'Quitar {lead}',
+	'reminderRules.activities': 'Recordatorios por actividad',
+	'reminderRules.activitiesHint': 'Cada bloque de la actividad suena con esta antelación.',
+	'reminderRules.add': 'Añadir este recordatorio',
+	'reminderRules.before': 'antes',
+	'reminderRules.categories': 'Recordatorios por categoría',
+	'reminderRules.categoriesHint':
+		'Cada bloque de la categoría suena con esta antelación, sea cual sea su actividad.',
+	'reminderRules.chooseActivity': 'Elige una actividad',
+	'reminderRules.chooseCategory': 'Elige una categoría',
+	'reminderRules.chooseTag': 'Elige una etiqueta',
+	'reminderRules.howLongBefore': 'Cuánto antes',
+	'reminderRules.noneYet': 'Ninguno todavía.',
+	'reminderRules.remove': 'Quitar el recordatorio de {lead} de {name}',
+	'reminderRules.tags': 'Recordatorios por etiqueta',
+	'reminderRules.tagsHint':
+		'Cada bloque con la etiqueta suena con esta antelación. Cada recordatorio que aplica suena por su cuenta.',
 	'reminders.aDayAndSomethingTo': 'Un día y algo que decir primero',
 	'reminders.aDayAndWhatTo': 'Un día y qué decir. No se trata de nada más.',
 	'reminders.aSoundFile': 'Un archivo de sonido',
@@ -5083,6 +5099,8 @@ export const messages: Catalogue = {
 		'Entradas, metas, personas, recetas, ideas. Una sola caja sobre todo eso.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		'Entradas, notas, ideas, metas, personas, recetas, tareas. Agrupadas por lo que son.',
+	'tour.everyBlockOfAnActivity':
+		'Cada bloque de una actividad, categoría o etiqueta puede sonar antes: treinta minutos, un día, tres días. Cada uno que aplica suena por su cuenta.',
 	'tour.everyDeviceThatIsSigned': 'Todos los dispositivos con sesión iniciada',
 	'tour.everyMentionInOnePlace': 'Cada mención, en un solo lugar',
 	'tour.everyNotebookIsACover':
@@ -5209,6 +5227,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'El recuento abre las líneas',
 	'tour.rulesTheCountOpensTheLinesBody':
 		'Pulsa el número junto a una regla para ver qué líneas se queda. Sin categoría, arriba, muestra las que ninguna se ha quedado aún.',
+	'tour.saidOnceForMany': 'Dicho una vez, para muchos bloques',
 	'tour.saveTheShapeYouAre':
 		'Guarda la forma que estás viendo como un esquema — una semana escolar, una semana de vacaciones — y aplícala a cualquier semana después.',
 	'tour.sayItInYourOwn': 'Dilo con tus propias palabras',

@@ -3105,6 +3105,22 @@ export const messages: Catalogue = {
 	'remindLead.also': 'Also:',
 	'remindLead.anotherLead': 'Another reminder, this long before',
 	'remindLead.removeLead': 'Remove {lead}',
+	'reminderRules.activities': 'Reminders for activities',
+	'reminderRules.activitiesHint': 'Every block of the activity rings this long before it starts.',
+	'reminderRules.add': 'Add this reminder',
+	'reminderRules.before': 'before',
+	'reminderRules.categories': 'Reminders for categories',
+	'reminderRules.categoriesHint':
+		'Every block in the category rings this long before it starts, whatever its activity.',
+	'reminderRules.chooseActivity': 'Choose an activity',
+	'reminderRules.chooseCategory': 'Choose a category',
+	'reminderRules.chooseTag': 'Choose a tag',
+	'reminderRules.howLongBefore': 'How long before',
+	'reminderRules.noneYet': 'None yet.',
+	'reminderRules.remove': 'Remove the {lead} reminder for {name}',
+	'reminderRules.tags': 'Reminders for tags',
+	'reminderRules.tagsHint':
+		'Every block carrying the tag rings this long before it starts. Each reminder that applies rings on its own.',
 	'reminders.aDayAndSomethingTo': 'A day and something to say first',
 	'reminders.aDayAndWhatTo': 'A day and what to say. It is about nothing else.',
 	'reminders.aSoundFile': 'A sound file',
@@ -4938,6 +4954,8 @@ export const messages: Catalogue = {
 		'Entries, goals, people, recipes, ideas. One box over all of it.',
 	'tour.entriesNotesIdeasGoalsPeople':
 		'Entries, notes, ideas, goals, people, recipes, todos. Grouped by what they are.',
+	'tour.everyBlockOfAnActivity':
+		'Every block of an activity, a category or a tag can ring ahead — thirty minutes, a day, three days. Each one that applies rings on its own.',
 	'tour.everyDeviceThatIsSigned': 'Every device that is signed in',
 	'tour.everyMentionInOnePlace': 'Every mention, in one place',
 	'tour.everyNotebookIsACover':
@@ -5062,6 +5080,7 @@ export const messages: Catalogue = {
 	'tour.rulesTheCountOpensTheLines': 'The count opens the lines',
 	'tour.rulesTheCountOpensTheLinesBody':
 		'Press the number beside a rule to see which lines it claims. Uncategorized, at the top, shows the ones nothing claims yet.',
+	'tour.saidOnceForMany': 'Said once, for many blocks',
 	'tour.saveTheShapeYouAre':
 		'Save the shape you are looking at as a scheme — a term-time week, a holiday week — and apply it to any week later.',
 	'tour.sayItInYourOwn': 'Say it in your own words',
