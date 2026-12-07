@@ -348,19 +348,3 @@
 		<FoldingNotes content={item.notes} label={item.name} />
 	{/if}
 </RowCard>
-
-<style>
-	/* The size of the thing, beside the name; smaller on a phone, where the
-	   width is the name's. */
-	.item-thumb {
-		width: 3.5rem;
-		height: 3.5rem;
-	}
-
-	@media (width < 40rem) {
-		.item-thumb {
-			width: 2.75rem;
-			height: 2.75rem;
-		}
-	}
-</style>

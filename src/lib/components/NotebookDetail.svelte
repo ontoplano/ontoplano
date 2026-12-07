@@ -46,6 +46,8 @@
 	import { Selection } from '$lib/selection.svelte';
 	import SelectionBar from '$lib/components/SelectionBar.svelte';
 	import RowCard from '$lib/components/RowCard.svelte';
+	import { plainLine } from '$lib/markdown-plain';
+	import { splitPictures } from '$lib/picture-markdown';
 	import SelectBox from '$lib/components/SelectBox.svelte';
 	import BatchDialog from '$lib/components/BatchDialog.svelte';
 	import type { EntryBatchVerb } from '$lib/services/diary';
@@ -1510,8 +1512,34 @@
 	 * Two notes written on the same afternoon read as the same note otherwise,
 	 * and which one is the later of them is the thing somebody is looking for.
 	 */
+	/** When a note was written, its weekday first: "Mon, Dec 7, 2026, 9:07 PM". */
 	function when(iso: string): string {
-		return momentOf(iso, now());
+		return momentOf(iso, now(), { weekday: 'short' });
+	}
+
+	/** The same, short enough to stand beside a title on a phone: "Mon, Dec 7". */
+	function whenShort(iso: string): string {
+		return momentOf(iso, now(), {
+			weekday: 'short',
+			year: undefined,
+			hour: undefined,
+			minute: undefined
+		});
+	}
+
+	/**
+	 * What a closed row in the list shows of a note: the start of what it
+	 * says, as one line of words, and the first picture in it.
+	 *
+	 * A title alone left a list of notes reading like a list of filenames; the
+	 * date had a line of its own under it, so the words take that line and the
+	 * date moves up beside the title — the row is no taller than it was.
+	 */
+	function previewOf(entry: Entry): { line: string; picture: number | null } {
+		return {
+			line: plainLine(splitPictures(excerptOf(entry)).text),
+			picture: splitPictures(entry.content).pictures[0] ?? null
+		};
 	}
 </script>
 
@@ -2478,6 +2506,9 @@
 			notebook and so to no choice; they are always the list.
 		-->
 		{@const cards = notebookId !== null && view === 'grid'}
+		<!-- The picture slot is drawn on every row once one note has a picture,
+		     so the names line up down the list — the way the inventory does it. -->
+		{@const pictured = !cards && entries.some((one) => previewOf(one).picture !== null)}
 		<div
 			class={cards ? 'note-grid' : 'divide-y divide-gray-200'}
 			data-note-view={cards ? 'grid' : 'list'}
@@ -2609,7 +2640,43 @@
 							a wall: what a list of them is for is finding the one you meant.
 							Pressing the title opens it, and it stays open until pressed again.
 						-->
-						<RowCard quiet={noteSelection.selecting} stacked={cards}>
+						{@const preview = previewOf(entry)}
+						{#snippet noteThumb()}
+							<!-- Empty where there is no picture: no placeholder asking for one. -->
+							<span class="item-thumb note-thumb block">
+								{#if preview.picture !== null}
+									<button
+										type="button"
+										tabindex="-1"
+										aria-hidden="true"
+										class="size-full"
+										onclick={() => toggleNote(entry.id)}
+									>
+										<img
+											src="/media/{preview.picture}"
+											alt=""
+											loading="lazy"
+											class="size-full border border-gray-200 bg-gray-50 object-cover"
+										/>
+									</button>
+								{/if}
+							</span>
+						{/snippet}
+						{#snippet noteWhen()}
+							<span
+								class="tabular text-xs whitespace-nowrap text-gray-500"
+								title={when(entry.createdAt)}
+							>
+								<span class="sm:hidden">{whenShort(entry.createdAt)}</span>
+								<span class="max-sm:hidden">{when(entry.createdAt)}</span>
+							</span>
+						{/snippet}
+						<RowCard
+							quiet={noteSelection.selecting}
+							stacked={cards}
+							thumb={pictured ? noteThumb : undefined}
+							corner={cards ? undefined : noteWhen}
+						>
 							{#snippet rail()}
 								{#if noteSelection.selecting && !('mine' in entry && entry.mine === false)}
 									<SelectBox
@@ -2780,8 +2847,14 @@
 									{noteName(entry)}
 								</span>
 							</button>
+							{#if !cards && !openNotes.has(entry.id) && preview.line}
+								<!-- The start of the note, on the line the date used to have. -->
+								<p class="mt-0.5 truncate text-sm text-gray-500" data-note-preview>
+									{preview.line}
+								</p>
+							{/if}
 							<span class="tabular mt-0.5 text-xs text-gray-500">
-								{when(entry.createdAt)}
+								{#if cards}{when(entry.createdAt)}{/if}
 								{#if entry.archivedAt}
 									{t('notebookDetail.archived')}
 								{/if}
@@ -3419,6 +3492,16 @@
 	}
 
 	/* What a closed card shows of the note: its start, cut at a few lines. */
+	/*
+	 * On a phone a note with no picture gives its slot back to the words: the
+	 * names lining up is not worth a title broken into one word per line.
+	 */
+	@media (width < 40rem) {
+		:global(.row-card-thumb:has(> .note-thumb:empty)) {
+			display: none;
+		}
+	}
+
 	.note-excerpt {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;

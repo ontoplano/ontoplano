@@ -2159,6 +2159,23 @@ label:has(> input[type='radio']:not(:disabled)) {
 		padding: var(--row-pad-y) var(--row-pad-x);
 	}
 
+	/*
+	 * A picture beside a row's words — an inventory item, the first picture in
+	 * a note. The size of the thing beside the name; smaller on a phone, where
+	 * the width is the name's.
+	 */
+	.item-thumb {
+		width: 3.5rem;
+		height: 3.5rem;
+	}
+
+	@media (width < 40rem) {
+		.item-thumb {
+			width: 2.75rem;
+			height: 2.75rem;
+		}
+	}
+
 	.row-rail {
 		display: flex;
 		flex: none;
