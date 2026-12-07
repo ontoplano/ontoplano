@@ -55,7 +55,10 @@ test('a name no activity has is a new one, and only that asks for a category', a
 	await openNewBlock(page, 'picker-new');
 
 	const category = page.locator('select[name="newActivityCategoryId"]');
-	const before = (await category.boundingBox())!;
+	// Measured against the field, so the dialog scrolling a pixel cannot fail it.
+	const offset = async () =>
+		(await category.boundingBox())!.y - (await field(page).boundingBox())!.y;
+	const before = await offset();
 
 	await field(page).fill('Juggling practice');
 	await expect(page.getByTestId('new-activity')).toBeVisible();
@@ -63,9 +66,10 @@ test('a name no activity has is a new one, and only that asks for a category', a
 	await expect(category).toBeEnabled();
 	await expect(category).toBeVisible();
 	// Drawn all along, so it appearing moved nothing.
-	expect((await category.boundingBox())!.y).toBe(before.y);
+	expect(Math.abs((await offset()) - before)).toBeLessThan(1);
 
 	// Typed again as an existing name, in any case, it is that one.
+	await field(page).fill('');
 	await field(page).click();
 	const existing = (await optionsIn(page).first().innerText()).trim();
 	await field(page).fill(existing.toUpperCase());
@@ -78,7 +82,11 @@ test('it works from the keyboard alone, and Escape lets go of the list only', as
 	test.setTimeout(150_000);
 	await openNewBlock(page, 'picker-keys');
 
+	// Focus alone leaves the list shut — the form focuses this field as it
+	// opens, and a list nobody asked for covers the fields under it. Down opens it.
 	await field(page).focus();
+	await expect(optionsIn(page)).toHaveCount(0);
+	await page.keyboard.press('ArrowDown');
 	await expect(optionsIn(page).first()).toBeVisible();
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');

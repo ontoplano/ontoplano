@@ -16,8 +16,14 @@ async function notebookWithNotes(page: Page) {
 	const headers = { Origin: origin, 'x-sveltekit-action': 'true' };
 	await page.request.post('/notebooks?/create', { headers, form: { heading: 'Reading' } });
 	await visit(page, '/notebooks');
-	const href = await page.locator('a[href*="notebook="]').first().getAttribute('href');
-	const notebookId = new URL(href ?? '', origin).searchParams.get('notebook')!;
+	// The shelf links as `?notebook=N` beside the panel, and as `/notebooks/N` on a phone.
+	const href = await page
+		.locator('a[href*="notebook="], a[href^="/notebooks/"]')
+		.filter({ hasText: 'Reading' })
+		.first()
+		.getAttribute('href');
+	const url = new URL(href ?? '', origin);
+	const notebookId = url.searchParams.get('notebook') ?? url.pathname.split('/').pop()!;
 
 	const upload = await page.request.post('/media', {
 		headers: { Origin: origin },
@@ -38,7 +44,8 @@ async function notebookWithNotes(page: Page) {
 			headers,
 			form: { heading, content, notebookId }
 		});
-	await visit(page, `/notebooks?notebook=${notebookId}`);
+	// The notebook's own page: on a phone, `?notebook=` shows only the shelf.
+	await visit(page, `/notebooks/${notebookId}`);
 }
 
 for (const width of [390, 1280]) {
@@ -57,7 +64,11 @@ for (const width of [390, 1280]) {
 		);
 		// The date stands beside the title, weekday first, on one line with it.
 		const title = (await plain.locator('[data-note-title]').boundingBox())!;
-		const date = plain.getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),/).first();
+		// The short date on a phone, the full one wider; whichever is drawn.
+		const date = plain
+			.getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),/)
+			.and(page.locator(':visible'))
+			.first();
 		await expect(date).toBeVisible();
 		const dateBox = (await date.boundingBox())!;
 		expect(dateBox.x).toBeGreaterThan(title.x + title.width - 1);
