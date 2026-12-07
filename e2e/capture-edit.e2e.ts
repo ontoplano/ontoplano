@@ -95,12 +95,12 @@ test('quick capture can put a task block on the plan', async ({ page }) => {
 	const fold = dialog.getByText(/Category, notebook/);
 	await expect(fold).toHaveCount(1);
 	const box = dialog.getByRole('checkbox', { name: /New task block/ });
-	const foldTop = (await fold.boundingBox())!.y;
 	await box.check();
 	await expect(fold).toHaveCount(1);
 	await expect(dialog.locator('[name="startTime"]')).toBeVisible();
+	// The time is above the fold, not inside it.
 	const startTop = (await dialog.locator('[name="startTime"]').boundingBox())!.y;
-	expect(startTop).toBeLessThan(foldTop + 1);
+	expect(startTop).toBeLessThan((await fold.boundingBox())!.y);
 	// Its category is in the fold, which the rest of this test opens to choose one.
 	await fold.click();
 

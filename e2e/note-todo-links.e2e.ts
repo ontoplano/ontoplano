@@ -103,10 +103,12 @@ test('a note named by its number opens from another note', async ({ page }) => {
 	await page.getByRole('button', { name: 'Plan', exact: true }).click();
 	const reference = page.locator('a[data-ref="note"]').first();
 	await expect(reference).toHaveText('The hedge');
-	await expect(page.getByText('sixty metres of laurel')).toHaveCount(0);
+	// A closed row shows how a note starts; the opened note is its full body.
+	const opened = page.locator('.md', { hasText: 'sixty metres of laurel' });
+	await expect(opened).toHaveCount(0);
 
 	await reference.click();
-	await expect(page.getByText('sixty metres of laurel')).toBeVisible();
+	await expect(opened).toBeVisible();
 });
 
 /**

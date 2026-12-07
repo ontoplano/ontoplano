@@ -55,7 +55,9 @@ test('a note that is a checklist becomes the tasks it describes', async ({ page 
 
 	// The dialog shows what is about to be made, with what belongs to each —
 	// two similar lines are told apart by the notes under them.
-	const dialog = page.getByRole('dialog');
+	// By name: the notebook's own surface is a dialog too, and its row now
+	// shows how this note starts.
+	const dialog = page.getByRole('dialog', { name: 'Make tasks of this note' });
 	await expect(dialog.getByText('ring the plumber')).toBeVisible();
 	await expect(dialog.getByText('the boiler makes a noise after 9pm')).toBeVisible();
 	await expect(dialog.getByText('book the MOT')).toBeVisible();
