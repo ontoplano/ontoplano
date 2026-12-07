@@ -84,6 +84,9 @@ export const peekRefs: Action<HTMLElement, TodoRefs | undefined> = (node, initia
 	function press(event: MouseEvent) {
 		const ref = refOf(event.target);
 		if (!ref || !refs?.get(ref.seq)?.task) return;
+		// Writing that opens its references where they are — a notebook opens
+		// the task in its own tab — keeps that; pinning is for where nothing does.
+		if (node.closest('[data-opens-refs]')) return;
 		event.preventDefault();
 		event.stopPropagation();
 		clearTimeout(timer);

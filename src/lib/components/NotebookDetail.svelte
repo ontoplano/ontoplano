@@ -2887,6 +2887,7 @@
 									class="md mt-2 text-sm text-gray-900"
 									class:note-excerpt={!openNotes.has(entry.id)}
 									onclick={openReference}
+									data-opens-refs
 									use:peekRefs={todoRefs}
 								>
 									<!-- `renderMarkdown` escapes every character of the input before it emits a
