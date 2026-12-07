@@ -15,7 +15,7 @@
 	import RemindLead from '$lib/components/RemindLead.svelte';
 	import { NO_TAG_FILTER, UNTAGGED, isTagFiltering, passesTagFilter } from '$lib/tag-filter';
 	import SortControl from '$lib/components/SortControl.svelte';
-	import { agoOf, civilOf, momentOf } from '$lib/when';
+	import { agoOf, civilOf, momentOf, timeOf } from '$lib/when';
 	import {
 		RATING_ORDER,
 		compareByPriority,
@@ -68,7 +68,7 @@
 	import { taskRefs, type Refs } from '$lib/markdown';
 	import { ordinal } from '$lib/ordinal';
 	import { keepInView } from '$lib/actions/keep-in-view';
-	import { invalidateAll } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { cancelFor, changeNow, isPending } from '$lib/undo.svelte';
@@ -2162,7 +2162,8 @@
 										class="tabular border border-gray-200 bg-gray-50 px-1 text-[10px] text-gray-600"
 										title={t('todoRows.pulledOntoThisDay')}
 									>
-										{civilOf(todo.scheduledDate, now())}
+										{civilOf(todo.scheduledDate, now())}{#if todo.scheduledTime}
+											· {timeOf(`${todo.scheduledDate}T${todo.scheduledTime}`, now())}{/if}
 									</span>
 								{:else if todo.delegatedDate}
 									<!-- The day of the block it was delegated to: the task itself
@@ -2300,7 +2301,18 @@
 					 * it, and taking it back is what delete is for.
 					 */
 					const made = Number(result.data?.id ?? 0);
-					if (wasEditing) say(t('todoRows.saved'));
+					// An hour and a length made it a block: it has left this list
+					// for the calendar, so the way to it is the button.
+					const blockDate =
+						typeof result.data?.blockDate === 'string' ? result.data.blockDate : null;
+					if (blockDate)
+						say(t('capture.addedTo', { into: t('capture.planDestination') }), {
+							label: t('app.plan'),
+							// The query picks the block's day after resolving the route.
+							// eslint-disable-next-line svelte/no-navigation-without-resolve
+							run: () => goto(`${resolve('/calendar/calendar')}?from=${blockDate}`)
+						});
+					else if (wasEditing) say(t('todoRows.saved'));
 					else if (made > 0)
 						say(t('todoRows.taskAdded'), {
 							label: t('ui.edit'),
@@ -2331,6 +2343,7 @@
 					bind:notebookId={formNotebookId}
 					bind:tags={formTags}
 					scheduledDate={editing?.scheduledDate ?? ''}
+					scheduledTime={editing?.scheduledTime ?? ''}
 					{categories}
 					{notebooks}
 					bind:ratings={formRatings}

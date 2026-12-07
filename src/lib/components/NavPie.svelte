@@ -96,8 +96,13 @@
 	 * the thing you are after is in there. The tab names do, and they come
 	 * from `ROOM_TABS`, which is what the rooms' own strips draw, so the wheel
 	 * cannot promise a tab the room does not have.
+	 *
+	 * The line wraps on a phone, and only after a bar: the spaces inside a
+	 * tab's name and before the bar are non-breaking, so a shelf is never cut
+	 * in two and a line never starts with the bar.
 	 */
-	const TAB_SEPARATOR = ' | ';
+	const NBSP = '\u00a0';
+	const TAB_SEPARATOR = `${NBSP}| `;
 
 	const wedges = $derived(
 		placesFor(NAV_PLACES, { order, colors })
@@ -107,7 +112,9 @@
 				label: t(r.name),
 				icon: r.icon,
 				color: r.accent,
-				tabs: roomTabNames(t, r.key, hidden).join(TAB_SEPARATOR)
+				tabs: roomTabNames(t, r.key, hidden)
+					.map((name) => name.replaceAll(' ', NBSP))
+					.join(TAB_SEPARATOR)
 			}))
 	);
 

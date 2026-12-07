@@ -421,11 +421,12 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Send, now and next time',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'Something went wrong on this page. Send the technical details here, so it can be fixed?\n\t\t\t\t\tOnly what broke is sent — never what you wrote. Changeable any time in Preferences.',
+	'colourWell.back': 'Back',
 	'colourWell.custom': 'Custom',
 	'colourWell.forget': 'Remove {name}',
 	'colourWell.keep': 'Keep this colour',
 	'colourWell.kept': 'Saved',
-	'colourWell.nameIt': 'Name it to keep it',
+	'colourWell.nameIt': 'Name it',
 	'colourWell.nothingYet': 'Colours you pick show up here.',
 	'colourWell.recent': 'Recent',
 	'colourWell.remove': 'Remove',
@@ -897,11 +898,13 @@ export const messages: Catalogue = {
 	'fields.note.notebookTags': 'Notebook, tags',
 	'fields.note.separateWithCommasOrSpaces': 'Separate with commas or spaces. A leading # is fine.',
 	'fields.note.tagsExample': 'work, health',
-	'fields.todo.aBlockIs':
-		'A block is a task with a day, a time and a duration: it goes on the calendar.',
+	'fields.todo.becomesBlock': 'Saving makes it a block on the calendar; it leaves this list.',
+	'fields.todo.becomesTask':
+		'A day puts it on the calendar. An hour and a duration make it a block.',
+	'fields.todo.becomesTimed':
+		'At that hour on the calendar, still a task. A duration makes it a block.',
 	'fields.todo.categoryNotebookTagsNotesRatings': 'Category, notebook, tags, notes, ratings',
 	'fields.todo.day': 'Day',
-	'fields.todo.leaveItForNoDay': 'Leave it empty for a task with no day yet.',
 	'fields.todo.none': '— none —',
 	'fields.todo.separateWithCommasOrSpaces': 'Separate with commas or spaces. A leading # is fine.',
 	'fields.todo.tagsExample': 'kitchen, urgent, a1',
@@ -4420,6 +4423,10 @@ export const messages: Catalogue = {
 	'tasks.activities.noActivitiesYet': 'No activities yet',
 	'tasks.activities.nothingPutAway': 'Nothing is put away',
 	'tasks.activities.nothingUsesIt': 'Nothing uses it, so nothing else changes.',
+	'tasks.activities.orderAdded': 'Added',
+	'tasks.activities.orderBy': 'Order activities by',
+	'tasks.activities.orderEdited': 'Edited',
+	'tasks.activities.orderName': 'Name',
 	'tasks.activities.pastOccurrences': {
 		one: '{count} past occurrence, {span}',
 		other: '{count} past occurrences, {span}'
@@ -4574,8 +4581,8 @@ export const messages: Catalogue = {
 	'tasks.plan.label': 'Label: {label}',
 	'tasks.plan.lastFetchFailed': 'Last fetch failed: {lastError}',
 	'tasks.plan.leadDays': '{count} days',
+	'tasks.plan.leadDaysShort': '{count} d',
 	'tasks.plan.leadHours': '{count} h',
-	'tasks.plan.leadHoursMinutes': '{hours}h {minutes}',
 	'tasks.plan.leadMinutes': '{count} min',
 	'tasks.plan.leaveFullScreen': 'Leave full screen',
 	'tasks.plan.load': 'Load',

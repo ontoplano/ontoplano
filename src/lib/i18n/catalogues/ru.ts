@@ -442,11 +442,12 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Отправить сейчас и в следующий раз',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'На этой странице что-то пошло не так. Отправить сюда технические подробности, чтобы это можно исправить?\n\t\t\t\t\tОтправляется только то, что сломалось — никогда то, что вы написали. Это можно изменить в любой момент в настройках.',
+	'colourWell.back': 'Назад',
 	'colourWell.custom': 'Свой цвет',
 	'colourWell.forget': 'Убрать {name}',
 	'colourWell.keep': 'Сохранить цвет',
 	'colourWell.kept': 'Сохранённые',
-	'colourWell.nameIt': 'Назовите, чтобы сохранить',
+	'colourWell.nameIt': 'Назовите',
 	'colourWell.nothingYet': 'Выбранные цвета появятся здесь.',
 	'colourWell.recent': 'Недавние',
 	'colourWell.remove': 'Убрать',
@@ -932,11 +933,12 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Разделяйте запятыми или пробелами. Начальный # допускается.',
 	'fields.note.tagsExample': 'работа, здоровье',
-	'fields.todo.aBlockIs':
-		'Блок — это задача с днём, временем и длительностью: она попадает в календарь.',
+	'fields.todo.becomesBlock': 'При сохранении станет блоком в календаре и уйдёт из этого списка.',
+	'fields.todo.becomesTask': 'День ставит её в календарь. Время и длительность делают её блоком.',
+	'fields.todo.becomesTimed':
+		'В это время в календаре, всё ещё задача. Длительность сделает её блоком.',
 	'fields.todo.categoryNotebookTagsNotesRatings': 'Категория, блокнот, теги, заметки, оценки',
 	'fields.todo.day': 'День',
-	'fields.todo.leaveItForNoDay': 'Оставьте пустым для задачи, у которой пока нет дня.',
 	'fields.todo.none': '— нет —',
 	'fields.todo.separateWithCommasOrSpaces':
 		'Разделяйте запятыми или пробелами. Начальный # допускается.',
@@ -5022,6 +5024,10 @@ export const messages: Catalogue = {
 	'tasks.activities.noActivitiesYet': 'Активностей пока нет',
 	'tasks.activities.nothingPutAway': 'Ничего не убрано в архив',
 	'tasks.activities.nothingUsesIt': 'Оно нигде не используется, больше ничего не изменится.',
+	'tasks.activities.orderAdded': 'Дата добавления',
+	'tasks.activities.orderBy': 'Порядок активностей по',
+	'tasks.activities.orderEdited': 'Дата изменения',
+	'tasks.activities.orderName': 'Название',
 	'tasks.activities.pastOccurrences': {
 		one: '{count} прошлое повторение, {span}',
 		few: '{count} прошлых повторения, {span}',
@@ -5192,8 +5198,8 @@ export const messages: Catalogue = {
 	'tasks.plan.label': 'Название: {label}',
 	'tasks.plan.lastFetchFailed': 'Последняя загрузка не удалась: {lastError}',
 	'tasks.plan.leadDays': '{count} дн.',
+	'tasks.plan.leadDaysShort': '{count} д',
 	'tasks.plan.leadHours': '{count} ч',
-	'tasks.plan.leadHoursMinutes': '{hours} ч {minutes}',
 	'tasks.plan.leadMinutes': '{count} мин',
 	'tasks.plan.leaveFullScreen': 'Выйти из полноэкранного режима',
 	'tasks.plan.load': 'Загрузить',

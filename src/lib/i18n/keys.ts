@@ -396,6 +396,7 @@ export type MessageKey =
 	| 'clientErrorPrompt.sendErrorDetails'
 	| 'clientErrorPrompt.sendNowAndNextTime'
 	| 'clientErrorPrompt.somethingWentWrongOnThis'
+	| 'colourWell.back'
 	| 'colourWell.custom'
 	| 'colourWell.forget'
 	| 'colourWell.keep'
@@ -785,10 +786,11 @@ export type MessageKey =
 	| 'fields.note.notebookTags'
 	| 'fields.note.separateWithCommasOrSpaces'
 	| 'fields.note.tagsExample'
-	| 'fields.todo.aBlockIs'
+	| 'fields.todo.becomesBlock'
+	| 'fields.todo.becomesTask'
+	| 'fields.todo.becomesTimed'
 	| 'fields.todo.categoryNotebookTagsNotesRatings'
 	| 'fields.todo.day'
-	| 'fields.todo.leaveItForNoDay'
 	| 'fields.todo.none'
 	| 'fields.todo.separateWithCommasOrSpaces'
 	| 'fields.todo.tagsExample'
@@ -3821,6 +3823,10 @@ export type MessageKey =
 	| 'tasks.activities.noActivitiesYet'
 	| 'tasks.activities.nothingPutAway'
 	| 'tasks.activities.nothingUsesIt'
+	| 'tasks.activities.orderAdded'
+	| 'tasks.activities.orderBy'
+	| 'tasks.activities.orderEdited'
+	| 'tasks.activities.orderName'
 	| 'tasks.activities.pastOccurrences'
 	| 'tasks.activities.ratherArchive'
 	| 'tasks.activities.ratherKeepArchived'
@@ -3955,8 +3961,8 @@ export type MessageKey =
 	| 'tasks.plan.label'
 	| 'tasks.plan.lastFetchFailed'
 	| 'tasks.plan.leadDays'
+	| 'tasks.plan.leadDaysShort'
 	| 'tasks.plan.leadHours'
-	| 'tasks.plan.leadHoursMinutes'
 	| 'tasks.plan.leadMinutes'
 	| 'tasks.plan.leaveFullScreen'
 	| 'tasks.plan.load'
@@ -5313,8 +5319,8 @@ export interface MessageValuesFor {
 	'tasks.plan.label': { label: string | number };
 	'tasks.plan.lastFetchFailed': { lastError: string | number };
 	'tasks.plan.leadDays': { count: number };
+	'tasks.plan.leadDaysShort': { count: number };
 	'tasks.plan.leadHours': { count: number };
-	'tasks.plan.leadHoursMinutes': { hours: string | number; minutes: string | number };
 	'tasks.plan.leadMinutes': { count: number };
 	'tasks.plan.markBlockAsDone': { title: string | number };
 	'tasks.plan.newBlockOn': { day: string | number };

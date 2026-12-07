@@ -18,6 +18,26 @@ the shape of the data changing. Bumping the minor per batch is what ran this
 file to 0.161 in a few months, which tells a reader nothing about which
 releases mattered.
 
+## 0.186.15 — 2026-12-07
+
+- A task can be given an hour on its day. It stays on the task list with the hour beside its day, and the calendar draws it at that hour as a block that fades out, since nobody said when it ends.
+- The task form has the day, an hour and a duration side by side, in place of the "task block" box. An hour and a duration make the task a block on the calendar, and that now works from a task's own editor too, not only from quick add.
+- Changing a task's day in its editor is saved. It used to be ignored.
+- The buttons in a list's filter strip are filled tiles instead of thin outlines.
+- Activities can be ordered by name, by when they were added or by when they were last edited, either way round. By name is now alphabetical, ignoring case, rather than capitals and digits first.
+- Dragging a block with the mouse moves it, without asking; Ctrl-drag copies it. Only a drag with a finger, which has no Ctrl, still asks whether to move or copy.
+- A half-hour block at the calendar's smallest zoom keeps its name, in smaller type, instead of becoming a bare bar.
+- A new block's preview on the calendar shows the name of an activity being made in the same form, in its category's colour, rather than the block's notes.
+- On a phone, the list of a room's tabs under its name on the room wheel wraps onto a second line instead of running off both sides of the screen.
+- On a phone, the colour shelf that opens from a colour well takes the whole screen, with larger colours spaced apart, a back arrow, and Custom at the bottom under the thumb.
+- The name field in the colour shelf is a proper box with a shorter placeholder that fits, and the tick that keeps the name is a box of the same height and corners beside it.
+- In the playful style, search fields drawn as a single line no longer have that line curl up at both ends.
+- Adding a reminder on the reminders page no longer saves the next one in a different unit from the one on screen. A 270-minute reminder had been coming back as 270 hours.
+- A reminder can be set a fraction of a unit ahead — 4.5 hours — kept to the minute.
+- A reminder's lead reads in the units it is made of: 4 h 30 min rather than 4h 30, and 11 d 6 h rather than 270 h.
+- On the reminders page, the activity, category or tag a reminder is for is typed at and found loosely, the same picker as a new block's activity, and it clears once the reminder is added.
+- A typed-at picker's list is no longer cut off by the section around it.
+
 ## 0.186.14 — 2026-12-07
 
 - Reminders has a colour of its own in Preferences → The menu, which you can change like any other room's. It used to borrow the calendar's and showed a swatch you could not press.

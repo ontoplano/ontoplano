@@ -1,28 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { register, testEmail } from './helpers/account';
 import { visit } from './helpers/visit';
-
-/**
- * The width the page actually has, which is not always the window's.
- *
- * `html` reserves a scrollbar gutter so a route with a scrollbar and one
- * without do not shift the page sideways between them. Where the browser
- * draws classic scrollbars — a headless Linux Chromium does, a phone does not
- * — that gutter comes off the initial containing block, so an overlay pinned
- * to `inset: 0` is fifteen pixels narrower than the window, and narrower than
- * `clientWidth` too, which counts the gutter as page. Measured rather than
- * derived: a `fixed; inset: 0` probe is the thing being asserted about.
- */
-async function layoutWidth(page: import('@playwright/test').Page): Promise<number> {
-	return page.evaluate(() => {
-		const probe = document.createElement('div');
-		probe.style.cssText = 'position:fixed;inset:0;pointer-events:none;visibility:hidden';
-		document.body.append(probe);
-		const width = probe.getBoundingClientRect().width;
-		probe.remove();
-		return width;
-	});
-}
+import { layoutWidth } from './helpers/layout';
 
 /**
  * The shell, held in a hand.
@@ -71,11 +50,21 @@ test('the phone bar carries home and the raised pie; nothing pulls to refresh', 
 	await expect(wedges.first()).toBeVisible();
 
 	const named: string[] = [];
+	const width = await layoutWidth(page);
 	for (let i = 0; i < (await wedges.count()); i += 1) {
 		await wedges.nth(i).hover();
 		named.push(
 			((await page.locator('[data-pie="rooms"] .pie-hud-name').textContent()) ?? '').trim()
 		);
+		// The shelves under the name wrap rather than running off the screen.
+		const tabs = await page.evaluate(() => {
+			const r = document.querySelector('[data-pie="rooms"] .pie-hud-tabs')?.getBoundingClientRect();
+			return r && { left: r.left, right: r.right };
+		});
+		if (tabs) {
+			expect(tabs.left, named.at(-1)).toBeGreaterThanOrEqual(0);
+			expect(tabs.right, named.at(-1)).toBeLessThanOrEqual(width);
+		}
 	}
 	expect(named).toContain('Calendar');
 	expect(named, 'Home is a button in the bar, not a wedge').not.toContain('Home');

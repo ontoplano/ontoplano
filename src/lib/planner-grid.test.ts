@@ -2,9 +2,14 @@ import { describe, expect, test } from 'vitest';
 import {
 	baseGridOptions,
 	blockName,
+	buildTaskDayEvents,
+	eventFitsSmallText,
+	eventFitsText,
 	GRID_TAP_DURATION,
+	GRID_ZOOM_LEVELS,
 	hourToTime,
 	snapTimeDown,
+	TIMED_TASK_MINUTES,
 	windowForEvents
 } from './planner-grid';
 
@@ -227,5 +232,45 @@ describe('a task put on a day without a time', () => {
 		});
 		expect((open.start as Date).getDate()).toBe(3);
 		expect(done.classNames).toContain('og-event--bill-paid');
+	});
+});
+
+/** A half hour at the tightest zoom is too short for the name's own size, not for a name. */
+describe('how much a short block says', () => {
+	const tightest = GRID_ZOOM_LEVELS[0];
+	const block = (minutes: number) => ({
+		start: new Date(2026, 8, 3, 8, 0),
+		end: new Date(2026, 8, 3, 8, minutes)
+	});
+
+	test('a half hour keeps its name, in the smaller type', () => {
+		expect(eventFitsText(block(30), tightest)).toBe(false);
+		expect(eventFitsSmallText(block(30), tightest)).toBe(true);
+	});
+
+	test('a quarter hour is a bar', () => {
+		expect(eventFitsSmallText(block(15), tightest)).toBe(false);
+	});
+});
+
+describe('a task put on a day at an hour', () => {
+	test('is an hour at that hour, fading, still a task', () => {
+		const [timed] = buildTaskDayEvents([
+			{
+				id: 9,
+				title: 'ring the bank',
+				scheduledDate: '2026-09-03',
+				scheduledTime: '10:00',
+				done: false,
+				color: '#0f766e'
+			}
+		]);
+		expect(timed.allDay).toBeFalsy();
+		expect((timed.start as Date).getHours()).toBe(10);
+		expect(((timed.end as Date).getTime() - (timed.start as Date).getTime()) / 60_000).toBe(
+			TIMED_TASK_MINUTES
+		);
+		expect(timed.classNames).toContain('og-event--task-timed');
+		expect(timed.extendedProps).toMatchObject({ kind: 'task', refId: 9 });
 	});
 });

@@ -1,6 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { register, testEmail } from './helpers/account';
 import { visit } from './helpers/visit';
+
+/** A rule's target, picked the way a person would: typed loosely, then chosen. */
+async function chooseTarget(form: Locator, name: string) {
+	const field = form.getByRole('combobox').first();
+	await field.click();
+	await field.fill(name.slice(0, 3));
+	await form.getByRole('option', { name }).click();
+}
 
 /**
  * Reminders said once for many blocks, from the reminders page.
@@ -18,7 +26,7 @@ for (const width of [390, 1280]) {
 
 		const add = page.getByTestId('add-rule-category');
 		await add.scrollIntoViewIfNeeded();
-		await add.locator('select[name="targetId"]').selectOption({ label: 'health' });
+		await chooseTarget(add, 'health');
 		await add.getByRole('spinbutton').fill('3');
 		await add.getByRole('combobox', { name: 'How long before' }).selectOption('days');
 		await add.getByRole('button', { name: 'Add this reminder' }).click();
@@ -53,4 +61,103 @@ test('a block keeps more than one reminder of its own', async ({ page }) => {
 	await expect(more).toContainText('A day');
 	await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 	await expect(dialog).toBeHidden();
+});
+
+/**
+ * What the lead box shows is what the next one saves.
+ *
+ * Adding a rule resets its form, and the browser put the number and the unit
+ * back to their defaults while the box went on holding the unit typed before
+ * — so the screen said minutes and the next rule was saved in hours: a
+ * 270-minute reminder came back as 270 hours.
+ */
+test('the lead box saves what it shows, rule after rule', async ({ page }) => {
+	test.setTimeout(150_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await register(page, testEmail('rules-reset'));
+	await visit(page, '/reminders');
+
+	const add = page.getByTestId('add-rule-category');
+	await add.scrollIntoViewIfNeeded();
+	const unit = add.getByRole('combobox', { name: 'How long before' });
+
+	await chooseTarget(add, 'health');
+	await add.getByRole('spinbutton').fill('270');
+	await unit.selectOption('minutes');
+	await add.getByRole('button', { name: 'Add this reminder' }).click();
+	await expect(page.locator('[data-rule-target="health"]')).toContainText('4 h 30 min');
+
+	// The unit on screen now, whatever it is, is the unit the next one is saved in.
+	const shown = await unit.inputValue();
+	await chooseTarget(add, 'work');
+	await add.getByRole('spinbutton').fill('2');
+	await add.getByRole('button', { name: 'Add this reminder' }).click();
+	const expected = { minutes: '2 min', hours: '2 h', days: '2 days' }[shown];
+	await expect(page.locator('[data-rule-target="work"]')).toContainText(expected!);
+});
+
+test('a lead can be a fraction of an hour, and a long one reads in days', async ({ page }) => {
+	test.setTimeout(150_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await register(page, testEmail('rules-fraction'));
+	await visit(page, '/reminders');
+
+	const add = page.getByTestId('add-rule-category');
+	await add.scrollIntoViewIfNeeded();
+	const unit = add.getByRole('combobox', { name: 'How long before' });
+
+	await chooseTarget(add, 'health');
+	await add.getByRole('spinbutton').fill('4.5');
+	await unit.selectOption('hours');
+	await add.getByRole('button', { name: 'Add this reminder' }).click();
+	await expect(page.locator('[data-rule-target="health"]')).toContainText('4 h 30 min');
+
+	await chooseTarget(add, 'work');
+	await add.getByRole('spinbutton').fill('270');
+	await unit.selectOption('hours');
+	await add.getByRole('button', { name: 'Add this reminder' }).click();
+	await expect(page.locator('[data-rule-target="work"]')).toContainText('11 d 6 h');
+});
+
+test('a rule is for something picked loosely, and the pick clears once it is added', async ({
+	page
+}) => {
+	test.setTimeout(150_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await register(page, testEmail('rules-fuzzy'));
+	await visit(page, '/reminders');
+
+	const add = page.getByTestId('add-rule-category');
+	await add.scrollIntoViewIfNeeded();
+	const field = add.getByRole('combobox', { name: 'Reminders for categories' });
+
+	// Everything first, then narrowed loosely: "hl" is not a substring of health.
+	const listed = add.getByRole('listbox').getByRole('option');
+	await field.click();
+	expect(await listed.count()).toBeGreaterThanOrEqual(3);
+	// Every option is on top, not cut off by the section the field sits in.
+	const covered = await listed.evaluateAll((options) =>
+		options
+			.filter((option) => {
+				const r = option.getBoundingClientRect();
+				return !option.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2));
+			})
+			.map((option) => option.textContent?.trim())
+	);
+	expect(covered).toEqual([]);
+	await field.fill('hl');
+	await expect(listed.first()).toHaveText('health');
+	await page.keyboard.press('Enter');
+	await expect(field).toHaveValue('health');
+
+	await add.getByRole('button', { name: 'Add this reminder' }).click();
+	await expect(page.locator('[data-rule-target="health"]')).toBeVisible();
+	// Cleared, on screen and in what it would send.
+	await expect(field).toHaveValue('');
+	await expect(add.locator('input[type=hidden][name=targetId]')).toHaveValue('');
+
+	// Nothing to make here: a name no category has finds nothing.
+	await field.click();
+	await field.fill('zzzz');
+	await expect(add.getByText('Nothing matches', { exact: true })).toBeVisible();
 });

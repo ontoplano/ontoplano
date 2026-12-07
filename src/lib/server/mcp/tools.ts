@@ -867,6 +867,7 @@ function briefly(todo: Todo): Record<string, unknown> {
 	out.seq = todo.notebookSeq ?? undefined;
 	out.notes = todo.notes || undefined;
 	out.scheduledDate = todo.scheduledDate || undefined;
+	out.scheduledTime = todo.scheduledTime || undefined;
 	out.category = todo.categoryName || undefined;
 	out.notebookId = todo.notebookId ?? undefined;
 	out.notebook = todo.notebookTitle || undefined;
@@ -2356,6 +2357,9 @@ export const TOOLS: Tool[] = [
 				title: text('What the task is, in the person’s own words.'),
 				notes: text('Anything else about it.'),
 				scheduledDate: text('The day to put it on, as YYYY-MM-DD. Usually omitted.'),
+				scheduledTime: text(
+					'The hour on that day, as HH:MM, when the person said one — "ring the bank at ten". It stays a task, drawn at that hour on the calendar; a block with a length is `add_block`. Without a day it is today’s.'
+				),
 				notebookId: {
 					type: 'integer',
 					description:
@@ -2381,6 +2385,7 @@ export const TOOLS: Tool[] = [
 				notebookId: args.notebookId ?? null,
 				tags: args.tags,
 				scheduledDate: args.scheduledDate ? day(args.scheduledDate, 'scheduledDate') : null,
+				scheduledTime: args.scheduledTime ?? null,
 				attributes: attributesSent(args)
 			});
 			/*
@@ -2631,12 +2636,15 @@ export const TOOLS: Tool[] = [
 		input: object(
 			{
 				id: { type: 'integer', description: 'The todo’s id.' },
-				date: text('The day, as YYYY-MM-DD.')
+				date: text('The day, as YYYY-MM-DD.'),
+				time: text(
+					'The hour on that day, as HH:MM — it stays a task, drawn at that hour. An empty string takes the hour off; left out, the hour it had is kept.'
+				)
 			},
 			['id', 'date']
 		),
 		run: (ctx, args) => {
-			scheduleTodo(ctx, Number(args.id), day(args.date, 'date'));
+			scheduleTodo(ctx, Number(args.id), day(args.date, 'date'), args.time);
 			return { ok: true };
 		}
 	},

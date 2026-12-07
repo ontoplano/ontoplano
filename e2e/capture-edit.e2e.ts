@@ -87,34 +87,43 @@ test('quick capture can put a task block on the plan', async ({ page }) => {
 	await dialog.locator('[name="heading"]').fill('Plan the garden');
 
 	/*
-	 * Whether this is a block is the one decision the sheet has, so it stands
-	 * outside the fold — and ticking it shows what it means and nothing else:
-	 * a day, a time and a duration appear under it, and the fold stays as it
-	 * was, so a person ticking it to see what it does sees exactly that.
+	 * Whether this is a block is the one decision the sheet has, so the day,
+	 * the hour and the length stand outside the fold — and there is no box to
+	 * tick: an hour and a length are what make it one, and the line under them
+	 * says which of the three it will be as they are filled in.
 	 */
 	const fold = dialog.getByText(/Category, notebook/);
 	await expect(fold).toHaveCount(1);
-	const box = dialog.getByRole('checkbox', { name: /New task block/ });
-	await box.check();
-	await expect(fold).toHaveCount(1);
-	await expect(dialog.locator('[name="startTime"]')).toBeVisible();
-	// The time is above the fold, not inside it.
-	const startTop = (await dialog.locator('[name="startTime"]').boundingBox())!.y;
-	expect(startTop).toBeLessThan((await fold.boundingBox())!.y);
-	// Its category is in the fold, which the rest of this test opens to choose one.
-	await fold.click();
+	const start = dialog.locator('[name="scheduledTime"]');
+	const length = dialog.locator('[name="durationMinutes"]');
+	const becomes = dialog.getByTestId('todo-becomes');
+	expect((await start.boundingBox())!.y).toBeLessThan((await fold.boundingBox())!.y);
+	await expect(length).toBeDisabled();
+	// Layout offsets, not boxes on screen: the sheet scrolls to a field and
+	// rises into place under a transform, and neither is the layout moving.
+	const top = (el: HTMLElement | SVGElement) => {
+		let y = 0;
+		for (let at: HTMLElement | null = el as HTMLElement; at; at = at.offsetParent as HTMLElement)
+			y += at.offsetTop;
+		return y;
+	};
+	const gap = async () => (await fold.evaluate(top)) - (await becomes.evaluate(top));
 
-	/*
-	 * And it opens on a day and a round hour rather than on two empty required
-	 * fields — the browser's own time picker fills the minutes from the clock,
-	 * so an empty field meant choosing six in the evening and getting 18:27.
-	 */
+	// An hour alone: still a task, and the day it is on is filled in.
+	await start.fill('10:30');
+	await start.dispatchEvent('change');
+	await expect(becomes).toContainText('still a task');
 	await expect(dialog.locator('[name="scheduledDate"]')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
-	await expect(dialog.locator('[name="startTime"]')).toHaveValue(/^\d{2}:00$/);
+	const under = await gap();
+
+	// And a length: a block. The line changed and nothing under it moved.
+	await length.fill('45');
+	await expect(becomes).toContainText('a block on the calendar');
+	expect(Math.abs((await gap()) - under)).toBeLessThan(1);
 
 	await dialog.locator('[name="scheduledDate"]').fill(date);
-	await dialog.locator('[name="startTime"]').fill('10:30');
-	await dialog.locator('[name="durationMinutes"]').fill('45');
+	// Its category is in the fold, which the rest of this test opens to choose one.
+	await fold.click();
 	const category = dialog.locator('[name="categoryId"]');
 	await expect.poll(() => category.locator('option').count()).toBeGreaterThan(1);
 	await category.selectOption({ index: 1 });
@@ -136,9 +145,9 @@ test('quick capture can put a task block on the plan', async ({ page }) => {
 		headers: { Origin: origin, 'x-sveltekit-action': 'true' },
 		form: {
 			heading: 'Rejected block',
-			asBlock: 'true',
 			scheduledDate: date,
-			startTime: 'invalid',
+			scheduledTime: 'invalid',
+			durationMinutes: '30',
 			categoryId
 		}
 	});

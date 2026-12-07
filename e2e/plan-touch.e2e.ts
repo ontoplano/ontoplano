@@ -481,7 +481,7 @@ test.describe('with a finger', () => {
 	});
 });
 
-test('dragging a block asks whether to move or copy it', async ({ page }) => {
+test('a mouse drag moves a block, and a Ctrl drag copies it', async ({ page }) => {
 	test.setTimeout(180_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await register(page, testEmail('plan-drag-choice'));
@@ -496,51 +496,30 @@ test('dragging a block asks whether to move or copy it', async ({ page }) => {
 		.filter({ hasText: 'Move or copy me' })
 		.first();
 	await expect(block).toBeVisible();
-	const box = (await block.boundingBox())!;
-	const x = box.x + box.width / 2;
-	const y = box.y + Math.min(20, box.height / 2);
-	await page.mouse.move(x, y);
-	await page.mouse.down();
-	await page.mouse.move(x, y + 80, { steps: 12 });
-	await page.mouse.up();
+	const named = page.locator('.ec-event.ec-draggable').filter({ hasText: 'Move or copy me' });
 	const choice = page.getByRole('dialog', { name: 'Place task block' });
-	await expect(choice).toBeVisible();
-	await expect(choice.getByRole('button', { name: 'Copy' })).toBeVisible();
-	await expect(choice.getByRole('button', { name: 'Move here' })).toBeVisible();
-	await choice.getByRole('button', { name: 'Cancel' }).click();
-	await expect(choice).toBeHidden();
-	await expect(block).toBeVisible();
-	const original = (await block.boundingBox())!;
-	await page.mouse.move(original.x + original.width / 2, original.y + 20);
+
+	// Plain: it moves, and nothing is asked — the question is for a finger,
+	// which has no Ctrl to hold.
+	const box = (await block.boundingBox())!;
+	await page.mouse.move(box.x + box.width / 2, box.y + 20);
 	await page.mouse.down();
-	await page.mouse.move(original.x + original.width / 2, original.y + 100, { steps: 12 });
+	await page.mouse.move(box.x + box.width / 2, box.y + 100, { steps: 12 });
 	await page.mouse.up();
-	await expect(choice).toBeVisible();
-	await choice.getByRole('button', { name: 'Copy' }).click();
 	await expect(choice).toBeHidden();
-	await expect
-		.poll(() =>
-			page.locator('.ec-event.ec-draggable').filter({ hasText: 'Move or copy me' }).count()
-		)
-		.toBe(2);
-	const moving = page
-		.locator('.ec-event.ec-draggable')
-		.filter({ hasText: 'Move or copy me' })
-		.first();
-	const beforeMove = (await moving.boundingBox())!;
-	await page.mouse.move(beforeMove.x + beforeMove.width / 2, beforeMove.y + 20);
+	await expect.poll(async () => (await block.boundingBox())?.y ?? 0).not.toBe(box.y);
+	await expect(named).toHaveCount(1);
+
+	// With Ctrl held: a copy, the original left where it was.
+	const moved = (await block.boundingBox())!;
+	await page.keyboard.down('Control');
+	await page.mouse.move(moved.x + moved.width / 2, moved.y + 20);
 	await page.mouse.down();
-	await page.mouse.move(beforeMove.x + beforeMove.width / 2, beforeMove.y + 100, { steps: 12 });
+	await page.mouse.move(moved.x + moved.width / 2, moved.y + 100, { steps: 12 });
 	await page.mouse.up();
-	await expect(choice).toBeVisible();
-	await choice.getByRole('button', { name: 'Move here' }).click();
+	await page.keyboard.up('Control');
 	await expect(choice).toBeHidden();
-	await expect
-		.poll(() =>
-			page.locator('.ec-event.ec-draggable').filter({ hasText: 'Move or copy me' }).count()
-		)
-		.toBe(2);
-	await expect.poll(async () => (await moving.boundingBox())?.y ?? 0).not.toBe(beforeMove.y);
+	await expect.poll(() => named.count()).toBe(2);
 });
 
 /** What a tap on a block must not leave behind. */

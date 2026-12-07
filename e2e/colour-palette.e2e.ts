@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { register, testEmail } from './helpers/account';
 import { visit } from './helpers/visit';
+import { layoutBox } from './helpers/layout';
 
 /**
  * Every colour well opens the account's palette before the browser's picker.
@@ -47,7 +48,7 @@ for (const width of [390, 1400]) {
 
 		// Named, it survives a reload and sits on its own shelf.
 		await media.click();
-		await palette.getByPlaceholder('Name it to keep it').fill('Sea');
+		await palette.getByPlaceholder('Name it', { exact: true }).fill('Sea');
 		await palette.getByRole('button', { name: 'Keep this colour' }).click();
 		await expect(palette.getByText('Sea')).toBeVisible();
 		await expect(palette.getByRole('button', { name: '#336699' })).toHaveCount(0);
@@ -66,3 +67,66 @@ for (const width of [390, 1400]) {
 		await expect(palette.getByText('Sea')).toHaveCount(0);
 	});
 }
+
+test('on a phone the palette is a screen, and its name field is one box with its button', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await register(page, testEmail('palette-sheet'));
+	await visit(page, '/settings/preferences');
+	// Playful is where the blanket radius curled a one-rule field's ends up.
+	await page.evaluate(() => (document.documentElement.dataset.style = 'playful'));
+
+	const goals = page.getByLabel('The colour for Goals');
+	await goals.scrollIntoViewIfNeeded();
+	await goals.click();
+	const palette = page.getByTestId('palette');
+	await expect(palette).toBeVisible();
+
+	// The whole screen, top to bottom.
+	const sheet = (await palette.boundingBox())!;
+	const screen = await layoutBox(page);
+	expect(sheet.x).toBe(0);
+	expect(sheet.y).toBe(0);
+	expect(sheet.width).toBe(screen.width);
+	expect(sheet.height).toBe(screen.height);
+
+	// The field and the button that keeps it: same height, same edge, same corners.
+	const field = palette.getByPlaceholder('Name it', { exact: true });
+	const keep = palette.getByRole('button', { name: 'Keep this colour' });
+	const look = (el: HTMLElement) => {
+		const s = getComputedStyle(el);
+		return {
+			height: el.getBoundingClientRect().height,
+			radius: s.borderTopLeftRadius,
+			edges: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth]
+		};
+	};
+	const [f, k] = [await field.evaluate(look), await keep.evaluate(look)];
+	expect(f.height).toBe(k.height);
+	expect(f.radius).toBe(k.radius);
+	expect(f.edges.every((w) => w !== '0px')).toBe(true);
+	expect(k.edges.every((w) => w !== '0px')).toBe(true);
+
+	// Back closes it.
+	await palette.getByRole('button', { name: 'Back' }).click();
+	await expect(palette).toBeHidden();
+});
+
+test('a field drawn as one rule is square in the playful style', async ({ page }) => {
+	await register(page, testEmail('picker-square'));
+	await visit(page, '/settings/preferences');
+	const radius = await page.evaluate(() => {
+		document.documentElement.dataset.style = 'playful';
+		const face = document.createElement('div');
+		face.className = 'overlay-face';
+		const search = document.createElement('input');
+		search.className = 'picker-search';
+		face.append(search);
+		document.body.append(face);
+		const r = getComputedStyle(search).borderBottomLeftRadius;
+		face.remove();
+		return r;
+	});
+	expect(radius).toBe('0px');
+});

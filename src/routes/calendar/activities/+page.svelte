@@ -9,6 +9,7 @@
 	import RoomSurface from '$lib/components/RoomSurface.svelte';
 	import FilterBar from '$lib/components/FilterBar.svelte';
 	import Picker from '$lib/components/Picker.svelte';
+	import SortControl from '$lib/components/SortControl.svelte';
 	import OneLine from '$lib/components/OneLine.svelte';
 	import ColorWell from '$lib/components/ColorWell.svelte';
 	import { enhance } from '$lib/enhance';
@@ -91,14 +92,38 @@
 
 	const narrowed = $derived(activeFilters.size > 0 || looking.trim() !== '');
 
+	/*
+	 * The order, chosen the way every other list chooses it. By name used to be
+	 * the only one, and it was the database's: byte order, so capitals and
+	 * digits came before everything else and it read as no order at all.
+	 */
+	const ORDERS = ['name', 'added', 'edited'] as const;
+	type Order = (typeof ORDERS)[number];
+	const ORDER_LABELS = {
+		name: 'tasks.activities.orderName',
+		added: 'tasks.activities.orderAdded',
+		edited: 'tasks.activities.orderEdited'
+	} as const;
+	const NATURAL: Record<Order, 'asc' | 'desc'> = { name: 'asc', added: 'desc', edited: 'desc' };
+	let order = $state<Order>('name');
+	let direction = $state<'asc' | 'desc'>(NATURAL.name);
+	const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
+
 	const shown = $derived.by(() => {
 		const needle = looking.trim().toLowerCase();
-		return pool.filter(
+		const found = pool.filter(
 			(a) =>
 				(activeFilters.size === 0 || activeFilters.has(a.categoryId)) &&
 				(!needle ||
 					a.name.toLowerCase().includes(needle) ||
 					(a.description ?? '').toLowerCase().includes(needle))
+		);
+		const sign = direction === 'asc' ? 1 : -1;
+		const stamp = (a: Row) => (order === 'added' ? a.createdAt : a.updatedAt) ?? '';
+		return found.sort((a, b) =>
+			order === 'name'
+				? sign * byName(a.name, b.name)
+				: sign * stamp(a).localeCompare(stamp(b)) || byName(a.name, b.name)
 		);
 	});
 
@@ -240,6 +265,7 @@
 		{#snippet tools()}
 			<FilterBar
 				name="activities"
+				trailing={data.activities.length > 1 ? orderControl : undefined}
 				on={narrowed || showArchived}
 				summary={summary()}
 				onclear={clearFilters}
@@ -721,3 +747,19 @@
 		</form>
 	{/snippet}
 </Modal>
+
+{#snippet orderControl()}
+	<SortControl
+		value={order}
+		options={ORDERS}
+		labels={ORDER_LABELS}
+		{direction}
+		onpick={(next) => {
+			order = next;
+			direction = NATURAL[next];
+			selectedIndex = 0;
+		}}
+		onflip={() => (direction = direction === 'asc' ? 'desc' : 'asc')}
+		label={t('tasks.activities.orderBy')}
+	/>
+{/snippet}

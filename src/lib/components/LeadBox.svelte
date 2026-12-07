@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * How long before, typed as a number and a unit: 30 minutes, 2 hours, 3 days.
+	 * How long before, typed as a number and a unit: 30 minutes, 4.5 hours, 3 days.
 	 *
 	 * A lead is stored in minutes, and "4320" is not how anybody says three
 	 * days. The unit is a `<select>` because it is a field — it submits — and
@@ -45,6 +45,25 @@
 		}
 	});
 
+	/*
+	 * Its defaults are what it shows.
+	 *
+	 * A form answered in place resets itself after the save (`$lib/enhance`),
+	 * and a reset puts each control back to its default — which was the
+	 * number and unit it mounted with, while the box went on holding the
+	 * unit typed since. The screen said minutes and the next save was hours:
+	 * a 270-minute reminder came back as 270 hours. Keeping the defaults in
+	 * step makes a reset land on what is on screen, which is what is saved.
+	 */
+	let box = $state<HTMLInputElement>();
+	let pick = $state<HTMLSelectElement>();
+	$effect(() => {
+		if (box) box.defaultValue = String(amount);
+	});
+	$effect(() => {
+		if (pick) for (const option of pick.options) option.defaultSelected = option.value === unit;
+	});
+
 	function changed() {
 		const next = leadMinutes(Number(amount) || 0, unit);
 		value = Math.min(Math.max(0, next), MAX_LEAD_MINUTES);
@@ -59,22 +78,28 @@
 
 {#if name}<input type="hidden" {name} {value} />{/if}
 <span class="inline-flex items-center gap-1 {klass}">
+	<!-- `step="any"`: 4.5 hours is a lead like any other, kept to the minute. -->
 	<input
+		bind:this={box}
 		type="number"
-		inputmode="numeric"
+		inputmode="decimal"
 		min="0"
-		step="1"
+		step="any"
 		class="input input-sm w-20"
 		value={amount}
 		oninput={(e) => {
 			// From the event: a handler runs before a binding has caught up.
-			amount = Number(e.currentTarget.value);
+			// Half-typed ("4.") reads as nothing; wait for the rest of it.
+			const typed = e.currentTarget.valueAsNumber;
+			if (Number.isNaN(typed) && e.currentTarget.value !== '') return;
+			amount = Number.isNaN(typed) ? 0 : typed;
 			changed();
 		}}
 		aria-label={label}
 		autocomplete="off"
 	/>
 	<select
+		bind:this={pick}
 		class="select input-sm w-auto"
 		value={unit}
 		onchange={(e) => {

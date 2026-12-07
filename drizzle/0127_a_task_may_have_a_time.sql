@@ -1,0 +1,1 @@
+ALTER TABLE `todo_tasks` ADD `scheduled_time` text;

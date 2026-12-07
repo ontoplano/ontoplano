@@ -432,11 +432,12 @@ export const messages: Catalogue = {
 	'clientErrorPrompt.sendNowAndNextTime': 'Enviar, agora e nas próximas vezes',
 	'clientErrorPrompt.somethingWentWrongOnThis':
 		'Algo deu errado nesta página. Enviar os detalhes técnicos para cá, para que possa ser corrigido? Só o que quebrou é enviado — nunca o que você escreveu. Dá para mudar isso a qualquer momento em Preferências.',
+	'colourWell.back': 'Voltar',
 	'colourWell.custom': 'Personalizada',
 	'colourWell.forget': 'Remover {name}',
 	'colourWell.keep': 'Guardar esta cor',
 	'colourWell.kept': 'Salvas',
-	'colourWell.nameIt': 'Dê um nome para guardar',
+	'colourWell.nameIt': 'Dê um nome',
 	'colourWell.nothingYet': 'As cores que você escolher aparecem aqui.',
 	'colourWell.recent': 'Recentes',
 	'colourWell.remove': 'Remover',
@@ -925,12 +926,13 @@ export const messages: Catalogue = {
 	'fields.note.separateWithCommasOrSpaces':
 		'Separe com vírgulas ou espaços. Um # na frente também serve.',
 	'fields.note.tagsExample': 'trabalho, saúde',
-	'fields.todo.aBlockIs':
-		'Um bloco é uma tarefa com dia, horário e duração: ele vai para o calendário.',
+	'fields.todo.becomesBlock': 'Ao salvar, vira um bloco no calendário e sai desta lista.',
+	'fields.todo.becomesTask': 'Um dia o põe no calendário. Horário e duração o tornam um bloco.',
+	'fields.todo.becomesTimed':
+		'Nesse horário no calendário, ainda uma tarefa. Uma duração o torna um bloco.',
 	'fields.todo.categoryNotebookTagsNotesRatings':
 		'Categoria, caderno, etiquetas, notas, avaliações',
 	'fields.todo.day': 'Dia',
-	'fields.todo.leaveItForNoDay': 'Deixe vazio para uma tarefa ainda sem dia.',
 	'fields.todo.none': '— nenhum —',
 	'fields.todo.separateWithCommasOrSpaces':
 		'Separe por vírgulas ou espaços. Um # no início não faz mal.',
@@ -4522,6 +4524,10 @@ export const messages: Catalogue = {
 	'tasks.activities.noActivitiesYet': 'Ainda não há atividades',
 	'tasks.activities.nothingPutAway': 'Nada guardado',
 	'tasks.activities.nothingUsesIt': 'Nada a usa, então nada mais muda.',
+	'tasks.activities.orderAdded': 'Adição',
+	'tasks.activities.orderBy': 'Ordenar atividades por',
+	'tasks.activities.orderEdited': 'Edição',
+	'tasks.activities.orderName': 'Nome',
 	'tasks.activities.pastOccurrences': {
 		one: '{count} ocorrência passada, {span}',
 		other: '{count} ocorrências passadas, {span}'
@@ -4677,8 +4683,8 @@ export const messages: Catalogue = {
 	'tasks.plan.label': 'Etiqueta: {label}',
 	'tasks.plan.lastFetchFailed': 'Última busca falhou: {lastError}',
 	'tasks.plan.leadDays': '{count} dias',
+	'tasks.plan.leadDaysShort': '{count} d',
 	'tasks.plan.leadHours': '{count} h',
-	'tasks.plan.leadHoursMinutes': '{hours}h {minutes}',
 	'tasks.plan.leadMinutes': '{count} min',
 	'tasks.plan.leaveFullScreen': 'Sair da tela cheia',
 	'tasks.plan.load': 'Carregar',

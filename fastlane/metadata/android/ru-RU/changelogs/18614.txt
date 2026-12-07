@@ -1,0 +1,4 @@
+• Reminders has a colour of its own in Preferences → The menu, which you can change like any other room's
+• The `.rpm` can be uninstalled and upgraded on Fedora again
+
+Напишите, что сломалось: github.com/ontoplano/ontoplano/issues

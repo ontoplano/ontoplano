@@ -3,7 +3,6 @@ import { clockOfDay, localOfInstant, localDay, pad2 } from '$lib/services/time';
 import { pickableNotebooks } from '$lib/services/notebooks';
 import { fail } from '@sveltejs/kit';
 import { ratingsFromForm } from '$lib/ratings';
-import { attributesFromFormData } from '$lib/services/task-attributes';
 import { CLOSED_STATUSES, isStatus, type Status } from '$lib/task-status';
 import { listActivities, listCategories } from '$lib/services/activities';
 import { goalBacklinks, type GoalBacklink } from '$lib/services/backlinks';
@@ -24,7 +23,6 @@ import {
 	setInstanceTime
 } from '$lib/services/instances';
 import {
-	createTodo,
 	demoteInstance,
 	deleteTodo,
 	listForDate as listTodosForDate,
@@ -35,6 +33,7 @@ import {
 	setTodoRatings,
 	setTodoStatus
 } from '$lib/services/todos';
+import { createTodoFromForm } from '$lib/services/todo-actions';
 
 function parseDate(param: string | null): Date {
 	if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)) {
@@ -315,19 +314,10 @@ export const actions = {
 		demoteInstance(ctx, Number(formData.get('id')));
 	}),
 
+	// The same form a task is made with everywhere, so the same path: an hour
+	// and a length on a card make it a block, as they do in the task list.
 	createTodo: formAction((ctx, formData) => {
-		createTodo(ctx, {
-			title: formData.get('heading'),
-			notes: formData.get('notes'),
-			categoryId: formData.get('categoryId'),
-			// The card form offers both; they were being dropped here.
-			notebookId: formData.get('notebookId'),
-			...(formData.has('tags') ? { tags: formData.get('tags') } : {}),
-			scheduledDate: formData.get('scheduledDate'),
-			status: formData.get('status'),
-			ratings: ratingsFromForm(formData),
-			attributes: attributesFromFormData(formData)
-		});
+		createTodoFromForm(ctx, formData, { status: formData.get('status') });
 	}),
 
 	setRatings: async ({ request, locals }: IsolatedEvent) => {

@@ -64,7 +64,7 @@ import {
 	replaceBlockTags,
 	replaceTodoTags
 } from './tags.js';
-import { created, stamp, stamps } from './time.js';
+import { created, localOfInstant, stamp, stamps } from './time.js';
 import { host } from './host.js';
 import { TIME_PATTERN, num, oneOf, optionalStr, str, chosenIds } from './validate.js';
 import { ownedActivity, ownedCategory } from './activities.js';
@@ -81,6 +81,8 @@ export type Todo = {
 	notes: string;
 	status: Status;
 	scheduledDate: string | null;
+	/** The hour it is meant for on that day, `HH:MM`, or null — see the column. */
+	scheduledTime: string | null;
 	/**
 	 * The day of the block it was delegated to, or null.
 	 *
@@ -137,6 +139,7 @@ const SELECTION = {
 	status: todoTasks.status,
 	completedAt: todoTasks.completedAt,
 	scheduledDate: todoTasks.scheduledDate,
+	scheduledTime: todoTasks.scheduledTime,
 	// A subquery rather than a join, so every list that selects this shape
 	// gets it without each growing a join of its own.
 	delegatedDate: sql<string | null>`(
@@ -167,6 +170,7 @@ function shape(r: Record<string, unknown>): Todo {
 		notes: (r.notes as string) ?? '',
 		status: r.status as Status,
 		scheduledDate: (r.scheduledDate as string) ?? null,
+		scheduledTime: (r.scheduledTime as string) ?? null,
 		delegatedDate: (r.delegatedDate as string) ?? null,
 		sortOrder: r.sortOrder as number,
 		categoryId: (r.categoryId as number) ?? null,
@@ -887,6 +891,8 @@ export type TodoInput = {
 	categoryId?: unknown;
 	notebookId?: unknown;
 	scheduledDate?: unknown;
+	/** `HH:MM`. Left out means leave alone on an update. */
+	scheduledTime?: unknown;
 	status?: unknown;
 	ratings?: Partial<RatingValues>;
 	/**
@@ -925,7 +931,7 @@ export function createTodo(ctx: Ctx, raw: TodoInput): number {
 					: ownedCategory(ctx, raw.categoryId),
 			notebookId,
 			notebookSeq: nextTaskSeq(ctx, notebookId),
-			scheduledDate: optionalDate(raw.scheduledDate),
+			...whenOf(ctx, raw.scheduledDate, raw.scheduledTime),
 			status: isStatus(raw.status) ? raw.status : 'todo',
 			sortOrder: nextSortOrder(ctx),
 			...(raw.ratings ?? {}),
@@ -953,6 +959,9 @@ export function updateTodo(ctx: Ctx, id: number, raw: TodoInput): void {
 			categoryId: ownedCategory(ctx, raw.categoryId),
 			notebookId,
 			notebookSeq: seq,
+			// Only when the form said something about the day: the board's inline
+			// editor has no day field and must not take a task off its day.
+			...(raw.scheduledDate === undefined ? {} : whenOf(ctx, raw.scheduledDate, raw.scheduledTime)),
 			...(raw.ratings ?? {}),
 			...(raw.attributes === undefined ? {} : { attributes: serialiseAttributes(raw.attributes) }),
 			updatedAt: stamp(ctx)
@@ -1043,10 +1052,16 @@ export function setTodoStatus(ctx: Ctx, id: number, status: unknown): void {
  * One column changes. Nothing is copied, so there is no second row to keep in
  * sync and no way for the two to disagree.
  */
-export function scheduleTodo(ctx: Ctx, id: number, date: unknown): void {
+export function scheduleTodo(ctx: Ctx, id: number, date: unknown, time?: unknown): void {
+	// No time said keeps the one it had on a new day, and none on no day.
+	const when = whenOf(ctx, date, time);
 	const res = db
 		.update(todoTasks)
-		.set({ scheduledDate: optionalDate(date), updatedAt: stamp(ctx) })
+		.set({
+			scheduledDate: when.scheduledDate,
+			...(time === undefined && when.scheduledDate !== null ? {} : when),
+			updatedAt: stamp(ctx)
+		})
 		.where(and(eq(todoTasks.id, id), eq(todoTasks.userId, ctx.userId)))
 		.run();
 
@@ -1164,6 +1179,26 @@ export function delegateTodo(
 
 function requiredDate(value: unknown): string {
 	return str(value, 'date', { max: 10, pattern: DATE_PATTERN });
+}
+
+/**
+ * A day and an hour on it, as both are stored.
+ *
+ * An hour with no day is today's — the form fills the day in the same way,
+ * and a time on no day at all is not a thing the calendar could draw. No day
+ * clears the hour too: it has nothing to be the hour of.
+ */
+function whenOf(
+	ctx: Ctx,
+	date: unknown,
+	time: unknown
+): { scheduledDate: string | null; scheduledTime: string | null } {
+	const hour =
+		time === undefined || time === null || String(time).trim() === ''
+			? null
+			: str(String(time).trim(), 'time', { max: 5, pattern: TIME_PATTERN });
+	const day = optionalDate(date) ?? (hour ? localOfInstant(ctx.now, ctx.tz).slice(0, 10) : null);
+	return { scheduledDate: day, scheduledTime: day ? hour : null };
 }
 
 function optionalDate(value: unknown): string | null {

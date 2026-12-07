@@ -814,6 +814,17 @@ export const todoTasks = sqliteTable(
 		// today" does — the same row acquires a day rather than being copied.
 		scheduledDate: text('scheduled_date'),
 		/**
+		 * The hour it is meant for on that day, `HH:MM`, wall-clock — or null.
+		 *
+		 * A time without a length: "ring the bank at ten" is a task, not a
+		 * block, until somebody says how long it takes. The calendar draws it
+		 * as an hour that fades out at the bottom, because where it ends is the
+		 * one thing nobody said. Given a duration too, it becomes a block and
+		 * leaves the list (`promoteTodo`). Meaningless without `scheduledDate`,
+		 * and cleared with it.
+		 */
+		scheduledTime: text('scheduled_time'),
+		/**
 		 * The block this task was delegated to, when it was.
 		 *
 		 * Delegating keeps the task in the list and puts a block on the plan, so

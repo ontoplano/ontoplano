@@ -29,6 +29,7 @@
 		palette,
 		rememberColour
 	} from '$lib/colour-palette.svelte';
+	import { phoneWidth } from '$lib/breakpoints.svelte';
 	import { useT } from '$lib/i18n';
 
 	const t = useT();
@@ -66,6 +67,9 @@
 	const GUTTER = 8;
 	const GAP = 4;
 
+	/** On a phone the shelf is a screen of its own, not a bubble beside the well. */
+	const phone = phoneWidth();
+
 	let shelf = $state<HTMLDivElement>();
 	let open = $state(false);
 	let where = $state({ left: 0, top: 0 });
@@ -81,7 +85,7 @@
 	/** Below the well, or above it where there is more room, and never off the screen. */
 	function place() {
 		const box = well?.getBoundingClientRect();
-		if (!box || !shelf) return;
+		if (!box || !shelf || phone.current) return;
 		const wide = shelf.offsetWidth;
 		const high = shelf.offsetHeight;
 		// The page's own width: `innerWidth` counts a scrollbar the shelf cannot sit under.
@@ -177,12 +181,29 @@
 		}}
 		role="dialog"
 		aria-label={label}
-		class="overlay-face palette fixed m-0 border p-3 shadow-overlay"
-		style="left: {where.left}px; top: {where.top}px"
+		class="overlay-face palette fixed m-0 border"
+		class:shadow-overlay={!phone.current}
+		class:palette-sheet={phone.current}
+		style={phone.current ? undefined : `left: ${where.left}px; top: ${where.top}px`}
 		data-testid="palette"
 	>
-		<p class="eyebrow mb-1.5 opacity-75">{t('colourWell.recent')}</p>
-		<div class="flex min-h-8 items-center gap-1.5">
+		{#if phone.current}
+			<header class="mb-4 flex items-center gap-3">
+				<button
+					type="button"
+					class="icon-btn"
+					onclick={hide}
+					title={t('colourWell.back')}
+					aria-label={t('colourWell.back')}
+				>
+					<Icon name="arrow-left" />
+				</button>
+				<h2 class="truncate text-base font-semibold">{label}</h2>
+			</header>
+		{/if}
+
+		<p class="eyebrow mb-2 opacity-75">{t('colourWell.recent')}</p>
+		<div class="palette-swatches">
 			{#each recent as color (color)}
 				<button
 					type="button"
@@ -199,13 +220,13 @@
 		</div>
 
 		{#if named.length}
-			<p class="eyebrow mt-3 mb-1.5 opacity-75">{t('colourWell.kept')}</p>
+			<p class="eyebrow mt-4 mb-2 opacity-75">{t('colourWell.kept')}</p>
 			<ul class="space-y-1">
 				{#each named as one (one.color)}
 					<li class="flex items-center gap-2">
 						<button
 							type="button"
-							class="palette-named flex min-w-0 flex-1 items-center gap-2 text-left text-sm"
+							class="palette-named flex min-w-0 flex-1 items-center gap-3 text-left text-sm"
 							onclick={() => choose(one.color)}
 						>
 							<span
@@ -238,10 +259,12 @@
 			</ul>
 		{/if}
 
-		<form class="mt-3 flex items-center gap-2" onsubmit={keep}>
-			<span class="palette-swatch shrink-0" style="--swatch: {current}"></span>
+		<!-- The name field is a box, and the button that keeps it is the same
+		     box beside it: same height, same edge, same corners. -->
+		<form class="palette-name mt-4 flex items-center gap-2" onsubmit={keep}>
+			<span class="palette-swatch" style="--swatch: {current}"></span>
 			<input
-				class="picker-search min-w-0 flex-1"
+				class="input min-w-0 flex-1"
 				bind:value={naming}
 				maxlength={MAX_COLOUR_NAME_LENGTH}
 				placeholder={t('colourWell.nameIt')}
@@ -249,7 +272,7 @@
 			/>
 			<button
 				type="submit"
-				class="icon-btn"
+				class="btn shrink-0"
 				disabled={!naming.trim() || (isNamed && named.some((n) => n.name === naming.trim()))}
 				title={t('colourWell.keep')}
 				aria-label={t('colourWell.keep')}
@@ -258,7 +281,9 @@
 			</button>
 		</form>
 
-		<label class="btn btn-sm mt-3 w-full cursor-pointer justify-center">
+		<label
+			class="palette-custom btn mt-4 min-h-(--palette-control) w-full cursor-pointer justify-center"
+		>
 			<Icon name="plus" />
 			{t('colourWell.custom')}
 			<input
@@ -296,13 +321,68 @@
 	}
 
 	.palette {
-		width: min(16rem, calc(100vw - 1rem));
+		/* How big a colour is to press, and how far apart two of them sit. */
+		--swatch-size: 2.25rem;
+		--swatch-gap: 0.625rem;
+		--palette-control: 2.25rem;
+
+		width: min(18rem, calc(100vw - 1rem));
+		padding: 1rem;
 		inset: auto;
 	}
 
+	/*
+	 * On a phone: the whole screen, top to bottom.
+	 *
+	 * A bubble beside the well left a row of thumb-sized colours squeezed
+	 * into a third of the width, and a name field with no room for its own
+	 * placeholder. As a screen it has the width for both, and Custom sits at
+	 * the bottom under the thumb.
+	 */
+	.palette-sheet {
+		--swatch-size: 3rem;
+		--swatch-gap: 0.875rem;
+		--palette-control: var(--control-touch);
+
+		inset: 0;
+		width: 100%;
+		max-width: none;
+		height: 100dvh;
+		max-height: none;
+		display: flex;
+		flex-direction: column;
+		border: 0;
+		/* A screen has no corners of its own, in either style. */
+		border-radius: 0;
+		padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
+		overflow-y: auto;
+	}
+
+	.palette-sheet .palette-custom {
+		margin-top: auto;
+	}
+
+	/* The name field and its tick are one height, the field's own. */
+	.palette-name > :is(input, button) {
+		height: var(--palette-control);
+		min-height: var(--palette-control);
+	}
+	.palette-name > button {
+		width: var(--palette-control);
+		padding: 0;
+	}
+
+	.palette-swatches {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--swatch-gap);
+		min-height: var(--swatch-size);
+	}
+
 	.palette-swatch {
-		width: 1.75rem;
-		height: 1.75rem;
+		width: var(--swatch-size);
+		height: var(--swatch-size);
 		flex: none;
 		background-color: var(--swatch);
 		/* The edge that keeps a black or white choice visible, as `Swatch` has. */
@@ -311,9 +391,10 @@
 		transition: transform 120ms;
 	}
 
-	.palette-named .palette-swatch {
-		width: 1.25rem;
-		height: 1.25rem;
+	.palette-named .palette-swatch,
+	.palette-name .palette-swatch {
+		width: calc(var(--swatch-size) * 0.75);
+		height: calc(var(--swatch-size) * 0.75);
 	}
 
 	button.palette-swatch:hover,
