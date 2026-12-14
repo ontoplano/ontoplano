@@ -18,6 +18,10 @@ the shape of the data changing. Bumping the minor per batch is what ran this
 file to 0.161 in a few months, which tells a reader nothing about which
 releases mattered.
 
+## 0.186.16 — 2026-12-14
+
+- Task start times on the calendar board now follow the user's clock preference, displaying either 24-hour time (16:00) or 12-hour time (4:00 PM).
+
 ## 0.186.15 — 2026-12-07
 
 - A task can be given an hour on its day. It stays on the task list with the hour beside its day, and the calendar draws it at that hour as a block that fades out, since nobody said when it ends.
