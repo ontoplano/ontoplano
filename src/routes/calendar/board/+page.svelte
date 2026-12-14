@@ -1221,7 +1221,7 @@
 													<!-- Full strength: this is ten pixels on a tinted ground,
 													     where anything held back stops clearing 4.5:1. -->
 													<span class="tabular shrink-0 font-mono text-[10px] text-gray-900">
-														{card.startTime}
+														{timeOf(`2000-01-01T${card.startTime}`, now())}
 													</span>
 												{/if}
 												{#if badges}
