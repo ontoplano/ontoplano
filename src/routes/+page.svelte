@@ -16,6 +16,7 @@
 	import { tick, untrack } from 'svelte';
 	import { ordinal } from '$lib/ordinal';
 	import { useWhen } from '$lib/when-context.svelte';
+	import { clockOf } from '$lib/when';
 	import { resolve } from '$app/paths';
 	import OneLine from '$lib/components/OneLine.svelte';
 	import Card from '$lib/components/Card.svelte';
@@ -52,6 +53,8 @@
 	const t = useT();
 	const phone = phoneWidth();
 	const now = useWhen();
+	// The "now" card names its own task `now`, so the clock is reached by this.
+	const when = now;
 
 	/** Keep the card a card: the tracker is one click away for the full list. */
 	const TODO_PREVIEW = 5;
@@ -687,7 +690,7 @@
 							</span>
 							<p class="mt-1 text-xl font-bold text-gray-900">{now.task.name}</p>
 							<p class="mt-1 text-sm text-gray-500">
-								<span class="tabular">{now.task.startTime}</span>
+								<span class="tabular">{clockOf(now.task.startTime, when())}</span>
 								{#if now.task.categoryName}· {now.task.categoryName}{/if}
 								·
 								<!--
@@ -815,7 +818,7 @@
 									>
 										<TickBox done={pending} />
 									</button>
-									<span class="dash-time">{task.startTime}</span>
+									<span class="dash-time">{clockOf(task.startTime, when())}</span>
 									<span
 										class="min-w-0 flex-1 truncate {pending ? 'text-gray-500 line-through' : ''}"
 										>{task.name}</span

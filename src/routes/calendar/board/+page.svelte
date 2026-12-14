@@ -16,7 +16,7 @@
 	import SortControl from '$lib/components/SortControl.svelte';
 	import TagFilter from '$lib/components/TagFilter.svelte';
 	import { NO_TAG_FILTER, isTagFiltering, passesTagFilter } from '$lib/tag-filter';
-	import { dayOf, timeOf } from '$lib/when';
+	import { clockOf, dayOf, timeOf } from '$lib/when';
 	import { useWhen } from '$lib/when-context.svelte';
 	import type { PlainKey } from '$lib/i18n/keys';
 	import { resolve } from '$app/paths';
@@ -1220,8 +1220,11 @@
 												{#if card.startTime}
 													<!-- Full strength: this is ten pixels on a tinted ground,
 													     where anything held back stops clearing 4.5:1. -->
-													<span class="tabular shrink-0 font-mono text-[10px] text-gray-900">
-														{card.startTime}
+													<span
+														class="tabular shrink-0 font-mono text-[10px] text-gray-900"
+														data-card-time
+													>
+														{clockOf(card.startTime, now())}
 													</span>
 												{/if}
 												{#if badges}

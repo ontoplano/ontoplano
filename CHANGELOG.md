@@ -18,6 +18,10 @@ the shape of the data changing. Bumping the minor per batch is what ran this
 file to 0.161 in a few months, which tells a reader nothing about which
 releases mattered.
 
+## 0.186.16 — 2026-12-14
+
+- Start times on the board, the home page, activities, notebooks and goals follow the 12-hour or 24-hour clock chosen in preferences. The board had always said 14:00.
+
 ## 0.186.15 — 2026-12-07
 
 - A task can be given an hour on its day. It stays on the task list with the hour beside its day, and the calendar draws it at that hour as a block that fades out, since nobody said when it ends.

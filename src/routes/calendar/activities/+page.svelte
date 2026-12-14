@@ -27,7 +27,7 @@
 	import { useT } from '$lib/i18n';
 	import { describeRecurrence, parseRecurrence } from '$lib/recurrence';
 	import { WEEKDAYS } from '$lib/bill-summary';
-	import { civilOf, rangeOf } from '$lib/when';
+	import { civilOf, clockOf, rangeOf } from '$lib/when';
 	import { useWhen } from '$lib/when-context.svelte';
 	import { resolve } from '$app/paths';
 	import { MOVE_TO_NEW } from './move-to';
@@ -603,7 +603,7 @@
 							<Icon name="refresh" />
 							<a href={resolve('/calendar/calendar')} class="min-w-0 flex-1 truncate">
 								{describeRecurrence(parseRecurrence(block.recurrence), block.weekday, t)}
-								<span class="tabular">{block.startTime}</span>
+								<span class="tabular">{clockOf(block.startTime, when())}</span>
 								{#if block.label}· {block.label}{/if}
 							</a>
 						</li>
@@ -616,7 +616,7 @@
 								class="min-w-0 flex-1 truncate"
 							>
 								{civilOf(block.date, when())}
-								<span class="tabular">{block.startTime}</span>
+								<span class="tabular">{clockOf(block.startTime, when())}</span>
 								{#if block.label}· {block.label}{/if}
 							</a>
 						</li>
@@ -628,7 +628,7 @@
 								{t('tasks.activities.inSavedWeek', { scheme: slot.schemeName })} · {weekdayName(
 									slot.weekday
 								)}
-								<span class="tabular">{slot.startTime}</span>
+								<span class="tabular">{clockOf(slot.startTime, when())}</span>
 							</span>
 						</li>
 					{/each}

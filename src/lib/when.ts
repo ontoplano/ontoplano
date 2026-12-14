@@ -111,6 +111,23 @@ export function timeOf(moment: Moment, when: When, extra: Intl.DateTimeFormatOpt
 	});
 }
 
+/** A stored wall-clock time of day: `16:00`, seconds optional. */
+const WALL_CLOCK = /^\d{2}:\d{2}(:\d{2})?$/;
+
+/**
+ * A block's stored `HH:MM` as this account reads a clock: `16:00` or `4:00 PM`.
+ *
+ * A start time is kept as the naive string a `<input type="time">` writes, and
+ * printing that string as-is is how the board kept saying `14:00` to somebody
+ * who had chosen the 12-hour clock. Anything that is not such a string is
+ * returned unchanged rather than guessed at.
+ */
+export function clockOf(hhmm: string | null | undefined, when: When): string {
+	if (!hhmm) return '';
+	if (!WALL_CLOCK.test(hhmm)) return hhmm;
+	return timeOf(`1970-01-01T${hhmm}`, when);
+}
+
 /**
  * The day a moment falls on, where the reader is: `2026-09-21`.
  *

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+	clockOf,
 	dateOf,
 	dayOf,
 	isClock,
@@ -47,6 +48,16 @@ describe('which clock', () => {
 	test('a person can overrule their language, both ways', () => {
 		expect(timeOf('2026-01-01T16:00', london('24'))).toBe('16:00');
 		expect(timeOf('2026-01-01T16:00', sao('12'))).toMatch(/4/);
+	});
+
+	test("a block's stored HH:MM follows the chosen clock", () => {
+		expect(clockOf('14:00', sao('12'))).toMatch(/^2:00\s?PM$/i);
+		expect(clockOf('14:00', london('24'))).toBe('14:00');
+		expect(clockOf('09:30:00', london('24'))).toBe('09:30');
+		// Not shifted by the zone: a wall-clock time is the same everywhere.
+		expect(clockOf('23:30', { ...london('24'), tz: 'Pacific/Auckland' })).toBe('23:30');
+		expect(clockOf(null, london())).toBe('');
+		expect(clockOf('soon', london())).toBe('soon');
 	});
 
 	test('the answer is the same one the non-Intl things are told', () => {
