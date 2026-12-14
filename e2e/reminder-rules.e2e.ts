@@ -161,3 +161,44 @@ test('a rule is for something picked loosely, and the pick clears once it is add
 	await field.fill('zzzz');
 	await expect(add.getByText('Nothing matches', { exact: true })).toBeVisible();
 });
+
+/**
+ * A block's reminders are the chips themselves.
+ *
+ * The form used to be a box, a unit, a chip row writing into the box, an
+ * "Also:" line with a second box and a sentence explaining all of it. A
+ * pressed chip rings now, pressing it again takes it away, and a typed lead
+ * joins the row as a chip of its own. The heading is a group's legend, so
+ * pressing its words presses nothing.
+ */
+test('a pressed chip is a reminder, pressed again it is gone', async ({ page }) => {
+	test.setTimeout(150_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await register(page, testEmail('rules-chips'));
+	await visit(page, '/calendar/calendar?view=week');
+
+	await page.getByRole('button', { name: 'New task block' }).click();
+	const dialog = page.getByRole('dialog', { name: 'New task block' });
+	const more = dialog.getByTestId('more-leads');
+	const chip = (name: string) => more.getByRole('button', { name, exact: true });
+
+	await chip('10 min').click();
+	await chip('A day').click();
+	await expect(chip('10 min')).toHaveAttribute('aria-pressed', 'true');
+	await expect(chip('A day')).toHaveAttribute('aria-pressed', 'true');
+	await expect(dialog.locator('input[name="remindLeadMinutes"]')).toHaveValue('10');
+	await expect(dialog.locator('input[name="moreLeads"]')).toHaveValue('1440');
+
+	await chip('10 min').click();
+	await expect(chip('10 min')).toHaveAttribute('aria-pressed', 'false');
+	await expect(dialog.locator('input[name="remindLeadMinutes"]')).toHaveValue('1440');
+	await expect(dialog.locator('input[name="moreLeads"]')).toHaveCount(0);
+
+	await more.getByRole('spinbutton').fill('45');
+	await more.getByRole('combobox').selectOption('minutes');
+	await more.getByRole('button', { name: 'Add this reminder' }).click();
+	await expect(chip('45 min')).toHaveAttribute('aria-pressed', 'true');
+
+	await dialog.getByText('Remind me', { exact: true }).click();
+	await expect(more.locator('[aria-pressed="true"]')).toHaveCount(2);
+});

@@ -4606,7 +4606,7 @@
 							and a taller box appearing the moment somebody changed the mode,
 							which is the form moving under a press.
 						-->
-						<Field label={t('ui.notes')} span={12} hint={t('tasks.plan.theFirstLineIsWhat')}>
+						<Field label={t('ui.notes')} span={12}>
 							<!--
 								Notes, not a label.
 
@@ -4643,11 +4643,7 @@
 							gym" — said once, applying to every occurrence of it. Each
 							occurrence gets its own nudge as it appears.
 						-->
-						<RemindLead
-							bind:value={remindLead}
-							bind:more={moreLeads}
-							hint="tasks.plan.minutesBeforeItStartsEvery"
-						/>
+						<RemindLead bind:value={remindLead} bind:more={moreLeads} />
 					</FormGrid>
 
 					<MoreOptions label={t('tasks.plan.urgencyEaseInterest')} count={ratingsSet}>

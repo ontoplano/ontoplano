@@ -2732,9 +2732,7 @@ export type MessageKey =
 	| 'refPicker.pointAtAnIdea'
 	| 'refPicker.search'
 	| 'remindLead.addLead'
-	| 'remindLead.also'
 	| 'remindLead.anotherLead'
-	| 'remindLead.removeLead'
 	| 'reminderRules.activities'
 	| 'reminderRules.activitiesHint'
 	| 'reminderRules.add'
@@ -3974,8 +3972,6 @@ export type MessageKey =
 	| 'tasks.plan.markAsDone'
 	| 'tasks.plan.markBlockAsDone'
 	| 'tasks.plan.minutes'
-	| 'tasks.plan.minutesBeforeItStarts'
-	| 'tasks.plan.minutesBeforeItStartsEvery'
 	| 'tasks.plan.mode'
 	| 'tasks.plan.month'
 	| 'tasks.plan.moveHere'
@@ -4031,7 +4027,6 @@ export type MessageKey =
 	| 'tasks.plan.tapItThenTapATime'
 	| 'tasks.plan.tapOneThenTapA'
 	| 'tasks.plan.theCalendarSIcalAddress'
-	| 'tasks.plan.theFirstLineIsWhat'
 	| 'tasks.plan.thisIsYourWeek'
 	| 'tasks.plan.thisReplacesYourPlanContinue'
 	| 'tasks.plan.time'
@@ -5163,7 +5158,6 @@ export interface MessageValuesFor {
 	'recurrence.monthly': { day: string | number };
 	'recurrence.weekdays': { days: string | number };
 	'recurrence.weekly': { weekday: string | number };
-	'remindLead.removeLead': { lead: string | number };
 	'reminderRules.remove': { lead: string | number; name: string | number };
 	'reminders.alarmsOnThisPhone': { count: number };
 	'reminders.atLeastMinutesFromNow': { count: number };

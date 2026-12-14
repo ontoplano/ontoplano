@@ -23,6 +23,9 @@ releases mattered.
 - Start times on the board, the home page, activities, notebooks and goals follow the 12-hour or 24-hour clock chosen in preferences. The board had always said 14:00.
 - The calendar's line for the current time, and which day is today, follow the account's time zone rather than the browser's. A browser that reports UTC drew the line three hours ahead for somebody in São Paulo.
 - A block's or a task's length has buttons either side of it — a quarter of an hour and an hour, shorter and longer — so changing it no longer needs the keyboard. The number can still be typed.
+- A block's reminders are a row of chips: press one to be reminded that long before, press it again to stop. Another length is typed into the small box at the end and joins the row. The "Not at all" chip, the "Also:" line and the sentence explaining them are gone.
+- Under a note, a task or a block, adding a picture, recording and choosing a recording are three icons on one line instead of three labelled buttons and a line of instructions. The words are in each icon's tooltip.
+- In quick add, a task's day, hour and length are inside the fold with everything else, so the sheet asks for nothing but the title before Save.
 
 ## 0.186.15 — 2026-12-07
 

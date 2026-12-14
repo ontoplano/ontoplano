@@ -188,7 +188,7 @@
 	});
 </script>
 
-<div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+<div class="mt-1 inline-flex max-w-full items-center gap-1 align-middle text-xs">
 	<!--
 		A plain file input, styled away: the button is the label, so the keyboard
 		and the screen reader get a real control rather than a div that listens.
@@ -209,19 +209,23 @@
 			field.value = '';
 		}}
 	/>
-	<button type="button" class="btn btn-sm btn-quiet" onclick={() => input?.click()}>
+	<!-- The icon alone; the word, and that a picture can be pasted or dropped
+	     in as well, are in its tooltip rather than in a line under every box. -->
+	<button
+		type="button"
+		class="icon-btn"
+		title="{t('pictures.add')} — {t('pictures.hint', { kilobytes: maxKilobytes })}"
+		aria-label={t('pictures.add')}
+		onclick={() => input?.click()}
+	>
 		<Icon name="image" />
-		{t('pictures.add')}
 	</button>
-	<span class="text-gray-500">
-		{#if busy > 0}
-			{t('pictures.uploading')}
-		{:else if dragging}
-			{t('pictures.dropAnywhere')}
-		{:else}
-			{t('pictures.hint', { kilobytes: maxKilobytes })}
-		{/if}
-	</span>
+	<!-- Only while something is happening, on the same line, so nothing moves. -->
+	{#if busy > 0 || dragging}
+		<span class="truncate text-gray-500">
+			{busy > 0 ? t('pictures.uploading') : t('pictures.dropAnywhere')}
+		</span>
+	{/if}
 </div>
 
 {#if problem}
