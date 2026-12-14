@@ -36,6 +36,6 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version — only if you run it yourself, on a machine or on the phone
+      label: Version (only if you run it yourself, on a machine or on the phone)
       description: Settings → Instance shows it, beside the commit and the build time.
       placeholder: 0.178.15
