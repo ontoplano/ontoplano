@@ -21,6 +21,7 @@ releases mattered.
 ## 0.186.16 — 2026-12-14
 
 - Start times on the board, the home page, activities, notebooks and goals follow the 12-hour or 24-hour clock chosen in preferences. The board had always said 14:00.
+- The calendar's line for the current time, and which day is today, follow the account's time zone rather than the browser's. A browser that reports UTC drew the line three hours ahead for somebody in São Paulo.
 
 ## 0.186.15 — 2026-12-07
 

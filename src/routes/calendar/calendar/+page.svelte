@@ -93,6 +93,8 @@
 	];
 	import {
 		baseGridOptions,
+		floatingEvents,
+		gridTimeZone,
 		buildSlotEventsForDates,
 		MAX_BLOCK_NOTES,
 		occurrenceKey,
@@ -2487,7 +2489,9 @@
 			allDayLabel: t('tasks.plan.allDay')
 		}),
 		height: narrowScreen && effectiveView !== 'month' && !fullscreen ? 'auto' : '100%',
-		events: gridEvents,
+		// The account's clock, not the browser's: see `gridTimeZone`.
+		timeZone: gridTimeZone(now().tz),
+		events: floatingEvents(gridEvents),
 		editable: true,
 		selectable: true,
 		eventClick: handleEventClick,

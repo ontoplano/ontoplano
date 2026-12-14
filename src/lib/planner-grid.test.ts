@@ -5,6 +5,8 @@ import {
 	buildTaskDayEvents,
 	eventFitsSmallText,
 	eventFitsText,
+	floatingEvents,
+	gridTimeZone,
 	GRID_TAP_DURATION,
 	GRID_ZOOM_LEVELS,
 	hourToTime,
@@ -272,5 +274,26 @@ describe('a task put on a day at an hour', () => {
 		);
 		expect(timed.classNames).toContain('og-event--task-timed');
 		expect(timed.extendedProps).toMatchObject({ kind: 'task', refId: 9 });
+	});
+});
+
+/**
+ * The grid runs on the account's clock. Its zone is a fixed offset, and the
+ * blocks go in as wall-clock strings so that zone does not move them.
+ */
+describe('the grid on the account clock', () => {
+	test('the zone is the offset in force, signed and padded', () => {
+		expect(gridTimeZone('America/Sao_Paulo', new Date('2026-12-14T17:00:00Z'))).toBe('-03:00');
+		expect(gridTimeZone('Asia/Kolkata', new Date('2026-12-14T17:00:00Z'))).toBe('+05:30');
+		expect(gridTimeZone('UTC', new Date('2026-12-14T17:00:00Z'))).toBe('+00:00');
+		// Summer time is whatever is in force at the moment asked about.
+		expect(gridTimeZone('Europe/Lisbon', new Date('2026-07-01T12:00:00Z'))).toBe('+01:00');
+	});
+
+	test('a block keeps its wall-clock time and everything else it carries', () => {
+		const [event] = floatingEvents([
+			{ id: 'x', start: new Date(2026, 11, 14, 14, 0), end: new Date(2026, 11, 14, 15, 30) }
+		]);
+		expect(event).toEqual({ id: 'x', start: '2026-12-14T14:00:00', end: '2026-12-14T15:30:00' });
 	});
 });
