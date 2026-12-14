@@ -5022,5 +5022,7 @@
 	"widgets.withTag": "Tag",
 	"widgets.yesDelete": "Yes, delete",
 	"written.openThePicture": "Open the picture",
-	"written.showTheRest": "Show the rest"
+	"written.showTheRest": "Show the rest",
+	"durationBox.longer": "{amount} longer",
+	"durationBox.shorter": "{amount} shorter"
 }

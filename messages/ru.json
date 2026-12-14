@@ -5300,5 +5300,7 @@
 	"widgets.withTag": "Тег",
 	"widgets.yesDelete": "Да, удалить",
 	"written.openThePicture": "Открыть фотографию",
-	"written.showTheRest": "Показать остальное"
+	"written.showTheRest": "Показать остальное",
+	"durationBox.longer": "на {amount} дольше",
+	"durationBox.shorter": "на {amount} короче"
 }

@@ -460,6 +460,8 @@ export const messages: Catalogue = {
 		'The demo hands out {demoAccountsPerAddress} an hour per address. Another one in about {minutes} {minutes2}.',
 	'demo.theDemoIsFullRight': 'The demo is full right now.',
 	'demo.tryAgain': 'Try again',
+	'durationBox.longer': '{amount} longer',
+	'durationBox.shorter': '{amount} shorter',
 	'emptyState.noneMatch': 'Nothing matches',
 	'errors.account.aNameCannotBeEmpty': 'A name cannot be empty',
 	'errors.account.thatNameIsTooLong': 'A name can be at most {max} characters',

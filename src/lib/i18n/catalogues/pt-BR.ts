@@ -471,6 +471,8 @@ export const messages: Catalogue = {
 		'A demonstração entrega {demoAccountsPerAddress} por hora por endereço. Outra em cerca de {minutes} {minutes2}.',
 	'demo.theDemoIsFullRight': 'A demonstração está cheia agora.',
 	'demo.tryAgain': 'Tentar de novo',
+	'durationBox.longer': '{amount} a mais',
+	'durationBox.shorter': '{amount} a menos',
 	'emptyState.noneMatch': 'Nada corresponde',
 	'errors.account.aNameCannotBeEmpty': 'Um nome não pode ficar vazio',
 	'errors.account.thatNameIsTooLong': 'Um nome pode ter no máximo {max} caracteres',

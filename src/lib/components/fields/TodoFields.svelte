@@ -7,7 +7,7 @@
 	import MoreOptions from '$lib/components/MoreOptions.svelte';
 	import NotebookField from '$lib/components/NotebookField.svelte';
 	import RatingPicker from '$lib/components/RatingPicker.svelte';
-	import NumberBox from '$lib/components/NumberBox.svelte';
+	import DurationBox from '$lib/components/DurationBox.svelte';
 	import MarkdownBox from '$lib/components/MarkdownBox.svelte';
 	import type { Refs } from '$lib/markdown';
 	import PictureAttach from '$lib/components/PictureAttach.svelte';
@@ -180,7 +180,7 @@
 	sheet has; inside it everywhere else, where the day already was.
 -->
 {#snippet whenRow()}
-	<Field label={t('fields.todo.day')} span={6}>
+	<Field label={t('fields.todo.day')} span={4}>
 		<input
 			autocomplete="off"
 			name="scheduledDate"
@@ -189,7 +189,7 @@
 			class="input"
 		/>
 	</Field>
-	<Field label={t('tasks.plan.time')} span={3}>
+	<Field label={t('tasks.plan.time')} span={4}>
 		<input
 			autocomplete="off"
 			name="scheduledTime"
@@ -199,9 +199,9 @@
 			class="input"
 		/>
 	</Field>
-	<Field label={t('tasks.plan.duration')} span={3} hint={t('tasks.plan.minutes')}>
+	<Field label={t('tasks.plan.duration')} span={4} hint={t('tasks.plan.minutes')}>
 		<!-- No hour, nowhere to start: the length waits for one. -->
-		<NumberBox
+		<DurationBox
 			name="durationMinutes"
 			min="15"
 			step="15"

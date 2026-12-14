@@ -432,6 +432,8 @@ export type MessageKey =
 	| 'demo.theDemoHandsOutAn'
 	| 'demo.theDemoIsFullRight'
 	| 'demo.tryAgain'
+	| 'durationBox.longer'
+	| 'durationBox.shorter'
 	| 'emptyState.noneMatch'
 	| 'errors.account.aNameCannotBeEmpty'
 	| 'errors.account.thatNameIsTooLong'
@@ -4662,6 +4664,8 @@ export interface MessageValuesFor {
 		minutes: string | number;
 		minutes2: string | number;
 	};
+	'durationBox.longer': { amount: string | number };
+	'durationBox.shorter': { amount: string | number };
 	'errors.account.thatNameIsTooLong': { max: string | number };
 	'errors.audio.notesTooLong': { limit: string | number };
 	'errors.finance.beforeOpening': { earliest: string | number; opening: string | number };

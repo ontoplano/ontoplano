@@ -22,6 +22,7 @@ releases mattered.
 
 - Start times on the board, the home page, activities, notebooks and goals follow the 12-hour or 24-hour clock chosen in preferences. The board had always said 14:00.
 - The calendar's line for the current time, and which day is today, follow the account's time zone rather than the browser's. A browser that reports UTC drew the line three hours ahead for somebody in São Paulo.
+- A block's or a task's length has buttons either side of it — a quarter of an hour and an hour, shorter and longer — so changing it no longer needs the keyboard. The number can still be typed.
 
 ## 0.186.15 — 2026-12-07
 

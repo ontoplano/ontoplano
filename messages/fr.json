@@ -5160,5 +5160,7 @@
 	"widgets.withTag": "Étiquette",
 	"widgets.yesDelete": "Oui, supprimer",
 	"written.openThePicture": "Ouvrir la photo",
-	"written.showTheRest": "Afficher le reste"
+	"written.showTheRest": "Afficher le reste",
+	"durationBox.longer": "{amount} de plus",
+	"durationBox.shorter": "{amount} de moins"
 }

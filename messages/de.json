@@ -5022,5 +5022,7 @@
 	"widgets.withTag": "Schlagwort",
 	"widgets.yesDelete": "Ja, löschen",
 	"written.openThePicture": "Bild öffnen",
-	"written.showTheRest": "Rest anzeigen"
+	"written.showTheRest": "Rest anzeigen",
+	"durationBox.longer": "{amount} länger",
+	"durationBox.shorter": "{amount} kürzer"
 }

@@ -5022,5 +5022,7 @@
 	"widgets.withTag": "Etiqueta",
 	"widgets.yesDelete": "Sim, excluir",
 	"written.openThePicture": "Abrir a imagem",
-	"written.showTheRest": "Mostrar o resto"
+	"written.showTheRest": "Mostrar o resto",
+	"durationBox.longer": "{amount} a mais",
+	"durationBox.shorter": "{amount} a menos"
 }

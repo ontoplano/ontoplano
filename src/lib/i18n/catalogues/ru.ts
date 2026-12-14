@@ -481,6 +481,8 @@ export const messages: Catalogue = {
 		'Демо выдаёт {demoAccountsPerAddress} в час на один адрес. Следующая будет доступна примерно через {minutes} {minutes2}.',
 	'demo.theDemoIsFullRight': 'Демо сейчас заполнено.',
 	'demo.tryAgain': 'Попробовать снова',
+	'durationBox.longer': 'на {amount} дольше',
+	'durationBox.shorter': 'на {amount} короче',
 	'emptyState.noneMatch': 'Ничего не найдено',
 	'errors.account.aNameCannotBeEmpty': 'Имя не может быть пустым',
 	'errors.account.thatNameIsTooLong': 'Имя может быть не длиннее {max} символов',

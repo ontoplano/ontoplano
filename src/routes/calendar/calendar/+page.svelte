@@ -9,6 +9,7 @@
 	import { dayOf, momentOf, rangeOf, timeOf, wantsTwelveHour } from '$lib/when';
 	import { useWhen } from '$lib/when-context.svelte';
 	import NumberBox from '$lib/components/NumberBox.svelte';
+	import DurationBox from '$lib/components/DurationBox.svelte';
 	import PeriodNav from '$lib/components/PeriodNav.svelte';
 	import Picker from '$lib/components/Picker.svelte';
 	import FilterBar from '$lib/components/FilterBar.svelte';
@@ -4581,7 +4582,7 @@
 						/>
 					</Field>
 					<Field label={t('tasks.plan.duration')} span={4} hint={t('tasks.plan.minutes')}>
-						<NumberBox
+						<DurationBox
 							autocomplete="off"
 							name="durationMinutes"
 							min="15"

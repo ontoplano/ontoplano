@@ -3,7 +3,7 @@
 	import ShowingCount from '$lib/components/ShowingCount.svelte';
 	import SearchField from '$lib/components/SearchField.svelte';
 	import { sliding } from '$lib/actions/sliding';
-	import NumberBox from '$lib/components/NumberBox.svelte';
+	import DurationBox from '$lib/components/DurationBox.svelte';
 	import TodoFields from '$lib/components/fields/TodoFields.svelte';
 	import PeriodNav from '$lib/components/PeriodNav.svelte';
 	import CategoryMark from '$lib/components/CategoryMark.svelte';
@@ -1576,7 +1576,7 @@
 						</Field>
 
 						<Field label={t('tasks.board.minutes')} span={6}>
-							<NumberBox
+							<DurationBox
 								autocomplete="off"
 								name="durationMinutes"
 								min="5"
