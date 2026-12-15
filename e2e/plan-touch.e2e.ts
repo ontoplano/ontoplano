@@ -406,6 +406,63 @@ test.describe('with a finger', () => {
 		);
 	});
 
+	/*
+	 * A press is answered before the finger lifts, and a tap under a block that
+	 * has just ended follows on from it rather than overlapping it.
+	 */
+	test('a press draws the block at once, and a tap chains onto the block before', async ({
+		page
+	}) => {
+		await register(page, testEmail('plan-press-chain'));
+		await visit(page, '/calendar/calendar');
+		const origin = new URL(page.url()).origin;
+		const today = await page.evaluate(() => {
+			const d = new Date();
+			return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+		});
+		const options = await page.request.get('/api/capture-options');
+		const categoryId = ((await options.json()) as { categories: { id: number }[] }).categories[0]
+			?.id;
+		const created = await page.request.post('/calendar/calendar?/createExceptional', {
+			headers: { origin },
+			form: {
+				date: today,
+				startTime: '09:00',
+				durationMinutes: '90',
+				mode: 'category',
+				categoryId: String(categoryId),
+				label: 'ends at half past'
+			}
+		});
+		expect(created.ok()).toBe(true);
+		await visit(page, `/calendar/calendar?view=day&from=${today}`);
+		const before = page.locator('.ec-event', { hasText: 'ends at half past' });
+		await before.scrollIntoViewIfNeeded();
+		const box = (await before.boundingBox())!;
+		// A quarter of an hour under its end: 10:45, in the hour from 10:00.
+		const perMinute = box.height / 90;
+		const at = { x: box.x + box.width / 2, y: box.y + box.height + 15 * perMinute };
+		const press = (type: string) =>
+			page.dispatchEvent('.ec-body', type, {
+				pointerType: 'touch',
+				isPrimary: true,
+				clientX: at.x,
+				clientY: at.y
+			});
+
+		await press('pointerdown');
+		// Drawn under the finger before it lifts, starting where the block ends.
+		const ghost = page.locator('.og-event--preview');
+		await expect(ghost).toBeVisible();
+		const drawn = (await ghost.boundingBox())!;
+		expect(Math.abs(drawn.y - (box.y + box.height))).toBeLessThan(3);
+
+		await press('pointerup');
+		const dialog = page.getByRole('dialog', { name: 'New task block' });
+		await expect(dialog).toBeVisible();
+		await expect(dialog.locator('[name="startTime"]')).toHaveValue('10:30');
+	});
+
 	test('swiping down puts the sheet down, and swiping up brings it back', async ({ page }) => {
 		await register(page, testEmail('plan-sheet-expand'));
 		await visit(page, '/calendar/calendar');

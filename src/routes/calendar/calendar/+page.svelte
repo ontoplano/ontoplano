@@ -120,7 +120,7 @@
 		windowForEvents,
 		GRID_SNAP_DURATION,
 		GRID_TAP_DURATION,
-		snapTimeDown,
+		tapStart,
 		LIST_PARAM,
 		LIST_VALUE,
 		timeToMinutes,
@@ -1203,7 +1203,8 @@
 	 * that could not.
 	 *
 	 * A tap opens the form at that day and hour — on the hour, whichever
-	 * quarter the finger landed in (`GRID_TAP_DURATION`). Holding still for `HOLD_MS`
+	 * quarter the finger landed in (`GRID_TAP_DURATION`), or where the block
+	 * before it ends when that is later (`tapStart`). Holding still for `HOLD_MS`
 	 * does the same before release; moving cancels both, leaving the gesture
 	 * to scroll the page.
 	 *
@@ -1216,10 +1217,22 @@
 	/** Set when a hold created something, so the release is not read again. */
 	let holdFired = false;
 
-	function cancelHold() {
+	/*
+	 * Where a finger is pressing empty grid, drawn at once.
+	 *
+	 * The block's own preview comes with its form, after the release — and a
+	 * tap that shows nothing until the finger lifts reads as a grid that did
+	 * not notice. So the press itself draws the block it is about to make, at
+	 * the start a tap there would give it; moving the finger, which is a
+	 * scroll, takes it away, and the form's preview takes its place.
+	 */
+	let pressedAt: { date: string; startTime: string } | null = $state(null);
+
+	function cancelHold(keepPress = false) {
 		if (holdTimer !== null) clearTimeout(holdTimer);
 		holdTimer = null;
 		holdFrom = null;
+		if (!keepPress) pressedAt = null;
 	}
 
 	function armHold(e: PointerEvent) {
@@ -1232,12 +1245,16 @@
 
 		holdFrom = { x: e.clientX, y: e.clientY };
 		holdFired = false;
+		pressedAt = {
+			date: target.date,
+			startTime: tapStart(target.startTime, GRID_TAP_DURATION, target.date, gridEvents)
+		};
 		holdTimer = setTimeout(() => {
 			holdTimer = null;
 			holdFrom = null;
 			holdFired = true;
 			selectOffsetForDate(target.date);
-			prefillTime = snapTimeDown(target.startTime, GRID_TAP_DURATION);
+			prefillTime = tapStart(target.startTime, GRID_TAP_DURATION, target.date, gridEvents);
 			startNew(repeat, target.date);
 			tick().then(() => createFormEl?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
 		}, HOLD_MS);
@@ -1281,7 +1298,8 @@
 		const tapMoved = holdFrom
 			? Math.abs(e.clientX - holdFrom.x) > HOLD_SLOP || Math.abs(e.clientY - holdFrom.y) > HOLD_SLOP
 			: true;
-		cancelHold();
+		// The press's preview stays until the form it opens draws its own.
+		cancelHold(true);
 		if (holdFired) {
 			// The form is already open on this spot; the release must not also
 			// reach the calendar as a tap.
@@ -1299,13 +1317,14 @@
 			e.stopPropagation();
 			endCalendarGesture();
 			selectOffsetForDate(target.date);
-			prefillTime = snapTimeDown(target.startTime, GRID_TAP_DURATION);
+			prefillTime = tapStart(target.startTime, GRID_TAP_DURATION, target.date, gridEvents);
 			// The tap's mouse events follow, and would land on the sheet this
 			// opens and take focus out of its first field — see $lib/ghost-click.
 			swallowGhostClick();
 			startNew(repeat, target.date);
 			return;
 		}
+		pressedAt = null;
 		const start = placeStart;
 		placeStart = null;
 		if (placingTodoId === null || !start) return;
@@ -2177,7 +2196,26 @@
 		return parseRecurrence(`weekly:${recurrenceAnchor}`);
 	});
 
+	$effect(() => {
+		if (showForm) pressedAt = null;
+	});
+
 	const previewEvents = $derived.by(() => {
+		const pressed = pressedAt;
+		if (pressed && !showForm) {
+			const start = new Date(`${pressed.date}T${pressed.startTime}:00`);
+			return [
+				{
+					id: 'preview:press',
+					start,
+					end: new Date(start.getTime() + NEW_BLOCK_DURATION_MINUTES * 60_000),
+					title: '',
+					editable: false,
+					classNames: ['og-event--preview'],
+					extendedProps: { kind: 'preview', preview: true }
+				}
+			];
+		}
 		const slot = previewSlot;
 		if (!slot || slot.durationMinutes <= 0 || !/^\d{2}:\d{2}/.test(slot.startTime)) return [];
 		/*
@@ -3518,7 +3556,7 @@
 					onpointerdowncapture={onGridPointerDown}
 					onpointerupcapture={onGridPointerUp}
 					onpointermovecapture={onGridPointerMove}
-					onpointercancelcapture={cancelHold}
+					onpointercancelcapture={() => cancelHold()}
 					role="application"
 				>
 					{#if marqueeRect}

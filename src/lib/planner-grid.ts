@@ -1008,6 +1008,38 @@ export function snapTimeDown(time: string, step: string): string {
 	return minutesToTime(Math.floor(timeToMinutes(time) / size) * size);
 }
 
+/** What a block is drawn from, for the blocks a new one can follow on from. */
+const CHAINABLE_KINDS = new Set(['slot', 'exceptional', 'subscribed', 'task']);
+
+/**
+ * Where a block tapped into being starts.
+ *
+ * On the hour the finger landed in — unless something that day ends between
+ * that hour and the finger, in which case where it ends: a tap just under
+ * a block that finishes at 10:30 means "and then", and the hour would have
+ * started the new one at 10:00, overlapping it. The latest such end wins,
+ * which is the one nearest the finger.
+ */
+export function tapStart(
+	tapped: string,
+	step: string,
+	date: string,
+	events: { start?: unknown; end?: unknown; allDay?: boolean; extendedProps?: unknown }[]
+): string {
+	const snapped = snapTimeDown(tapped, step);
+	const from = timeToMinutes(snapped);
+	const to = timeToMinutes(tapped);
+	let best = from;
+	for (const event of events) {
+		const kind = (event.extendedProps as { kind?: string } | undefined)?.kind;
+		if (event.allDay || !kind || !CHAINABLE_KINDS.has(kind)) continue;
+		if (!(event.end instanceof Date) || localDay(event.end) !== date) continue;
+		const end = timeToMinutes(formatClock(event.end));
+		if (end > best && end <= to) best = end;
+	}
+	return minutesToTime(best);
+}
+
 /** Minutes past midnight as 'HH:MM', clamped to a real time of day. */
 export function minutesToTime(minutes: number): string {
 	const clamped = Math.min(Math.max(minutes, 0), 23 * 60 + 59);
