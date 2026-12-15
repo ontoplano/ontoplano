@@ -29,6 +29,8 @@ releases mattered.
 - On a phone, a new block opens as a whole screen instead of half of one. The arrow in its header, or a swipe down, puts it down to just its header at the bottom so the week shows behind it; pressing the header or swiping up brings it back, with everything typed still there.
 - On a phone, pressing an empty spot on the calendar draws the block it is about to make at once, before the finger lifts.
 - A tap just under a block that has ended starts the new one where that block ends, rather than on the hour and overlapping it.
+- A reminder's notification is titled with the thing it is about, and says underneath where the reminder comes from (the task itself, or its activity, category or tag), how long until it starts and at what time, on your chosen clock: "Category · in 10 min · 6:00 PM". The phone's own alarms say the same instead of "Ontoplano".
+- `/api/v1/reminders/upcoming` gives each reminder's `source` and `startsAt` as well.
 
 ## 0.186.15 — 2026-12-07
 

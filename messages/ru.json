@@ -5299,5 +5299,12 @@
 	"durationBox.longer": "на {amount} дольше",
 	"durationBox.shorter": "на {amount} короче",
 	"modal.minimize": "Свернуть",
-	"modal.maximize": "Развернуть"
+	"modal.maximize": "Развернуть",
+	"reminderNotice.task": "Задача",
+	"reminderNotice.activity": "Занятие",
+	"reminderNotice.category": "Категория",
+	"reminderNotice.tag": "Тег",
+	"reminderNotice.in": "через {lead}",
+	"reminderNotice.now": "начинается сейчас",
+	"reminderNotice.oneDay": "1 день"
 }

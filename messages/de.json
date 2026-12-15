@@ -5021,5 +5021,12 @@
 	"durationBox.longer": "{amount} länger",
 	"durationBox.shorter": "{amount} kürzer",
 	"modal.minimize": "Minimieren",
-	"modal.maximize": "Wiederherstellen"
+	"modal.maximize": "Wiederherstellen",
+	"reminderNotice.task": "Aufgabe",
+	"reminderNotice.activity": "Aktivität",
+	"reminderNotice.category": "Kategorie",
+	"reminderNotice.tag": "Schlagwort",
+	"reminderNotice.in": "in {lead}",
+	"reminderNotice.now": "beginnt jetzt",
+	"reminderNotice.oneDay": "1 Tag"
 }

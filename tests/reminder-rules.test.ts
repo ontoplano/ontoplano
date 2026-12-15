@@ -73,6 +73,23 @@ describe('rules', () => {
 		expect(times()).toEqual(['2026-08-17T18:00:00', '2026-08-20T17:30:00', '2026-08-20T17:50:00']);
 	});
 
+	test('each says where it comes from and when the block starts', () => {
+		// The same three: the category's three days, the activity's half hour
+		// (the category asks for that minute too; the narrower rule names it),
+		// and the block's own ten minutes.
+		const said = s.reminders
+			.upcomingReminders(ctx)
+			.map((r) => [r.remindAt, r.source, r.startsAt])
+			.sort();
+		expect(said).toEqual([
+			['2026-08-17T18:00:00', 'category', '2026-08-20T18:00:00'],
+			['2026-08-20T17:30:00', 'activity', '2026-08-20T18:00:00'],
+			['2026-08-20T17:50:00', 'task', '2026-08-20T18:00:00']
+		]);
+		// A stranger's ask about the same rows learns nothing.
+		expect(s.reminders.upcomingReminders(theirs)).toEqual([]);
+	});
+
 	test('a rule added later reaches what is already on the plan, and goes again when removed', () => {
 		const tenHours = 10 * 60;
 		const id = s.rules.addRule(ctx, {

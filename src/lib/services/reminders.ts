@@ -1,3 +1,5 @@
+import { reminderOrigins } from './reminder-origins.js';
+import type { ReminderSource } from '$lib/reminder-notice';
 import { MAX_LEAD_MINUTES } from '$lib/reminder-lead';
 import { and, asc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 
@@ -174,9 +176,15 @@ export const AHEAD_DAYS = 30;
  * phone pointed at a server. Two copies of this filter would be two answers to
  * "will my phone ring", and the difference would only ever show up as silence.
  */
-export function upcomingReminders(
-	ctx: Ctx
-): { id: number; remindAt: string; at: string; message: string; audible: boolean }[] {
+export function upcomingReminders(ctx: Ctx): {
+	id: number;
+	remindAt: string;
+	at: string;
+	message: string;
+	audible: boolean;
+	source: ReminderSource | null;
+	startsAt: string | null;
+}[] {
 	/*
 	 * Both ends in the account's own wall clock, which is what the rows hold.
 	 *
@@ -192,33 +200,37 @@ export function upcomingReminders(
 	const from = localNow(ctx);
 	const until = localOfInstant(new Date(ctx.now.getTime() + AHEAD_DAYS * 86_400_000), ctx.tz);
 
-	return listReminders(ctx)
+	const ahead = listReminders(ctx)
 		.filter((r) => r.deliveredAt === null && r.remindAt > from && r.remindAt <= until)
-		.slice(0, AHEAD)
-		.map((r) => ({
-			id: r.id,
-			remindAt: r.remindAt,
-			/*
-			 * The same moment, as a moment.
-			 *
-			 * `remindAt` is a wall clock in the account's own zone, with no
-			 * offset on the end, and everything that books an alarm from this
-			 * list has to turn it into an instant. Two of them got it wrong in
-			 * different ways: the shell's ringer requires a trailing `Z` and
-			 * read every one of these as the epoch, so it skipped the lot and
-			 * a phone pointed at a server rang for nothing at all; the copy of
-			 * the app that books its own alarms parsed it as the *device's*
-			 * wall clock, which is right only while the device sits in the
-			 * account's zone and silently hours out when it does not.
-			 *
-			 * An alarm is an instant. This is that instant, so neither side
-			 * has to guess — `remindAt` stays for whoever is showing it.
-			 */
-			at: instantOfLocal(r.remindAt, ctx.tz).toISOString(),
-			// What an alarm shows, which draws no markdown: the words alone.
-			message: titleLine(r.message),
-			audible: r.audible
-		}));
+		.slice(0, AHEAD);
+	// What the notification says about each — see `$lib/reminder-notice`.
+	const origins = reminderOrigins(ctx, ahead);
+	return ahead.map((r) => ({
+		id: r.id,
+		remindAt: r.remindAt,
+		/*
+		 * The same moment, as a moment.
+		 *
+		 * `remindAt` is a wall clock in the account's own zone, with no
+		 * offset on the end, and everything that books an alarm from this
+		 * list has to turn it into an instant. Two of them got it wrong in
+		 * different ways: the shell's ringer requires a trailing `Z` and
+		 * read every one of these as the epoch, so it skipped the lot and
+		 * a phone pointed at a server rang for nothing at all; the copy of
+		 * the app that books its own alarms parsed it as the *device's*
+		 * wall clock, which is right only while the device sits in the
+		 * account's zone and silently hours out when it does not.
+		 *
+		 * An alarm is an instant. This is that instant, so neither side
+		 * has to guess — `remindAt` stays for whoever is showing it.
+		 */
+		at: instantOfLocal(r.remindAt, ctx.tz).toISOString(),
+		// What an alarm shows, which draws no markdown: the words alone.
+		message: titleLine(r.message),
+		audible: r.audible,
+		source: origins.get(r.id)?.source ?? null,
+		startsAt: origins.get(r.id)?.startsAt ?? null
+	}));
 }
 
 export function listReminders(

@@ -5159,5 +5159,12 @@
 	"durationBox.longer": "{amount} de plus",
 	"durationBox.shorter": "{amount} de moins",
 	"modal.minimize": "Réduire",
-	"modal.maximize": "Agrandir"
+	"modal.maximize": "Agrandir",
+	"reminderNotice.task": "Tâche",
+	"reminderNotice.activity": "Activité",
+	"reminderNotice.category": "Catégorie",
+	"reminderNotice.tag": "Étiquette",
+	"reminderNotice.in": "dans {lead}",
+	"reminderNotice.now": "commence maintenant",
+	"reminderNotice.oneDay": "1 jour"
 }

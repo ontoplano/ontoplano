@@ -99,6 +99,7 @@ shows up here on the next build.
 | [`registration`](#registration)                  | Who is allowed to create an account here.                                                                                                                                                                                                                                                                                                                                           |
 | [`reminder-clock`](#reminder-clock)              | The thing that makes a reminder arrive when it says it will.                                                                                                                                                                                                                                                                                                                        |
 | [`reminder-delivery`](#reminder-delivery)        | The pass that makes a reminder arrive with the app shut.                                                                                                                                                                                                                                                                                                                            |
+| [`reminder-origins`](#reminder-origins)          | Where a reminder comes from, and when the thing it is about starts.                                                                                                                                                                                                                                                                                                                 |
 | [`reminder-rules`](#reminder-rules)              | Reminders said once for many blocks — see `reminder_rules` in the schema.                                                                                                                                                                                                                                                                                                           |
 | [`reminder-sources`](#reminder-sources)          | The reminders nobody types.                                                                                                                                                                                                                                                                                                                                                         |
 | [`reminders`](#reminders)                        | Something that reaches out.                                                                                                                                                                                                                                                                                                                                                         |
@@ -5022,6 +5023,27 @@ point. Idempotent per person per day, so this and the poll cannot make two.
 ### Functions
 
 #### `deliverDueReminders(now)`
+
+## reminder-origins
+
+Where a reminder comes from, and when the thing it is about starts.
+
+A notification that says only "Gym" and a clock reading leaves the person
+to work out both: whether this is the reminder they set on the block or the
+one every "health" block gets, and how long they have. A reminder row does
+not say which rule wrote it, so the rule is recognised by its lead: the
+reminder rings `lead` minutes before the occurrence, and the block's own
+lead, then its extra ones, then its activity's, category's and tags' rules
+are asked in that order whether that is theirs. The block's own wins a tie:
+it is what the person said about this block in particular.
+
+### Functions
+
+#### `reminderOrigins(ctx, rows)`
+
+### Types
+
+- `ReminderOrigin`
 
 ## reminder-rules
 

@@ -2735,6 +2735,13 @@ export type MessageKey =
 	| 'refPicker.search'
 	| 'remindLead.addLead'
 	| 'remindLead.anotherLead'
+	| 'reminderNotice.activity'
+	| 'reminderNotice.category'
+	| 'reminderNotice.in'
+	| 'reminderNotice.now'
+	| 'reminderNotice.oneDay'
+	| 'reminderNotice.tag'
+	| 'reminderNotice.task'
 	| 'reminderRules.activities'
 	| 'reminderRules.activitiesHint'
 	| 'reminderRules.add'
@@ -5160,6 +5167,7 @@ export interface MessageValuesFor {
 	'recurrence.monthly': { day: string | number };
 	'recurrence.weekdays': { days: string | number };
 	'recurrence.weekly': { weekday: string | number };
+	'reminderNotice.in': { lead: string | number };
 	'reminderRules.remove': { lead: string | number; name: string | number };
 	'reminders.alarmsOnThisPhone': { count: number };
 	'reminders.atLeastMinutesFromNow': { count: number };

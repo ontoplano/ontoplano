@@ -5021,5 +5021,12 @@
 	"durationBox.longer": "{amount} a mais",
 	"durationBox.shorter": "{amount} a menos",
 	"modal.minimize": "Minimizar",
-	"modal.maximize": "Restaurar"
+	"modal.maximize": "Restaurar",
+	"reminderNotice.task": "Tarefa",
+	"reminderNotice.activity": "Atividade",
+	"reminderNotice.category": "Categoria",
+	"reminderNotice.tag": "Etiqueta",
+	"reminderNotice.in": "em {lead}",
+	"reminderNotice.now": "começando agora",
+	"reminderNotice.oneDay": "1 dia"
 }

@@ -8,6 +8,8 @@
 	import { ALARMS_CHANGED } from '$lib/alarms';
 	import { titleLine } from '$lib/markdown-plain';
 	import { useT } from '$lib/i18n';
+	import { useWhen } from '$lib/when-context.svelte';
+	import { clockOf } from '$lib/when';
 	import { browser } from '$app/environment';
 	import { enablePush, pushSupported } from '$lib/push';
 	import { page } from '$app/state';
@@ -42,6 +44,7 @@
 	type Due = { id: number; message: string; sound: string | null };
 
 	const t = useT();
+	const when = useWhen();
 
 	const EVERY = 60_000;
 
@@ -188,7 +191,7 @@
 		// Nothing about a reminder arriving later should be able to break the
 		// screen that is open now — see the note in `hooks.client.ts`.
 		try {
-			scheduleDeviceReminders(t).catch(() => undefined);
+			scheduleDeviceReminders(t, (hhmm) => clockOf(hhmm, when())).catch(() => undefined);
 			/*
 			 * …and, on the copy the phone carries, nudge the shell to ask
 			 * whichever instance it rings for.

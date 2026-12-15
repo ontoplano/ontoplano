@@ -234,7 +234,8 @@ describe('the delivery pass', () => {
 		// The hour it was for, and the fact that it has gone.
 		const said = JSON.parse(sends[0].body);
 		expect(said.title).toBe('Take the bread out');
-		expect(said.body).toContain('07:30');
+		// On the account's clock: English, left on auto, reads twelve hours.
+		expect(said.body).toMatch(/^7:30\sAM/);
 		expect(said.body).toMatch(/late/);
 	});
 
@@ -254,7 +255,7 @@ describe('the delivery pass', () => {
 
 		await delivery.deliverDueReminders(new Date('2026-03-14T09:00:00Z'));
 
-		expect(JSON.parse(sends[0].body).body).toBe('09:00');
+		expect(JSON.parse(sends[0].body).body).toMatch(/^9:00\sAM$/);
 	});
 
 	test('and does not push the same reminder twice', async () => {

@@ -5021,5 +5021,12 @@
 	"durationBox.longer": "{amount} longer",
 	"durationBox.shorter": "{amount} shorter",
 	"modal.minimize": "Put it down",
-	"modal.maximize": "Bring it back up"
+	"modal.maximize": "Bring it back up",
+	"reminderNotice.task": "Task",
+	"reminderNotice.activity": "Activity",
+	"reminderNotice.category": "Category",
+	"reminderNotice.tag": "Tag",
+	"reminderNotice.in": "in {lead}",
+	"reminderNotice.now": "starting now",
+	"reminderNotice.oneDay": "1 day"
 }
