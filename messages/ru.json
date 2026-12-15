@@ -5297,5 +5297,7 @@
 	"written.openThePicture": "Открыть фотографию",
 	"written.showTheRest": "Показать остальное",
 	"durationBox.longer": "на {amount} дольше",
-	"durationBox.shorter": "на {amount} короче"
+	"durationBox.shorter": "на {amount} короче",
+	"modal.minimize": "Свернуть",
+	"modal.maximize": "Развернуть"
 }

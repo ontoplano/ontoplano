@@ -2482,6 +2482,8 @@ export const messages: Catalogue = {
 	'media.showWhatIsIn': 'Show what is in {name}',
 	'media.signInFirst': 'Sign in first.',
 	'modal.dragToWiden': 'Drag to make it wider; double-click to put it back',
+	'modal.maximize': 'Bring it back up',
+	'modal.minimize': 'Put it down',
 	'modal.saved': 'Saved',
 	'newsletter.off.goToOntoplano': 'Go to ontoplano',
 	'newsletter.off.nothingMoreWillBeSent': 'Nothing more will be sent to {email}.',

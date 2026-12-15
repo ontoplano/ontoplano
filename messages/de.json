@@ -5019,5 +5019,7 @@
 	"written.openThePicture": "Bild öffnen",
 	"written.showTheRest": "Rest anzeigen",
 	"durationBox.longer": "{amount} länger",
-	"durationBox.shorter": "{amount} kürzer"
+	"durationBox.shorter": "{amount} kürzer",
+	"modal.minimize": "Minimieren",
+	"modal.maximize": "Wiederherstellen"
 }

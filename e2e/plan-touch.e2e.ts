@@ -109,7 +109,8 @@ test.describe('with a finger', () => {
 		const bodyBox = (await dialog.locator('.modal-content').boundingBox())!;
 		expect(fieldBox.y).toBeGreaterThanOrEqual(bodyBox.y);
 		expect(fieldBox.y + fieldBox.height).toBeLessThanOrEqual(bodyBox.y + bodyBox.height);
-		await expect(dialog).toHaveClass(/peek/);
+		// Whole, not the half sheet it used to be.
+		await expect(dialog).not.toHaveClass(/minimized/);
 		await expect(dialog.locator('[name="durationMinutes"]')).toHaveValue('60');
 		// No bar along the bottom: back is the arrow, and Add is a + at the end
 		// of the header, where the keyboard cannot cover it.
@@ -126,8 +127,8 @@ test.describe('with a finger', () => {
 		await expect
 			.poll(() => dialog.locator('.panel').evaluate((el) => el.getBoundingClientRect().height))
 			.toBeGreaterThan(844 * 0.9);
-		// Where the keyboard is reported, and has been put away, it is the
-		// short sheet.
+		// Where the keyboard is reported, and has been put away, it is still
+		// the whole sheet: there is no half one any more.
 		await page.evaluate(() => {
 			const viewport = window.visualViewport!;
 			Object.defineProperty(viewport, 'height', {
@@ -142,20 +143,27 @@ test.describe('with a finger', () => {
 		await page.screenshot({ path: 'test-results/plan-phone-sheet.png' });
 		await expect
 			.poll(() => dialog.locator('.panel').evaluate((el) => el.getBoundingClientRect().height))
-			.toBeLessThanOrEqual(844 * 0.55);
+			.toBeGreaterThan(844 * 0.9);
 		await dialog.locator('#activity-text').fill('Garden planning');
 		await expect(phoneHeader.locator('.category-mark')).toBeVisible();
-		await expect(dialog).toHaveClass(/peek/);
-		await dialog.locator('[name="durationMinutes"]').focus();
-		await expect(dialog).toHaveClass(/peek/);
-		const content = dialog.locator('.modal-content');
-		await content.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
-		await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-		await dialog
-			.locator('header')
-			.first()
-			.click({ position: { x: 100, y: 15 } });
-		await expect(dialog).not.toHaveClass(/peek/);
+
+		// Put down to its header, the grid behind it shows; what was typed stays.
+		// The name's list of matches is still open; a press outside it closes it
+		// and goes no further, as it does anywhere. Put it away first.
+		await page.keyboard.press('Tab');
+		await expect(dialog.locator('#activityText-list')).toBeHidden();
+		await phoneHeader.getByRole('button', { name: 'Put it down' }).click();
+		await expect(dialog).toHaveClass(/minimized/);
+		await expect(dialog.locator('.modal-content')).toBeHidden();
+		const down = (await dialog.locator('.panel').boundingBox())!;
+		expect(down.height).toBeLessThan(120);
+		expect(down.y + down.height).toBeGreaterThan(844 - 2);
+		// The Add at the end of the header still saves from there.
+		await expect(phoneHeader.getByRole('button', { name: 'Add', exact: true })).toBeVisible();
+		// A press on the header brings it back, as it was.
+		await phoneHeader.click({ position: { x: 100, y: 15 } });
+		await expect(dialog).not.toHaveClass(/minimized/);
+		await expect(dialog.locator('#activity-text')).toHaveValue('Garden planning');
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 		await expect(dialog).toBeHidden();
 		await expect(page.locator('.ec-event').filter({ hasText: 'Garden planning' })).toBeVisible();
@@ -183,9 +191,10 @@ test.describe('with a finger', () => {
 		const keyboardTop = 844 * 0.5;
 		const last = dialog.locator('.modal-content > *').last();
 		await content.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+		// To the pixel: a scroll offset is whole and a layout is not.
 		await expect
 			.poll(() => last.evaluate((el) => el.getBoundingClientRect().bottom))
-			.toBeLessThanOrEqual(keyboardTop);
+			.toBeLessThanOrEqual(keyboardTop + 1);
 
 		// A field tapped under the keys is lifted above them.
 		await content.evaluate((el) => el.scrollTo({ top: 0 }));
@@ -217,7 +226,7 @@ test.describe('with a finger', () => {
 		await expect(dialog).not.toHaveClass(/assumed-keyboard/);
 	});
 
-	test('the short sheet fills what the keyboard leaves and scrolls', async ({ page }) => {
+	test('the sheet fills what the keyboard leaves and scrolls', async ({ page }) => {
 		await register(page, testEmail('plan-sheet-scroll'));
 		await visit(page, '/calendar/calendar');
 		await page.getByRole('button', { name: 'New task block' }).click();
@@ -232,7 +241,7 @@ test.describe('with a finger', () => {
 			});
 			viewport.dispatchEvent(new Event('resize'));
 		});
-		await expect(dialog).toHaveClass(/peek/);
+		await expect(dialog).not.toHaveClass(/minimized/);
 		// Half of what the keyboard leaves is a header and one field; the sheet
 		// takes all of it instead.
 		await expect
@@ -312,7 +321,7 @@ test.describe('with a finger', () => {
 		}
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-		await expect(dialog).toHaveClass(/peek/);
+		await expect(dialog).not.toHaveClass(/minimized/);
 		await page.screenshot({
 			path: 'test-results/plan-phone-keyboard-light.png',
 			animations: 'disabled'
@@ -326,13 +335,8 @@ test.describe('with a finger', () => {
 
 		await dialog.locator('[data-picker="mode"] button').click();
 		await dialog.getByRole('option', { name: 'Category' }).click();
-		await expect(dialog).toHaveClass(/peek/);
+		await expect(dialog).not.toHaveClass(/minimized/);
 		await expect(dialog.locator('header').first().locator('[data-block-heading]')).toBeHidden();
-		await dialog
-			.locator('header')
-			.first()
-			.click({ position: { x: 100, y: 15 } });
-		await expect(dialog).not.toHaveClass(/peek/);
 		await page.setViewportSize({ width: 1200, height: 900 });
 		await page.screenshot({ path: 'test-results/plan-desktop-dialog.png', animations: 'disabled' });
 	});
@@ -402,19 +406,26 @@ test.describe('with a finger', () => {
 		);
 	});
 
-	test('swiping up on the sheet header expands it', async ({ page }) => {
+	test('swiping down puts the sheet down, and swiping up brings it back', async ({ page }) => {
 		await register(page, testEmail('plan-sheet-expand'));
 		await visit(page, '/calendar/calendar');
 		await page.getByRole('button', { name: 'New task block' }).click();
 		const dialog = page.getByRole('dialog', { name: 'New task block' });
-		await expect(dialog).toHaveClass(/peek/);
+		await expect(dialog).not.toHaveClass(/minimized/);
 		const header = dialog.locator('header').first();
-		const box = (await header.boundingBox())!;
+		let box = (await header.boundingBox())!;
 		const x = box.x + box.width / 2;
+		await header.dispatchEvent('pointerdown', { pointerId: 1, clientX: x, clientY: box.y + 5 });
+		await header.dispatchEvent('pointermove', { pointerId: 1, clientX: x, clientY: box.y + 200 });
+		await header.dispatchEvent('pointerup', { pointerId: 1, clientX: x, clientY: box.y + 200 });
+		// Down puts it down rather than closing it.
+		await expect(dialog).toHaveClass(/minimized/);
+		await expect(dialog).toBeVisible();
+		box = (await header.boundingBox())!;
 		await header.dispatchEvent('pointerdown', { pointerId: 1, clientX: x, clientY: box.y + 55 });
 		await header.dispatchEvent('pointermove', { pointerId: 1, clientX: x, clientY: box.y });
 		await header.dispatchEvent('pointerup', { pointerId: 1, clientX: x, clientY: box.y });
-		await expect(dialog).not.toHaveClass(/peek/);
+		await expect(dialog).not.toHaveClass(/minimized/);
 	});
 
 	test('press and hold on the grid opens a new block there', async ({ page }) => {

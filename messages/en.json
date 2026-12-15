@@ -5019,5 +5019,7 @@
 	"written.openThePicture": "Open the picture",
 	"written.showTheRest": "Show the rest",
 	"durationBox.longer": "{amount} longer",
-	"durationBox.shorter": "{amount} shorter"
+	"durationBox.shorter": "{amount} shorter",
+	"modal.minimize": "Put it down",
+	"modal.maximize": "Bring it back up"
 }

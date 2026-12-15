@@ -2174,6 +2174,8 @@ export type MessageKey =
 	| 'media.showWhatIsIn'
 	| 'media.signInFirst'
 	| 'modal.dragToWiden'
+	| 'modal.maximize'
+	| 'modal.minimize'
 	| 'modal.saved'
 	| 'newsletter.off.goToOntoplano'
 	| 'newsletter.off.nothingMoreWillBeSent'

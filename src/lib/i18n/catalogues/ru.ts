@@ -2635,6 +2635,8 @@ export const messages: Catalogue = {
 	'media.showWhatIsIn': 'Показать, что в «{name}»',
 	'media.signInFirst': 'Сначала войдите.',
 	'modal.dragToWiden': 'Потяните, чтобы расширить; дважды нажмите, чтобы вернуть обратно',
+	'modal.maximize': 'Развернуть',
+	'modal.minimize': 'Свернуть',
 	'modal.saved': 'Сохранено',
 	'newsletter.off.goToOntoplano': 'Перейти в ontoplano',
 	'newsletter.off.nothingMoreWillBeSent': 'На {email} больше ничего не будет отправлено.',

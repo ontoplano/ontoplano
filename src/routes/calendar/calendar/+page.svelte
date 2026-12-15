@@ -4239,7 +4239,7 @@
 				<!--
 					What the block is, first.
 
-					On a phone the new block opens as a half sheet, and what showed in that
+					On a phone the new block opened as a half sheet, and what showed in that
 					half was how often it repeats and at what time — answers the tap on the
 					grid had mostly given already — with the one thing nobody had said yet
 					below the fold. The name goes on top, then the kind of thing it is.

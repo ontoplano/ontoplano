@@ -2653,6 +2653,8 @@ export const messages: Catalogue = {
 	'media.showWhatIsIn': "Afficher ce qu'il y a dans {name}",
 	'media.signInFirst': "Connectez-vous d'abord.",
 	'modal.dragToWiden': "Faites glisser pour l'élargir ; double-cliquez pour le remettre en place",
+	'modal.maximize': 'Agrandir',
+	'modal.minimize': 'Réduire',
 	'modal.saved': 'Enregistré',
 	'newsletter.off.goToOntoplano': 'Aller sur ontoplano',
 	'newsletter.off.nothingMoreWillBeSent': 'Plus rien ne sera envoyé à {email}.',

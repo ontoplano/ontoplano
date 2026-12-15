@@ -2534,6 +2534,8 @@ export const messages: Catalogue = {
 	'media.showWhatIsIn': 'Mostrar o que tem em {name}',
 	'media.signInFirst': 'Entre na sua conta primeiro.',
 	'modal.dragToWiden': 'Arraste para alargar; clique duas vezes para voltar',
+	'modal.maximize': 'Restaurar',
+	'modal.minimize': 'Minimizar',
 	'modal.saved': 'Salvo',
 	'newsletter.off.goToOntoplano': 'Ir para o ontoplano',
 	'newsletter.off.nothingMoreWillBeSent': 'Nada mais será enviado para {email}.',

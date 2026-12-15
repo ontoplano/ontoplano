@@ -26,6 +26,7 @@ releases mattered.
 - A block's reminders are a row of chips: press one to be reminded that long before, press it again to stop. Another length is typed into the small box at the end and joins the row. The "Not at all" chip, the "Also:" line and the sentence explaining them are gone.
 - Under a note, a task or a block, adding a picture, recording and choosing a recording are three icons on one line instead of three labelled buttons and a line of instructions. The words are in each icon's tooltip.
 - In quick add, a task's day, hour and length are inside the fold with everything else, so the sheet asks for nothing but the title before Save.
+- On a phone, a new block opens as a whole screen instead of half of one. The arrow in its header, or a swipe down, puts it down to just its header at the bottom so the week shows behind it; pressing the header or swiping up brings it back, with everything typed still there.
 
 ## 0.186.15 — 2026-12-07
 

@@ -5157,5 +5157,7 @@
 	"written.openThePicture": "Ouvrir la photo",
 	"written.showTheRest": "Afficher le reste",
 	"durationBox.longer": "{amount} de plus",
-	"durationBox.shorter": "{amount} de moins"
+	"durationBox.shorter": "{amount} de moins",
+	"modal.minimize": "Réduire",
+	"modal.maximize": "Agrandir"
 }
