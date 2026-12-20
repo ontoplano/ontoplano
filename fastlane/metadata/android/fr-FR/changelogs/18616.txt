@@ -1,0 +1,8 @@
+• Les heures suivent votre horloge 12 h ou 24 h et votre fuseau
+• Des boutons près de la durée ajoutent ou retirent 15 minutes ou une heure
+• Les rappels sont des pastilles : touchez pour poser, touchez encore pour retirer
+• La saisie rapide ne demande que le titre
+• Sur téléphone, un nouveau bloc prend tout l'écran et se replie
+• Le rappel dit de quoi il s'agit, le temps restant et l'heure
+
+Dites-moi ce qui casse : github.com/ontoplano/ontoplano/issues

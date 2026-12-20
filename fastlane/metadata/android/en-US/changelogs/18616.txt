@@ -1,0 +1,8 @@
+• Times follow your 12- or 24-hour clock and your time zone
+• Buttons beside a length add or cut 15 minutes or an hour — no typing
+• Reminders are chips: tap to set one, tap again to drop it
+• Quick add asks for a title and nothing else
+• On a phone, a new block fills the screen and folds down to show the week
+• A reminder tells you what it is, how long until it starts and when
+
+Tell me what breaks: github.com/ontoplano/ontoplano/issues

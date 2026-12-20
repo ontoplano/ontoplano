@@ -1,0 +1,8 @@
+• Os horários seguem seu relógio de 12 ou 24 horas e seu fuso
+• Botões ao lado da duração tiram ou somam 15 minutos ou uma hora
+• Lembretes viraram chips: toque para marcar, toque de novo para tirar
+• A captura rápida só pede o título
+• No celular, o bloco novo ocupa a tela toda e recolhe para mostrar a semana
+• O lembrete diz o que é, quanto falta e a que horas começa
+
+Me conte o que quebrar: github.com/ontoplano/ontoplano/issues
