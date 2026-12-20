@@ -437,7 +437,9 @@ describe('the grid the calendar is handed', () => {
 		// `{ days: 7 }` and not `{ weeks: 1 }`: a week-shaped duration snaps back
 		// to firstDay and puts elapsed days on the left of a plan.
 		expect(options.duration).toEqual({ days: 7 });
-		expect(localDay(options.date as Date)).toBe(MONDAY);
+		// The day as written, not a `Date`: under the account's `timeZone` the
+		// calendar would shift a `Date` by the browser's offset.
+		expect(options.date).toBe(MONDAY);
 	});
 
 	test('a phone gets one full-width day rather than seven squashed ones', () => {

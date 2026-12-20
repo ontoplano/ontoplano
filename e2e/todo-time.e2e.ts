@@ -14,9 +14,18 @@ import { visit } from './helpers/visit';
 const row = (page: Page, title: string) =>
 	page.locator('[data-todo-id]').filter({ has: page.getByText(title, { exact: true }) });
 
-function todayStamp(): string {
-	const d = new Date();
-	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/**
+ * Today where the browser is, which is where the account is.
+ *
+ * Asked of the page, not of Node: the machine running the suite may sit in
+ * another zone, and from 21:00 in São Paulo it was already tomorrow for the
+ * browser — the task went on a day the week being looked at did not show.
+ */
+function todayStamp(page: Page): Promise<string> {
+	return page.evaluate(() => {
+		const d = new Date();
+		return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+	});
 }
 
 for (const viewport of [
@@ -40,7 +49,7 @@ for (const viewport of [
 		// An hour, no length: still on the list, wearing its hour.
 		await row(page, title).getByRole('button', { name: 'Edit', exact: true }).click();
 		const form = page.locator('#todo-form');
-		await form.locator('[name="scheduledDate"]').fill(todayStamp());
+		await form.locator('[name="scheduledDate"]').fill(await todayStamp(page));
 		await form.locator('[name="scheduledTime"]').fill('10:00');
 		await expect(form.getByTestId('todo-becomes')).toContainText('still a task');
 		await page.getByRole('button', { name: 'Save', exact: true }).click();

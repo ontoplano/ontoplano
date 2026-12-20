@@ -1,5 +1,4 @@
 import { reminderLink } from '$lib/reminder-links.js';
-import { titleLine } from '$lib/markdown-plain.js';
 import { db } from '$lib/db/index.js';
 import { pushSubscriptions, user } from '$lib/db/schema.js';
 import { buildCtx } from '$lib/services/ctx.js';
@@ -11,6 +10,10 @@ import { soundFor } from '$lib/services/ringtones.js';
 import { localOfInstant } from '$lib/services/time.js';
 import { translatorFor } from '$lib/i18n/core.js';
 import { localeForUser } from '$lib/server/locale.js';
+import { reminderNotice } from '$lib/reminder-notice.js';
+import { reminderOrigins } from '$lib/services/reminder-origins.js';
+import { getClock } from '$lib/services/settings.js';
+import { clockOf } from '$lib/when.js';
 
 /**
  * The pass that makes a reminder arrive with the app shut.
@@ -166,6 +169,13 @@ export async function deliverDueReminders(now = new Date()): Promise<{
 
 	let pushed = 0;
 	for (const [userId, items] of byAccount) {
+		// Said in the account's own words and on its own clock, and saying where
+		// each one comes from and how long is left (`$lib/reminder-notice`).
+		const ctx = buildCtx(userId, { now });
+		const locale = localeForUser(userId);
+		const t = await translatorFor(locale);
+		const when = { locale, tz: ctx.tz, clock: getClock(userId) };
+		const origins = reminderOrigins(ctx, items);
 		for (const reminder of items) {
 			/*
 			 * What time it was for, and whether that has been and gone.
@@ -176,13 +186,15 @@ export async function deliverDueReminders(now = new Date()): Promise<{
 			 * somebody acts on as though it were now. It says so instead.
 			 */
 			const late = reminder.remindAt < localFor(userId);
+			const notice = reminderNotice(t, { ...reminder, ...origins.get(reminder.id) }, (hhmm) =>
+				clockOf(hhmm, when)
+			);
 
 			const { sent, failed } = await pushToUser(userId, {
-				// Written as markdown, which a notification would show as marks.
-				title: titleLine(reminder.message),
+				title: notice.title,
 				body: late
-					? `${reminder.remindAt.slice(11, 16)} — ${lateLabel(reminder.remindAt, localFor(userId))}`
-					: reminder.remindAt.slice(11, 16),
+					? `${notice.body} — ${lateLabel(reminder.remindAt, localFor(userId))}`
+					: notice.body,
 				url: hrefFor(reminder),
 				tag: `reminder-${reminder.id}`,
 				kind: 'reminder',

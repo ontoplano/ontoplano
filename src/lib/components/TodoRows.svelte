@@ -25,7 +25,7 @@
 	} from '$lib/ratings';
 	import { useWhen } from '$lib/when-context.svelte';
 	import { deleteLater, isLeaving } from '$lib/undo.svelte';
-	import NumberBox from '$lib/components/NumberBox.svelte';
+	import DurationBox from '$lib/components/DurationBox.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { Selection } from '$lib/selection.svelte';
 	import SelectionBar from '$lib/components/SelectionBar.svelte';
@@ -2458,7 +2458,7 @@
 				<p class="mb-3 text-sm font-medium text-gray-900">{todo.title}</p>
 
 				<FormGrid>
-					<Field label={t('ui.date')} span={6} required>
+					<Field label={t('ui.date')} span={4} required>
 						<input
 							autocomplete="off"
 							name="date"
@@ -2468,7 +2468,7 @@
 							class="input"
 						/>
 					</Field>
-					<Field label={t('todoRows.time')} span={3} required>
+					<Field label={t('todoRows.time')} span={4} required>
 						<input
 							autocomplete="off"
 							name="startTime"
@@ -2478,8 +2478,8 @@
 							class="input tabular"
 						/>
 					</Field>
-					<Field label={t('todoRows.minutes')} span={3}>
-						<NumberBox autocomplete="off" name="durationMinutes" min="15" step="15" value="60" />
+					<Field label={t('todoRows.minutes')} span={4}>
+						<DurationBox autocomplete="off" name="durationMinutes" min="15" step="15" value="60" />
 					</Field>
 					<Field label={t('ui.category')} span={12} required>
 						<select name="categoryId" required class="select">

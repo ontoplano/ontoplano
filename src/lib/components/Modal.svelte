@@ -15,6 +15,7 @@
 		readViewport,
 		type Layout
 	} from '$lib/keyboard';
+	import Icon from '$lib/components/Icon.svelte';
 	import { useT } from '$lib/i18n';
 	import { say, spokenCount } from '$lib/said.svelte';
 
@@ -95,9 +96,18 @@
 		 * is no room for both and it is the ordinary sheet.
 		 */
 		dock = 'centre',
-		/** Start a new plan block as a short phone sheet, with its save actions visible. */
+		/**
+		 * A phone sheet that can be put down to its header and picked up again.
+		 *
+		 * The planner's new block used to open as half a screen, so the grid it
+		 * was previewing stayed visible — and half a screen was a header, one
+		 * field and a scroll for everything else, every time. It opens whole now,
+		 * and a press on the chevron in its header (or a swipe down) shrinks it
+		 * to that header alone, sitting on the bottom of the screen over the
+		 * grid; a press on the header or a swipe up brings it back.
+		 */
 		phonePeek = false,
-		/** A field to focus in the short sheet without expanding it. */
+		/** A field to focus when the sheet opens on a phone. */
 		phonePeekFocus,
 		/** A failed submission's message. Shown here because the page behind is
 		 *  dimmed and inert — an error rendered out there cannot be read. */
@@ -195,7 +205,8 @@
 
 	let dialog: HTMLDialogElement | undefined = $state();
 	let content: HTMLElement | undefined = $state();
-	let peekExpanded = $state(false);
+	/** Put down to its header: see `phonePeek`. */
+	let minimized = $state(false);
 
 	/**
 	 * A text field took focus on a touch phone that has never reported a
@@ -249,7 +260,7 @@
 	});
 
 	$effect(() => {
-		if (!open) peekExpanded = false;
+		if (!open) minimized = false;
 	});
 
 	/**
@@ -299,10 +310,15 @@
 			dragY = 0;
 			return;
 		}
-		// Far enough, or flung: closed. Anything less springs back.
+		// Far enough, or flung: closed — or, for a sheet that can be put down,
+		// put down first. Anything less springs back.
 		const speed = dragY / Math.max(1, performance.now() - dragStartAt);
-		if (dragY > 96 || speed > 0.55) handleClose();
-		else if (phonePeek && (sheetDeltaY < -EXPAND_SWIPE || headerTap)) peekExpanded = true;
+		if (dragY > 96 || speed > 0.55) {
+			if (phonePeek && !minimized) minimized = true;
+			else handleClose();
+		} else if (phonePeek && minimized && (sheetDeltaY < -EXPAND_SWIPE || headerTap)) {
+			minimized = false;
+		}
 		dragY = 0;
 	}
 
@@ -473,7 +489,7 @@
 
 <dialog
 	bind:this={dialog}
-	class:peek={phonePeek && !peekExpanded}
+	class:minimized={phonePeek && minimized}
 	class:keyboard={keyboardHeight !== null}
 	class:assumed-keyboard={assumedKeyboard}
 	onfocusin={(event) => focusMoved(event.target)}
@@ -540,6 +556,18 @@
 						<p class="truncate text-xs text-gray-500">{description}</p>
 					{/if}
 				</div>
+				{#if phonePeek}
+					<button
+						type="button"
+						class="flex h-9 w-9 shrink-0 items-center justify-center text-gray-700"
+						title={minimized ? t('modal.maximize') : t('modal.minimize')}
+						aria-label={minimized ? t('modal.maximize') : t('modal.minimize')}
+						aria-expanded={!minimized}
+						onclick={() => (minimized = !minimized)}
+					>
+						<Icon name={minimized ? 'chevron-up' : 'chevron-down'} />
+					</button>
+				{/if}
 				{#if phoneAction}
 					<div class="shrink-0">{@render phoneAction()}</div>
 				{:else if badge}
@@ -713,29 +741,35 @@
 	}
 
 	@media (max-width: 639px) {
-		dialog.peek[open] {
+		/*
+		 * Put down: the header alone, on the bottom of the screen, and the page
+		 * behind it undimmed so what the form is doing to it can be seen. The
+		 * form underneath is hidden, not unmounted — everything typed is kept
+		 * and still submits. The empty part of the dialog lets presses through
+		 * rather than taking them as a press on the backdrop, which closes.
+		 */
+		dialog.minimized[open] {
 			display: flex;
 			flex-direction: column;
 			justify-content: flex-end;
+			pointer-events: none;
 		}
 
-		dialog.peek .panel {
-			height: 50%;
-			max-height: 50%;
+		dialog.minimized::backdrop {
+			background: transparent;
+		}
+
+		dialog.minimized .panel {
+			height: auto;
+			max-height: none;
 			padding-top: 0;
+			padding-bottom: var(--safe-bottom, 0px);
+			pointer-events: auto;
 		}
 
-		/*
-		 * With the keyboard up, half of what is left is a header and one field.
-		 * The keyboard already hides the page the half sheet was leaving room
-		 * for, so the sheet takes everything above it.
-		 */
-		dialog.peek.keyboard .panel,
-		dialog.peek.assumed-keyboard .panel {
-			height: 100%;
-			max-height: 100%;
-			/* And it now reaches the top of the screen, where the status bar is. */
-			padding-top: var(--safe-top, 0px);
+		dialog.minimized .modal-content,
+		dialog.minimized [data-modal-footer] {
+			display: none;
 		}
 
 		/* Room to scroll the last field above a keyboard nobody reported. */

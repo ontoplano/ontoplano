@@ -3,7 +3,7 @@ import type { Translate } from './i18n/core.js';
 import type { Calendar } from '@event-calendar/core';
 import { CATEGORY_FALLBACK_COLOR } from './colors.js';
 import { describeRecurrence, occursOn, parseRecurrence } from './recurrence.js';
-import { localDay } from './services/time.js';
+import { localDay, offsetAt, pad2, toLocalISOString } from './services/time.js';
 import { firstPlainLine, titleLine } from './markdown-plain.js';
 
 /**
@@ -199,6 +199,39 @@ export function fallsOn(
 	if (!event.allDay || !(event.end instanceof Date)) return first === date;
 	const after = localDay(event.end);
 	return first <= date && (date < after || date === first);
+}
+
+const MS_PER_MINUTE = 60_000;
+const MINUTES_PER_HOUR = 60;
+
+/**
+ * The account's zone, as the calendar library takes one: a fixed `±HH:MM`.
+ *
+ * Left to itself the library reads "now" from the browser, so a browser that
+ * reports UTC — Firefox resisting fingerprinting does, and so does a machine
+ * nobody set a zone on — drew the now line and today's column three hours
+ * ahead for somebody in São Paulo. The offset is the one in force at `at`;
+ * the library has no notion of a zone changing its offset mid-view.
+ */
+export function gridTimeZone(tz: string, at: Date = new Date()): string {
+	const minutes = Math.round(offsetAt(at, tz) / MS_PER_MINUTE);
+	const sign = minutes < 0 ? '-' : '+';
+	const abs = Math.abs(minutes);
+	return `${sign}${pad2(Math.floor(abs / MINUTES_PER_HOUR))}:${pad2(abs % MINUTES_PER_HOUR)}`;
+}
+
+/**
+ * Events with their dates as floating wall-clock strings.
+ *
+ * Every block here is built as a browser-local `Date` meaning a wall-clock
+ * time. Under an explicit `timeZone` the library re-reads a `Date` in the
+ * browser's zone and shifts it into the calendar's, which would move every
+ * block by the difference; a string with no offset is taken as already being
+ * in the calendar's zone, which is what these are.
+ */
+export function floatingEvents<E extends { start?: unknown; end?: unknown }>(events: E[]): E[] {
+	const floating = (d: unknown) => (d instanceof Date ? toLocalISOString(d) : d);
+	return events.map((e) => ({ ...e, start: floating(e.start), end: floating(e.end) }));
 }
 
 export function formatClock(d: Date): string {
@@ -812,7 +845,8 @@ export function baseGridOptions(
 		// What the month view would set for itself; stated here so it survives
 		// arriving from the week.
 		duration: month ? { months: 1 } : { days },
-		date: parseLocalDate(fromStr),
+		// A string, not a `Date`: under an explicit `timeZone` a `Date` is shifted.
+		date: fromStr,
 		// The account's own first day, in the library's count (Sunday is 0).
 		firstDay: ((opts.firstDay ?? 1) % 7) as Calendar.dayOfWeek,
 		height: '100%',
@@ -972,6 +1006,38 @@ export function timeToMinutes(time: string): number {
 export function snapTimeDown(time: string, step: string): string {
 	const size = timeToMinutes(step);
 	return minutesToTime(Math.floor(timeToMinutes(time) / size) * size);
+}
+
+/** What a block is drawn from, for the blocks a new one can follow on from. */
+const CHAINABLE_KINDS = new Set(['slot', 'exceptional', 'subscribed', 'task']);
+
+/**
+ * Where a block tapped into being starts.
+ *
+ * On the hour the finger landed in — unless something that day ends between
+ * that hour and the finger, in which case where it ends: a tap just under
+ * a block that finishes at 10:30 means "and then", and the hour would have
+ * started the new one at 10:00, overlapping it. The latest such end wins,
+ * which is the one nearest the finger.
+ */
+export function tapStart(
+	tapped: string,
+	step: string,
+	date: string,
+	events: { start?: unknown; end?: unknown; allDay?: boolean; extendedProps?: unknown }[]
+): string {
+	const snapped = snapTimeDown(tapped, step);
+	const from = timeToMinutes(snapped);
+	const to = timeToMinutes(tapped);
+	let best = from;
+	for (const event of events) {
+		const kind = (event.extendedProps as { kind?: string } | undefined)?.kind;
+		if (event.allDay || !kind || !CHAINABLE_KINDS.has(kind)) continue;
+		if (!(event.end instanceof Date) || localDay(event.end) !== date) continue;
+		const end = timeToMinutes(formatClock(event.end));
+		if (end > best && end <= to) best = end;
+	}
+	return minutesToTime(best);
 }
 
 /** Minutes past midnight as 'HH:MM', clamped to a real time of day. */

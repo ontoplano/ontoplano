@@ -18,6 +18,20 @@ the shape of the data changing. Bumping the minor per batch is what ran this
 file to 0.161 in a few months, which tells a reader nothing about which
 releases mattered.
 
+## 0.186.16 — 2026-12-14
+
+- Start times on the board, the home page, activities, notebooks and goals follow the 12-hour or 24-hour clock chosen in preferences. The board had always said 14:00.
+- The calendar's line for the current time, and which day is today, follow the account's time zone rather than the browser's. A browser that reports UTC drew the line three hours ahead for somebody in São Paulo.
+- A block's or a task's length has buttons either side of it — a quarter of an hour and an hour, shorter and longer — so changing it no longer needs the keyboard. The number can still be typed.
+- A block's reminders are a row of chips: press one to be reminded that long before, press it again to stop. Another length is typed into the small box at the end and joins the row. The "Not at all" chip, the "Also:" line and the sentence explaining them are gone.
+- Under a note, a task or a block, adding a picture, recording and choosing a recording are three icons on one line instead of three labelled buttons and a line of instructions. The words are in each icon's tooltip.
+- In quick add, a task's day, hour and length are inside the fold with everything else, so the sheet asks for nothing but the title before Save.
+- On a phone, a new block opens as a whole screen instead of half of one. The arrow in its header, or a swipe down, puts it down to just its header at the bottom so the week shows behind it; pressing the header or swiping up brings it back, with everything typed still there.
+- On a phone, pressing an empty spot on the calendar draws the block it is about to make at once, before the finger lifts.
+- A tap just under a block that has ended starts the new one where that block ends, rather than on the hour and overlapping it.
+- A reminder's notification is titled with the thing it is about, and says underneath where the reminder comes from (the task itself, or its activity, category or tag), how long until it starts and at what time, on your chosen clock: "Category · in 10 min · 6:00 PM". The phone's own alarms say the same instead of "Ontoplano".
+- `/api/v1/reminders/upcoming` gives each reminder's `source` and `startsAt` as well.
+
 ## 0.186.15 — 2026-12-07
 
 - A task can be given an hour on its day. It stays on the task list with the hour beside its day, and the calendar draws it at that hour as a block that fades out, since nobody said when it ends.

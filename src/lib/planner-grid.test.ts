@@ -5,10 +5,13 @@ import {
 	buildTaskDayEvents,
 	eventFitsSmallText,
 	eventFitsText,
+	floatingEvents,
+	gridTimeZone,
 	GRID_TAP_DURATION,
 	GRID_ZOOM_LEVELS,
 	hourToTime,
 	snapTimeDown,
+	tapStart,
 	TIMED_TASK_MINUTES,
 	windowForEvents
 } from './planner-grid';
@@ -272,5 +275,56 @@ describe('a task put on a day at an hour', () => {
 		);
 		expect(timed.classNames).toContain('og-event--task-timed');
 		expect(timed.extendedProps).toMatchObject({ kind: 'task', refId: 9 });
+	});
+});
+
+/**
+ * The grid runs on the account's clock. Its zone is a fixed offset, and the
+ * blocks go in as wall-clock strings so that zone does not move them.
+ */
+describe('the grid on the account clock', () => {
+	test('the zone is the offset in force, signed and padded', () => {
+		expect(gridTimeZone('America/Sao_Paulo', new Date('2026-12-14T17:00:00Z'))).toBe('-03:00');
+		expect(gridTimeZone('Asia/Kolkata', new Date('2026-12-14T17:00:00Z'))).toBe('+05:30');
+		expect(gridTimeZone('UTC', new Date('2026-12-14T17:00:00Z'))).toBe('+00:00');
+		// Summer time is whatever is in force at the moment asked about.
+		expect(gridTimeZone('Europe/Lisbon', new Date('2026-07-01T12:00:00Z'))).toBe('+01:00');
+	});
+
+	test('a block keeps its wall-clock time and everything else it carries', () => {
+		const [event] = floatingEvents([
+			{ id: 'x', start: new Date(2026, 11, 14, 14, 0), end: new Date(2026, 11, 14, 15, 30) }
+		]);
+		expect(event).toEqual({ id: 'x', start: '2026-12-14T14:00:00', end: '2026-12-14T15:30:00' });
+	});
+});
+
+/** A tap under a block that has just ended starts where it ends. */
+describe('where a tapped block starts', () => {
+	const block = (start: string, end: string, kind = 'slot') => ({
+		start: new Date(`2026-12-14T${start}:00`),
+		end: new Date(`2026-12-14T${end}:00`),
+		extendedProps: { kind }
+	});
+
+	test('on the hour, with nothing before it', () => {
+		expect(tapStart('10:45', '01:00:00', '2026-12-14', [])).toBe('10:00');
+	});
+
+	test('where the block before ends, when that is between the hour and the finger', () => {
+		expect(tapStart('10:45', '01:00:00', '2026-12-14', [block('09:00', '10:30')])).toBe('10:30');
+	});
+
+	test('the nearest end wins', () => {
+		const events = [block('09:00', '10:15'), block('10:15', '10:40')];
+		expect(tapStart('10:50', '01:00:00', '2026-12-14', events)).toBe('10:40');
+	});
+
+	test('not a block that ends after the finger, or on another day, or a reminder', () => {
+		expect(tapStart('10:20', '01:00:00', '2026-12-14', [block('09:00', '10:30')])).toBe('10:00');
+		expect(tapStart('10:45', '01:00:00', '2026-12-15', [block('09:00', '10:30')])).toBe('10:00');
+		expect(tapStart('10:45', '01:00:00', '2026-12-14', [block('10:30', '10:30', 'reminder')])).toBe(
+			'10:00'
+		);
 	});
 });

@@ -1,0 +1,8 @@
+• Zeiten folgen Ihrer 12- oder 24-Stunden-Uhr und Ihrer Zeitzone
+• Knöpfe neben der Dauer ändern sie um 15 Minuten oder eine Stunde
+• Erinnerungen sind Chips: antippen zum Setzen, nochmal zum Entfernen
+• Die Schnellerfassung fragt nur nach dem Titel
+• Auf dem Handy füllt ein neuer Block den Bildschirm und klappt herunter
+• Die Erinnerung nennt die Sache, die Restzeit und die Uhrzeit
+
+Sagen Sie mir, was kaputtgeht: github.com/ontoplano/ontoplano/issues

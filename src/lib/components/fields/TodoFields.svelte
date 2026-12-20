@@ -7,7 +7,7 @@
 	import MoreOptions from '$lib/components/MoreOptions.svelte';
 	import NotebookField from '$lib/components/NotebookField.svelte';
 	import RatingPicker from '$lib/components/RatingPicker.svelte';
-	import NumberBox from '$lib/components/NumberBox.svelte';
+	import DurationBox from '$lib/components/DurationBox.svelte';
 	import MarkdownBox from '$lib/components/MarkdownBox.svelte';
 	import type { Refs } from '$lib/markdown';
 	import PictureAttach from '$lib/components/PictureAttach.svelte';
@@ -55,7 +55,6 @@
 		notebooks = [],
 		ratings = $bindable({ urgency: null, interest: null, ease: null }),
 		compact = false,
-		allowBlock = false,
 		/**
 		 * Where this would land in the queue, drawn under the scales.
 		 *
@@ -86,7 +85,6 @@
 		}[];
 		ratings?: Record<Rating, number | null>;
 		compact?: boolean;
-		allowBlock?: boolean;
 		place?: Snippet;
 		/** The day it sits on, or '' for a task with no day yet. */
 		scheduledDate?: string;
@@ -149,7 +147,8 @@
 	const ratingsSet = $derived(RATINGS.filter((r) => ratings[r] !== null).length);
 	const filled = $derived(
 		ratingsSet +
-			(chosenDate && !allowBlock ? 1 : 0) +
+			(chosenDate ? 1 : 0) +
+			(chosenTime ? 1 : 0) +
 			(chosenCategory ? 1 : 0) +
 			(notebookId ? 1 : 0) +
 			(notes ? 1 : 0) +
@@ -175,12 +174,14 @@
 <!--
 	When: a day, an hour on it, and how long.
 
-	Outside the fold on the quick sheet (`allowBlock`), because a time and a
-	length are what turn a task into a block, and that is the one decision the
-	sheet has; inside it everywhere else, where the day already was.
+	Inside the fold everywhere, the quick sheet included: the
+	sheet exists so a task can be written without being asked anything first,
+	and a day, an hour and a length were three questions standing between the
+	title and Save. They were outside it once, on the reasoning that being a
+	block is the sheet's one decision; Estevão asked for them back in.
 -->
 {#snippet whenRow()}
-	<Field label={t('fields.todo.day')} span={6}>
+	<Field label={t('fields.todo.day')} span={4}>
 		<input
 			autocomplete="off"
 			name="scheduledDate"
@@ -189,7 +190,7 @@
 			class="input"
 		/>
 	</Field>
-	<Field label={t('tasks.plan.time')} span={3}>
+	<Field label={t('tasks.plan.time')} span={4}>
 		<input
 			autocomplete="off"
 			name="scheduledTime"
@@ -199,9 +200,9 @@
 			class="input"
 		/>
 	</Field>
-	<Field label={t('tasks.plan.duration')} span={3} hint={t('tasks.plan.minutes')}>
+	<Field label={t('tasks.plan.duration')} span={4} hint={t('tasks.plan.minutes')}>
 		<!-- No hour, nowhere to start: the length waits for one. -->
-		<NumberBox
+		<DurationBox
 			name="durationMinutes"
 			min="15"
 			step="15"
@@ -219,10 +220,6 @@
 				: t('fields.todo.becomesTask')}
 	</p>
 {/snippet}
-
-{#if allowBlock}
-	{@render whenRow()}
-{/if}
 
 {#snippet details()}
 	<!--
@@ -290,9 +287,7 @@
 		task and not say when, so "ring the plumber tomorrow" became a task
 		with the word tomorrow in its title and a day that still looked empty.
 	-->
-	{#if !allowBlock}
-		{@render whenRow()}
-	{/if}
+	{@render whenRow()}
 
 	<!-- Not required for a block: one with none takes the first category, as a
 	     task dragged onto the calendar does (`promoteTodo`). -->

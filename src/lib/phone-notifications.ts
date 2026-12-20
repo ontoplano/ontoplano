@@ -21,6 +21,7 @@
  * and booking it again is one call each and cannot drift.
  */
 import type { Translate } from './i18n/core.js';
+import { reminderNotice, type ReminderSource } from './reminder-notice.js';
 import { REMINDER_CHANNEL, RETIRED_CHANNELS } from './reminder-channel.js';
 import { inPhoneApp, rememberRingerReady } from './instance-choice';
 import { isIsolated } from './isolated/mode';
@@ -35,6 +36,9 @@ type Upcoming = {
 	at: string;
 	message: string;
 	audible: boolean;
+	/** What it is about, and when that starts — what the notification says. */
+	source?: ReminderSource | null;
+	startsAt?: string | null;
 };
 
 /**
@@ -233,7 +237,11 @@ async function book(
  * every instance uses — so nothing here is the only thing standing between
  * somebody and their reminder.
  */
-export async function scheduleDeviceReminders(t: Translate): Promise<number> {
+export async function scheduleDeviceReminders(
+	t: Translate,
+	/** `HH:MM` as the account reads a clock; as stored when left out. */
+	clock?: (hhmm: string) => string
+): Promise<number> {
 	const notifications = phoneNotifications();
 	if (!notifications) return 0;
 
@@ -287,8 +295,9 @@ export async function scheduleDeviceReminders(t: Translate): Promise<number> {
 			notifications,
 			wanted.map((reminder) => ({
 				id: reminder.id,
-				title: t('app.ontoplano2'),
-				body: reminder.message,
+				// The thing as the title and where it comes from and how long is
+				// left under it, the same words a push says (`reminderNotice`).
+				...reminderNotice(t, reminder, clock),
 				at: new Date(reminder.at),
 				// Silent ones are still worth showing; what `audible` decides is
 				// whether the phone makes a noise about it.

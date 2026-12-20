@@ -115,9 +115,18 @@ test('it answers with what has not gone off yet, in the shape an alarm takes', a
 	const mine = upcoming.find((r) => r.message === 'take the bread out');
 
 	expect(mine, JSON.stringify(upcoming)).toBeTruthy();
-	// Everything the booking side needs and nothing else: when, what to say,
-	// whether it makes a noise, and the id that lets the alarm be cancelled.
-	expect(Object.keys(mine!).sort()).toEqual(['at', 'audible', 'id', 'message', 'remindAt']);
+	// Everything the booking side needs and nothing else: when, what to say
+	// and where it comes from, whether it makes a noise, and the id that lets
+	// the alarm be cancelled.
+	expect(Object.keys(mine!).sort()).toEqual([
+		'at',
+		'audible',
+		'id',
+		'message',
+		'remindAt',
+		'source',
+		'startsAt'
+	]);
 	expect(mine!.audible).toBe(true);
 
 	/*

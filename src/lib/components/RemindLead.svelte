@@ -8,12 +8,16 @@
 	 * planner's own block form, and the dialog that puts a task on a day,
 	 * which is the same act with the reminder left out.
 	 *
-	 * **A list and a box, not one or the other.** The list is what anybody
-	 * picks nine times out of ten, and hunting for "10" in a number field is
-	 * worse than tapping it. But "the usual few" is a guess about somebody
-	 * else's life — 45 minutes for a commute, three hours for a flight — so
-	 * the list writes into the box rather than replacing it, and the box is
-	 * what is submitted.
+	 * **Shown, not explained.** It used to be a number box, a unit, a row of
+	 * chips that wrote into the box (one of them "Not at all"), an "Also:" line
+	 * with a second box for the next one, and a sentence underneath saying how
+	 * all of that worked. Now the chips *are* the reminders: a pressed chip
+	 * rings, pressing it again takes it away, nothing pressed is no reminder.
+	 * A lead the chips do not offer — 45 minutes for a commute — is typed into
+	 * the small box at the end and joins the row as a pressed chip of its own.
+	 *
+	 * The form still receives what it always did: the shortest lead as `name`
+	 * and, where the form keeps more than one, the others as `moreName`.
 	 */
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -28,85 +32,87 @@
 		value = $bindable(0),
 		name = 'remindLeadMinutes',
 		span = 12,
-		/** What the field is called; the planner says it applies to every occurrence. */
-		hint = 'tasks.plan.minutesBeforeItStarts',
-		/**
-		 * More leads beside the first, when the form can keep them — a block can
-		 * ring a day before *and* ten minutes before. Left out, there is one.
-		 */
+		hint = undefined,
 		more = $bindable(undefined),
 		moreName = 'moreLeads'
 	}: {
 		value?: number | string;
 		name?: string;
 		span?: 3 | 4 | 6 | 8 | 12;
+		/** A line under the field, for a place that needs one. Most do not. */
 		hint?: PlainKey;
+		/**
+		 * More leads beside the first, when the form can keep them — a block can
+		 * ring a day before *and* ten minutes before. Left out, there is one.
+		 */
 		more?: number[];
 		moreName?: string;
 	} = $props();
 
-	/** The few worth a chip: nothing, minutes, half an hour, an hour, a day, three days. */
-	const OFFERED = [0, 10, 30, 60, 1440, 4320];
+	/** The few worth a chip: minutes, half an hour, an hour, a day, three days. */
+	const OFFERED = [10, 30, 60, 1440, 4320];
+	/** What the box for another lead starts on. */
+	const DEFAULT_OTHER = 45;
 	const leadLabel = (minutes: number) => leadOf(t, minutes);
 
 	const first = $derived(Number(value) || 0);
-	/** The next one being typed, before it joins the list. */
-	let adding = $state(60);
+	/** Every lead that rings, shortest first. */
+	const chosen = $derived([first, ...(more ?? [])].filter((lead) => lead > 0));
+	/** The offered ones and any other already chosen, in order. */
+	const chips = $derived([...new Set([...OFFERED, ...chosen])].sort((a, b) => a - b));
 
-	function add() {
-		if (!more || adding <= 0 || adding === first || more.includes(adding)) return;
-		more = [...more, adding].sort((a, b) => a - b);
+	let other = $state(DEFAULT_OTHER);
+
+	function keep(leads: number[]) {
+		const sorted = [...new Set(leads)].filter((lead) => lead > 0).sort((a, b) => a - b);
+		if (more === undefined) {
+			// One lead only: the newest press is the one.
+			value = leads.at(-1) ?? 0;
+			return;
+		}
+		value = sorted[0] ?? 0;
+		more = sorted.slice(1);
+	}
+
+	function toggle(lead: number) {
+		if (chosen.includes(lead)) keep(chosen.filter((one) => one !== lead));
+		else keep(more === undefined ? [lead] : [...chosen, lead]);
 	}
 </script>
 
-<Field label={t('tasks.plan.remindMe')} {span} hint={t(hint)}>
-	<div class="flex flex-wrap items-center gap-2">
-		<LeadBox
-			{name}
-			bind:value={() => first, (next) => (value = next)}
-			label={t('tasks.plan.minutesBeforeItStarts')}
-		/>
+<Field label={t('tasks.plan.remindMe')} {span} hint={hint ? t(hint) : undefined} group>
+	<input type="hidden" {name} value={first} />
+	{#if more}
+		<!-- Says the list came with the form, so an empty one clears it. -->
+		<input type="hidden" name="{moreName}Present" value="1" />
+		{#each more as lead (lead)}
+			<input type="hidden" name={moreName} value={lead} />
+		{/each}
+	{/if}
+	<div class="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="more-leads">
 		<div class="flex flex-wrap gap-1">
-			{#each OFFERED as minutes (minutes)}
+			{#each chips as minutes (minutes)}
 				<button
 					type="button"
 					class="chip"
-					aria-pressed={first === minutes}
-					onclick={() => (value = minutes)}
+					aria-pressed={chosen.includes(minutes)}
+					onclick={() => toggle(minutes)}
 				>
 					{leadLabel(minutes)}
 				</button>
 			{/each}
 		</div>
-	</div>
-	{#if more}
-		<!-- Each lead rings on its own; a day before and ten minutes before are two. -->
-		<!-- Says the list came with the form, so an empty one clears it. -->
-		<input type="hidden" name="{moreName}Present" value="1" />
-		<div class="mt-2 flex flex-wrap items-center gap-2" data-testid="more-leads">
-			<span class="text-xs text-gray-600">{t('remindLead.also')}</span>
-			{#each more as lead (lead)}
-				<input type="hidden" name={moreName} value={lead} />
-				<span class="chip">
-					{leadLabel(lead)}
-					<button
-						type="button"
-						class="-mr-1 ml-1"
-						title={t('remindLead.removeLead', { lead: leadLabel(lead) })}
-						aria-label={t('remindLead.removeLead', { lead: leadLabel(lead) })}
-						onclick={() => (more = more!.filter((one) => one !== lead))}
-						><Icon name="close" size={12} /></button
-					>
-				</span>
-			{/each}
-			<LeadBox bind:value={adding} label={t('remindLead.anotherLead')} />
+		<span class="inline-flex items-center gap-1">
+			<LeadBox bind:value={other} label={t('remindLead.anotherLead')} />
 			<button
 				type="button"
 				class="icon-btn"
 				title={t('remindLead.addLead')}
 				aria-label={t('remindLead.addLead')}
-				onclick={add}><Icon name="plus" /></button
+				disabled={other <= 0 || chosen.includes(other)}
+				onclick={() => keep(more === undefined ? [other] : [...chosen, other])}
+				><Icon name="plus" /></button
 			>
-		</div>
-	{/if}
+		</span>
+	</div>
 </Field>

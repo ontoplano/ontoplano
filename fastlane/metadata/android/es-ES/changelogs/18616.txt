@@ -1,0 +1,8 @@
+• Las horas siguen tu reloj de 12 o 24 horas y tu zona horaria
+• Botones junto a la duración suman o quitan 15 minutos o una hora
+• Los recordatorios son chips: toca para poner, toca otra vez para quitar
+• La captura rápida solo pide el título
+• En el móvil, el bloque nuevo ocupa toda la pantalla y se pliega para ver la semana
+• El aviso dice qué es, cuánto falta y a qué hora empieza
+
+Cuéntame qué se rompe: github.com/ontoplano/ontoplano/issues

@@ -87,17 +87,20 @@ test('quick capture can put a task block on the plan', async ({ page }) => {
 	await dialog.locator('[name="heading"]').fill('Plan the garden');
 
 	/*
-	 * Whether this is a block is the one decision the sheet has, so the day,
-	 * the hour and the length stand outside the fold — and there is no box to
-	 * tick: an hour and a length are what make it one, and the line under them
-	 * says which of the three it will be as they are filled in.
+	 * The day, the hour and the length are in the fold with everything else,
+	 * so the sheet asks nothing before Save. There is no box to tick: an hour
+	 * and a length are what make it a block, and the line under them says which
+	 * of the three it will be as they are filled in.
 	 */
 	const fold = dialog.getByText(/Category, notebook/);
 	await expect(fold).toHaveCount(1);
 	const start = dialog.locator('[name="scheduledTime"]');
 	const length = dialog.locator('[name="durationMinutes"]');
 	const becomes = dialog.getByTestId('todo-becomes');
-	expect((await start.boundingBox())!.y).toBeLessThan((await fold.boundingBox())!.y);
+	await expect(start).toBeHidden();
+	await fold.click();
+	await expect(start).toBeVisible();
+	expect((await start.boundingBox())!.y).toBeGreaterThan((await fold.boundingBox())!.y);
 	await expect(length).toBeDisabled();
 	// Layout offsets, not boxes on screen: the sheet scrolls to a field and
 	// rises into place under a transform, and neither is the layout moving.
@@ -107,7 +110,9 @@ test('quick capture can put a task block on the plan', async ({ page }) => {
 			y += at.offsetTop;
 		return y;
 	};
-	const gap = async () => (await fold.evaluate(top)) - (await becomes.evaluate(top));
+	// Measured against the category field below the line, which is what would move.
+	const below = dialog.locator('[name="categoryId"]');
+	const gap = async () => (await below.evaluate(top)) - (await becomes.evaluate(top));
 
 	// An hour alone: still a task, and the day it is on is filled in.
 	await start.fill('10:30');
@@ -122,8 +127,7 @@ test('quick capture can put a task block on the plan', async ({ page }) => {
 	expect(Math.abs((await gap()) - under)).toBeLessThan(1);
 
 	await dialog.locator('[name="scheduledDate"]').fill(date);
-	// Its category is in the fold, which the rest of this test opens to choose one.
-	await fold.click();
+	// Its category is in the same fold, already open.
 	const category = dialog.locator('[name="categoryId"]');
 	await expect.poll(() => category.locator('option').count()).toBeGreaterThan(1);
 	await category.selectOption({ index: 1 });

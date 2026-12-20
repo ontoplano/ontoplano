@@ -74,22 +74,29 @@
 	}
 </script>
 
-<div class="mt-2 flex flex-wrap items-center gap-2">
+<!-- Inline, so it stands on the same line as the picture button beside it. -->
+<div class="mt-1 inline-flex items-center gap-1 align-middle">
 	<button
 		type="button"
-		class="btn btn-sm"
+		class="icon-btn"
+		title={t('attach.recordOne')}
+		aria-label={t('attach.recordOne')}
 		onclick={() => {
 			// The button is already the answer; the recorder starts on the way in.
 			started = false;
 			recording = true;
 		}}
 	>
-		<Icon name="mic" class="mr-1.5" />
-		{t('attach.recordOne')}
+		<Icon name="mic" />
 	</button>
-	<button type="button" class="btn btn-sm btn-quiet" onclick={openChooser}>
-		<Icon name="sound" class="mr-1.5" />
-		{t('attach.chooseOne')}
+	<button
+		type="button"
+		class="icon-btn"
+		title={t('attach.chooseOne')}
+		aria-label={t('attach.chooseOne')}
+		onclick={openChooser}
+	>
+		<Icon name="sound" />
 	</button>
 </div>
 

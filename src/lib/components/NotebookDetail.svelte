@@ -8,7 +8,7 @@
 	import MarkdownBox from '$lib/components/MarkdownBox.svelte';
 	import { page } from '$app/state';
 	import TagInput from '$lib/components/TagInput.svelte';
-	import { civilOf, momentOf } from '$lib/when';
+	import { civilOf, clockOf, momentOf } from '$lib/when';
 	import { useWhen } from '$lib/when-context.svelte';
 	import { tick, untrack, type ComponentProps, type Snippet } from 'svelte';
 	import { enhance } from '$lib/enhance';
@@ -2024,7 +2024,7 @@
 								{block.kind === 'weekly'
 									? describeRecurrence(parseRecurrence(block.recurrence), block.weekday ?? 0, t)
 									: civilOf(block.date, now())}
-								{block.startTime}
+								{clockOf(block.startTime, now())}
 							</span>
 						</li>
 					{/each}

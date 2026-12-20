@@ -22,7 +22,7 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import CategoryMark from '$lib/components/CategoryMark.svelte';
 	import { listCursor } from '$lib/actions/list-cursor';
-	import { civilOf } from '$lib/when';
+	import { civilOf, clockOf } from '$lib/when';
 	import { enhance } from '$lib/enhance';
 	import { invalidateAll } from '$app/navigation';
 	import { armed } from '$lib/actions/armed';
@@ -471,7 +471,7 @@
 
 				{#each slots.filter((sl) => goal.linkedSlotIds.includes(sl.id)) as sl (sl.id)}
 					<p class="py-1 text-xs text-gray-500">
-						<span class="tabular">{sl.startTime}</span>{t('goals.everyWeekIts', {
+						<span class="tabular">{clockOf(sl.startTime, now())}</span>{t('goals.everyWeekIts', {
 							name: sl.name
 						})}
 					</p>
