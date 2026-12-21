@@ -69,8 +69,9 @@ test('a name no activity has is a new one, and only that asks for a category', a
 	await expect(posted(page)).toHaveValue('__new__');
 	await expect(category).toBeEnabled();
 	await expect(category).toBeVisible();
-	// Drawn all along, so it appearing moved nothing.
-	expect(Math.abs((await offset()) - before)).toBeLessThan(1);
+	// Drawn all along, so it appearing moved nothing. Polled: the dialog can
+	// still be settling a frame after the select is enabled.
+	await expect.poll(async () => Math.abs((await offset()) - before)).toBeLessThan(1);
 
 	// The grid's preview of the block wears the name typed, not the notes.
 	await page.locator('textarea[name="label"]').fill('some notes');
